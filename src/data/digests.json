@@ -2,50 +2,114 @@
   {
     "weekOf": "2026-11-23",
     "vertical": "campus",
-    "scanned": 2165,
-    "candidates": 188,
+    "scanned": 2205,
+    "candidates": 221,
     "recommended": [
       "campus-a3817246f5a1",
       "campus-a36ce246f58f",
+      "campus-3c3b6d3e2e84",
       "campus-eb2cce8bf568",
       "campus-9bed7ca35028",
-      "campus-9bed7da35028",
-      "campus-9bed7ea35028"
+      "campus-9bed7da35028"
     ],
     "headlines": [
       "computer science · data science · this week",
       "research opportunity · biotech · workshop / training",
+      "biotech · graduate opportunities · this week",
       "biotech · company recruiting · workshop / training",
-      "company recruiting · graduate opportunities · this week",
       "company recruiting · graduate opportunities · this week",
       "company recruiting · graduate opportunities · this week"
     ],
-    "changes": [],
+    "changes": [
+      {
+        "itemId": "campus-b314811cb984",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-11-27T06:00:00.000Z",
+        "after": "2026-11-28T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-abc1266a55f3",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-11T06:00:00.000Z",
+        "after": "2026-12-12T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-a470c01bfb5c",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-11-27T06:00:00.000Z",
+        "after": "2026-11-28T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-9461fd92e256",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-04T06:00:00.000Z",
+        "after": "2026-12-03T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-9461fe92e256",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-11T06:00:00.000Z",
+        "after": "2026-12-10T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-a33737b3fafd",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-11T06:00:00.000Z",
+        "after": "2026-12-10T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-94620392e256",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-18T06:00:00.000Z",
+        "after": "2026-12-17T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-fe5d112fa891",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-18T06:00:00.000Z",
+        "after": "2026-12-17T15:00:00.000Z"
+      },
+      {
+        "itemId": "campus-d608c84ea27f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-18T14:00:00.000Z",
+        "after": "2026-12-19T06:00:00.000Z"
+      }
+    ],
     "estimatedMinutes": 0
   },
   {
     "weekOf": "2026-11-23",
     "vertical": "research",
-    "scanned": 994,
-    "candidates": 115,
+    "scanned": 999,
+    "candidates": 108,
     "recommended": [
       "research-2ecb803b0594",
       "research-dc9edd6f7f1e",
       "research-dc7cdb6f7f01",
+      "research-942a8f375ff1",
       "research-adf6f474ba2d",
-      "research-1bc63fabbfe7",
-      "research-ecb2dd1c7744"
+      "research-1bc63fabbfe7"
     ],
     "headlines": [
       "M. tuberculosis · comparative genomics · phylogenetics",
       "M. tuberculosis · comparative genomics · phylogenetics",
       "M. tuberculosis · comparative genomics · phylogenetics",
-      "M. tuberculosis · phylogenetics · selection methods applied to Mtb",
       "positive selection · codon-model analysis · comparative genomics",
-      "M. tuberculosis · comparative genomics · antimicrobial resistance"
+      "M. tuberculosis · phylogenetics · selection methods applied to Mtb",
+      "positive selection · codon-model analysis · comparative genomics"
     ],
     "changes": [],
-    "estimatedMinutes": 98
+    "estimatedMinutes": 100
   },
   {
     "weekOf": "2026-11-16",
