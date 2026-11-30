@@ -1,5 +1,39 @@
 [
   {
+    "weekOf": "2026-11-30",
+    "vertical": "campus",
+    "scanned": 2276,
+    "candidates": 245,
+    "recommended": [],
+    "headlines": [],
+    "changes": [],
+    "estimatedMinutes": 0
+  },
+  {
+    "weekOf": "2026-11-30",
+    "vertical": "research",
+    "scanned": 964,
+    "candidates": 112,
+    "recommended": [
+      "research-f8fdc19ea9bc",
+      "research-fbabaa1d96ea",
+      "research-fbaf3c1d96ed",
+      "research-f07d639ec642",
+      "research-caba52da5ee7",
+      "research-a2a6117811da"
+    ],
+    "headlines": [
+      "positive selection · comparative genomics · pathogen evolution",
+      "comparative genomics · phylogenetics · antimicrobial resistance",
+      "M. tuberculosis · selection methods applied to Mtb · bioinformatics tooling",
+      "positive selection · phylogenetics · pathogen evolution",
+      "comparative genomics · phylogenetics · pathogen evolution",
+      "M. tuberculosis · antimicrobial resistance · recent"
+    ],
+    "changes": [],
+    "estimatedMinutes": 115
+  },
+  {
     "weekOf": "2026-11-23",
     "vertical": "campus",
     "scanned": 2276,
