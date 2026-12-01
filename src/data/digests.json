@@ -2,87 +2,94 @@
   {
     "weekOf": "2026-11-30",
     "vertical": "campus",
-    "scanned": 2313,
-    "candidates": 281,
+    "scanned": 2040,
+    "candidates": 263,
     "recommended": [
-      "campus-c147e3835146",
-      "campus-b5523646ffdc",
-      "campus-9c10b946f1c3",
-      "campus-b54b3446ffd5",
-      "campus-b54b3646ffd6",
-      "campus-b54eb946ffd9"
+      "campus-5894668315c1",
+      "campus-7b228d83294d",
+      "campus-b4ff73a35e19",
+      "campus-34d8343e2ab1",
+      "campus-e4c9569412ff",
+      "campus-c147e3835146"
     ],
     "headlines": [
-      "biotech · later this term",
-      "this week · workshop / training · online",
-      "this week · free food: snacks, beverages",
-      "workshop / training · food provided · in the next 3 weeks",
-      "this week · workshop / training",
-      "this week · workshop / training"
+      "company recruiting · this week · other Aggie sports",
+      "company recruiting · this week · workshop / training",
+      "graduate opportunities · today",
+      "graduate opportunities · in the next 3 weeks · social",
+      "today · workshop / training · social",
+      "biotech · later this term"
     ],
     "changes": [
       {
         "itemId": "campus-b314811cb984",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-11-29T06:00:00.000Z",
-        "after": "2026-11-30T06:00:00.000Z"
+        "before": "2026-11-30T06:00:00.000Z",
+        "after": "2026-12-01T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-a31bb7b3fae6",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
       },
       {
         "itemId": "campus-11bdd57a28c5",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-11-30T06:00:00.000Z",
-        "after": "2026-12-10T06:00:00.000Z"
+        "before": "2026-12-10T06:00:00.000Z",
+        "after": "2026-12-08T06:00:00.000Z"
       },
       {
         "itemId": "campus-a470c01bfb5c",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-11-29T06:00:00.000Z",
-        "after": "2026-11-30T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-4cb62b45c845",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-02T20:00:00.000Z",
-        "after": "2026-12-03T20:00:00.000Z"
+        "before": "2026-11-30T06:00:00.000Z",
+        "after": "2026-12-01T06:00:00.000Z"
       },
       {
         "itemId": "campus-ac117d6985f5",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-11-30T14:00:00.000Z",
-        "after": "2026-12-10T14:00:00.000Z"
+        "before": "2026-12-10T14:00:00.000Z",
+        "after": "2026-12-08T06:00:00.000Z"
       },
       {
-        "itemId": "campus-38ae8e8b2508",
-        "kind": "title",
-        "field": "Title",
-        "before": "Lunch with Legal",
-        "after": "CANCELED: Lunch with Legal"
+        "itemId": "campus-d608c84ea27f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-18T14:00:00.000Z",
+        "after": "2026-12-08T06:00:00.000Z"
       },
       {
-        "itemId": "campus-38ae8e8b2508",
-        "kind": "cancelled",
-        "field": "Status",
-        "before": "scheduled",
-        "after": "cancelled"
-      },
-      {
-        "itemId": "campus-7b1b99832947",
-        "kind": "title",
-        "field": "Title",
-        "before": "Departmental colloquium: Aras Bacho",
-        "after": "CANCELED: Departmental colloquium: Aras Bacho"
+        "itemId": "campus-ab68234a093a",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-11-30T06:00:00.000Z",
+        "after": "2026-12-01T06:00:00.000Z"
       },
       {
         "itemId": "campus-7b1b99832947",
-        "kind": "cancelled",
+        "kind": "title",
+        "field": "Title",
+        "before": "CANCELED: Departmental colloquium: Aras Bacho",
+        "after": "Departmental colloquium: Aras Bacho"
+      },
+      {
+        "itemId": "campus-7b1b99832947",
+        "kind": "uncancelled",
         "field": "Status",
-        "before": "scheduled",
-        "after": "cancelled"
+        "before": "cancelled",
+        "after": "back on"
+      },
+      {
+        "itemId": "campus-e5b1483dfd86",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T14:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -90,41 +97,34 @@
   {
     "weekOf": "2026-11-30",
     "vertical": "research",
-    "scanned": 967,
-    "candidates": 90,
+    "scanned": 944,
+    "candidates": 84,
     "recommended": [
+      "research-adb4a5d7e304",
+      "research-c0b6f974535b",
+      "research-30e754069b1b",
       "research-e9c543ffb612",
       "research-770cfbd7ef00",
-      "research-1c178c868682",
-      "research-8294c3e800c9",
-      "research-2d563c011b34",
-      "research-10438dd3e2f1"
+      "research-1c178c868682"
     ],
     "headlines": [
+      "positive selection · codon-model analysis · PAML / codeml",
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
+      "M. tuberculosis · phylogenetics · selection methods applied to Mtb",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "M. tuberculosis · selection methods applied to Mtb · bioinformatics tooling",
-      "comparative genomics · phylogenetics · antimicrobial resistance",
-      "positive selection · comparative genomics · recent",
-      "comparative genomics · phylogenetics · pathogen evolution",
-      "positive selection · comparative genomics · recent"
+      "comparative genomics · phylogenetics · antimicrobial resistance"
     ],
     "changes": [
       {
-        "itemId": "research-b6f0f30aa41c",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
-      },
-      {
-        "itemId": "research-efee299ea47d",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
+        "itemId": "research-5ec5425be504",
+        "kind": "title",
+        "field": "Title",
+        "before": "The first mitochondrial genome of the genus Abutilon (Abutilon fruticosum Guill. & Perr.) (Malvaceae): comprehensive analysis and phylogenetic insights into Malvaceae",
+        "after": "The first mitochondrial genome of the genus Abutilon (Abutilon fruticosum Guill. & Perr.) (Malvaceae): comprehensive analysis and phylogenetic insights into Malvaceae."
       }
     ],
-    "estimatedMinutes": 100
+    "estimatedMinutes": 101
   },
   {
     "weekOf": "2026-11-23",
