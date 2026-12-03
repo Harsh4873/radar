@@ -2,94 +2,122 @@
   {
     "weekOf": "2026-11-30",
     "vertical": "campus",
-    "scanned": 1930,
-    "candidates": 262,
+    "scanned": 2075,
+    "candidates": 228,
     "recommended": [
-      "campus-a36ce246f58f",
       "campus-aca51f46faf0",
       "campus-0784512fade3",
       "campus-0787be2fade6",
       "campus-9bed79a35028",
-      "campus-cc1e4b3def28"
+      "campus-9bed7aa35028",
+      "campus-a303b83892a7"
     ],
     "headlines": [
-      "research opportunity · biotech · this week",
-      "biotech · graduate opportunities · tomorrow",
+      "biotech · graduate opportunities · today",
       "company recruiting · graduate opportunities · this week",
       "company recruiting · graduate opportunities · this week",
       "company recruiting · graduate opportunities · this week",
-      "company recruiting · today · workshop / training"
+      "company recruiting · graduate opportunities · this week",
+      "computer science · this week · workshop / training"
     ],
     "changes": [
       {
-        "itemId": "campus-eb2cce8bf568",
-        "kind": "location",
-        "field": "Location",
-        "before": "Zachry Engineering Education Complex",
-        "after": "National Center for Therapeutics Manufacturing (NCTM)"
-      },
-      {
-        "itemId": "campus-eb2cce8bf568",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-02-10T15:00:00.000Z",
-        "after": "2027-02-05T15:00:00.000Z"
-      },
-      {
-        "itemId": "campus-11bdd57a28c5",
+        "itemId": "campus-b314811cb984",
         "kind": "time",
         "field": "Start time",
         "before": "2026-12-02T06:00:00.000Z",
-        "after": "2026-12-10T06:00:00.000Z"
+        "after": "2026-12-03T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ee687e3e027a",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-16T06:00:00.000Z",
+        "after": "2026-12-15T14:00:00.000Z"
+      },
+      {
+        "itemId": "campus-b55fb646ffe7",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-01-06T06:00:00.000Z",
+        "after": "2027-01-05T14:00:00.000Z"
+      },
+      {
+        "itemId": "campus-c147d8835146",
+        "kind": "title",
+        "field": "Title",
+        "before": "2027 AGLS on Tour — Lubbock",
+        "after": "2027 AGLS on Tour — Amarillo"
+      },
+      {
+        "itemId": "campus-c147d8835146",
+        "kind": "location",
+        "field": "Location",
+        "before": "1121 Canyon Lake Drive, lubbock",
+        "after": "550 S. Buchanan St., Amarillo, TX 79101"
+      },
+      {
+        "itemId": "campus-c147d8835146",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-01-23T18:00:00.000Z",
+        "after": "2027-01-20T00:30:00.000Z"
+      },
+      {
+        "itemId": "campus-a470c01bfb5c",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-02T06:00:00.000Z",
+        "after": "2026-12-03T06:00:00.000Z"
       },
       {
         "itemId": "campus-f793183e07cf",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-09T06:00:00.000Z",
-        "after": "2026-12-02T06:00:00.000Z"
+        "before": "2026-12-02T06:00:00.000Z",
+        "after": "2026-12-03T06:00:00.000Z"
       },
       {
-        "itemId": "campus-4cb62b45c845",
+        "itemId": "campus-6ac44983204d",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-02T20:00:00.000Z",
-        "after": "2026-12-03T20:00:00.000Z"
+        "before": "2026-12-09T14:00:00.000Z",
+        "after": "2026-12-10T06:00:00.000Z"
       },
       {
-        "itemId": "campus-4f81cd831080",
-        "kind": "title",
-        "field": "Title",
-        "before": "Sbisa Star Party",
-        "after": "CANCELED Sbisa Star Party"
-      },
-      {
-        "itemId": "campus-426cefa21a39",
-        "kind": "location",
-        "field": "Location",
-        "before": "Texas A&M University Higher Education Center at McAllen, 6200 Tres Lagos Blvd, McAllen, TX 78504",
-        "after": "Texas A&M University at McAllen, 6200 Tres Lagos Blvd, McAllen, TX 78504"
-      },
-      {
-        "itemId": "campus-3c2bde45bf1f",
-        "kind": "title",
-        "field": "Title",
-        "before": "HEPEC Seminar",
-        "after": "New Paths for SM and BSM Neutrinos from Fixed Targets to Muon Colliders"
-      },
-      {
-        "itemId": "campus-ac117d6985f5",
+        "itemId": "campus-0762382fadc6",
         "kind": "time",
         "field": "Start time",
         "before": "2026-12-02T06:00:00.000Z",
-        "after": "2026-12-10T14:00:00.000Z"
+        "after": "2026-12-03T06:00:00.000Z"
       },
       {
-        "itemId": "campus-d608c84ea27f",
+        "itemId": "campus-273774a20a77",
         "kind": "time",
         "field": "Start time",
         "before": "2026-12-02T06:00:00.000Z",
-        "after": "2026-12-18T14:00:00.000Z"
+        "after": "2026-12-03T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ab68234a093a",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-02T06:00:00.000Z",
+        "after": "2026-12-03T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-fe609d2fa894",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-02T06:00:00.000Z",
+        "after": "2026-12-03T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-709444a33798",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-16T06:00:00.000Z",
+        "after": "2026-12-15T15:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -98,25 +126,25 @@
     "weekOf": "2026-11-30",
     "vertical": "research",
     "scanned": 983,
-    "candidates": 114,
+    "candidates": 105,
     "recommended": [
-      "research-41bd642533ba",
+      "research-ec7158c7cdba",
+      "research-b9ab6f248f5f",
       "research-adb4a5d7e304",
-      "research-c0b6f974535b",
-      "research-ecb2dd1c7744",
-      "research-30e754069b1b",
-      "research-f8fdc19ea9bc"
+      "research-47acb97f0747",
+      "research-41bd642533ba",
+      "research-30e754069b1b"
     ],
     "headlines": [
+      "positive selection · codon-model analysis · PAML / codeml",
       "positive selection · codon-model analysis · phylogenetics",
       "positive selection · codon-model analysis · PAML / codeml",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "M. tuberculosis · comparative genomics · antimicrobial resistance",
-      "M. tuberculosis · phylogenetics · selection methods applied to Mtb",
-      "positive selection · comparative genomics · pathogen evolution"
+      "positive selection · codon-model analysis · phylogenetics",
+      "positive selection · codon-model analysis · phylogenetics",
+      "M. tuberculosis · phylogenetics · selection methods applied to Mtb"
     ],
     "changes": [],
-    "estimatedMinutes": 98
+    "estimatedMinutes": 106
   },
   {
     "weekOf": "2026-11-23",
