@@ -2,31 +2,129 @@
   {
     "weekOf": "2026-11-30",
     "vertical": "campus",
-    "scanned": 2175,
-    "candidates": 234,
+    "scanned": 2138,
+    "candidates": 201,
     "recommended": [
-      "campus-aca51f46faf0",
+      "campus-a36ce246f58f",
+      "campus-eb2cce8bf568",
       "campus-0784512fade3",
       "campus-0787be2fade6",
       "campus-9bed79a35028",
-      "campus-9bed7aa35028",
-      "campus-a303b83892a7"
+      "campus-9bed7aa35028"
     ],
     "headlines": [
-      "biotech · graduate opportunities · today",
+      "research opportunity · biotech · this week",
+      "biotech · company recruiting · workshop / training",
       "company recruiting · graduate opportunities · this week",
       "company recruiting · graduate opportunities · this week",
       "company recruiting · graduate opportunities · this week",
-      "company recruiting · graduate opportunities · this week",
-      "computer science · this week · workshop / training"
+      "company recruiting · graduate opportunities · this week"
     ],
     "changes": [
       {
-        "itemId": "campus-4f92d383108f",
-        "kind": "location",
-        "field": "Location",
-        "before": "Grand stafford Theater, 106 Main Street Downtown Bryan",
-        "after": "111 S Main St Bryan"
+        "itemId": "campus-b314811cb984",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-03T06:00:00.000Z",
+        "after": "2026-12-04T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-11bdd57a28c5",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-10T06:00:00.000Z",
+        "after": "2026-12-11T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-9461fd92e256",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-03T06:00:00.000Z",
+        "after": "2026-12-04T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-9c10b546f1c2",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-04T01:00:00.000Z",
+        "after": "2026-12-04T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-a398f046f5b4",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-04T01:30:00.000Z",
+        "after": "2026-12-04T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-f793183e07cf",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-03T06:00:00.000Z",
+        "after": "2026-12-04T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-6ac44983204d",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-10T06:00:00.000Z",
+        "after": "2026-12-09T14:00:00.000Z"
+      },
+      {
+        "itemId": "campus-9461fe92e256",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-10T06:00:00.000Z",
+        "after": "2026-12-11T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-a33737b3fafd",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-10T06:00:00.000Z",
+        "after": "2026-12-11T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ac117d6985f5",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-10T14:00:00.000Z",
+        "after": "2026-12-11T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-0762382fadc6",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-03T06:00:00.000Z",
+        "after": "2026-12-04T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-273774a20a77",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-03T06:00:00.000Z",
+        "after": "2026-12-04T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-fe609d2fa894",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-03T06:00:00.000Z",
+        "after": "2026-12-04T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-94620392e256",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-17T06:00:00.000Z",
+        "after": "2026-12-18T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-fe5d112fa891",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-17T15:00:00.000Z",
+        "after": "2026-12-18T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -34,26 +132,26 @@
   {
     "weekOf": "2026-11-30",
     "vertical": "research",
-    "scanned": 1001,
-    "candidates": 108,
+    "scanned": 999,
+    "candidates": 102,
     "recommended": [
       "research-ec7158c7cdba",
+      "research-2022287a0c91",
       "research-b9ab6f248f5f",
-      "research-adb4a5d7e304",
       "research-47acb97f0747",
-      "research-41bd642533ba",
-      "research-30e754069b1b"
+      "research-adb4a5d7e304",
+      "research-41bd642533ba"
     ],
     "headlines": [
       "positive selection · codon-model analysis · PAML / codeml",
+      "positive selection · HyPhy / selection tests · phylogenetics",
+      "positive selection · codon-model analysis · phylogenetics",
       "positive selection · codon-model analysis · phylogenetics",
       "positive selection · codon-model analysis · PAML / codeml",
-      "positive selection · codon-model analysis · phylogenetics",
-      "positive selection · codon-model analysis · phylogenetics",
-      "M. tuberculosis · phylogenetics · selection methods applied to Mtb"
+      "positive selection · codon-model analysis · phylogenetics"
     ],
     "changes": [],
-    "estimatedMinutes": 106
+    "estimatedMinutes": 107
   },
   {
     "weekOf": "2026-11-23",
