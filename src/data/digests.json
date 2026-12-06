@@ -2,32 +2,82 @@
   {
     "weekOf": "2026-11-30",
     "vertical": "campus",
-    "scanned": 2178,
-    "candidates": 188,
+    "scanned": 2218,
+    "candidates": 228,
     "recommended": [
       "campus-a36ce246f58f",
-      "campus-eb2cce8bf568",
       "campus-0784512fade3",
       "campus-0787be2fade6",
       "campus-9bed79a35028",
-      "campus-9bed7aa35028"
+      "campus-eb2cce8bf568",
+      "campus-64640a8c3a0d"
     ],
     "headlines": [
       "research opportunity · biotech · this week",
+      "company recruiting · graduate opportunities · tomorrow",
+      "company recruiting · graduate opportunities · tomorrow",
+      "company recruiting · graduate opportunities · tomorrow",
       "biotech · company recruiting · workshop / training",
-      "company recruiting · graduate opportunities · this week",
-      "company recruiting · graduate opportunities · this week",
-      "company recruiting · graduate opportunities · this week",
-      "company recruiting · graduate opportunities · this week"
+      "company recruiting · tomorrow · workshop / training"
     ],
-    "changes": [],
+    "changes": [
+      {
+        "itemId": "campus-b314811cb984",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-05T06:00:00.000Z",
+        "after": "2026-12-06T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-abc1266a55f3",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-12T06:00:00.000Z",
+        "after": "2026-12-11T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-3c4fde3e2e96",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-05T14:00:00.000Z",
+        "after": "2026-12-06T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-b5523f46ffdc",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-06T00:00:00.000Z",
+        "after": "2026-12-06T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-e5b4cf3dfd89",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-06T00:30:00.000Z",
+        "after": "2026-12-06T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-1f92ae8c1335",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-12T06:00:00.000Z",
+        "after": "2026-12-11T23:00:00.000Z"
+      },
+      {
+        "itemId": "campus-d608c84ea27f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-19T06:00:00.000Z",
+        "after": "2026-12-18T14:00:00.000Z"
+      }
+    ],
     "estimatedMinutes": 0
   },
   {
     "weekOf": "2026-11-30",
     "vertical": "research",
-    "scanned": 1001,
-    "candidates": 111,
+    "scanned": 1003,
+    "candidates": 106,
     "recommended": [
       "research-ec7158c7cdba",
       "research-b43644d3c175",
