@@ -1,5 +1,43 @@
 [
   {
+    "weekOf": "2026-12-07",
+    "vertical": "campus",
+    "scanned": 2218,
+    "candidates": 218,
+    "recommended": [
+      "campus-c7668c470a50"
+    ],
+    "headlines": [
+      "this week · workshop / training · online"
+    ],
+    "changes": [],
+    "estimatedMinutes": 0
+  },
+  {
+    "weekOf": "2026-12-07",
+    "vertical": "research",
+    "scanned": 1000,
+    "candidates": 87,
+    "recommended": [
+      "research-325b1d2d7d58",
+      "research-2d563c011b34",
+      "research-2b8046d95577",
+      "research-10438dd3e2f1",
+      "research-a451524238c8",
+      "research-9edbb5ae2cc9"
+    ],
+    "headlines": [
+      "positive selection · phylogenetics · pathogen evolution",
+      "comparative genomics · phylogenetics · pathogen evolution",
+      "positive selection · comparative genomics · recent",
+      "positive selection · comparative genomics · recent",
+      "comparative genomics · pathogen evolution · recent",
+      "phylogenetics · bioinformatics tooling · recent"
+    ],
+    "changes": [],
+    "estimatedMinutes": 95
+  },
+  {
     "weekOf": "2026-11-30",
     "vertical": "campus",
     "scanned": 2218,

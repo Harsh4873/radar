@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-06T19:22:28.467Z",
+  "fetchedAt": "2026-12-07T04:19:34.033Z",
   "totalFromHeader": 95,
   "studies": [
     {
@@ -10560,7 +10560,7 @@
       "status": "ok",
       "itemCount": 86,
       "fetchSource": "network",
-      "durationMs": 2914,
+      "durationMs": 1298,
       "failedRequests": 0,
       "complete": true,
       "note": null,
@@ -10573,7 +10573,7 @@
       "status": "ok",
       "itemCount": 21,
       "fetchSource": "network",
-      "durationMs": 548,
+      "durationMs": 873,
       "failedRequests": 0,
       "complete": true,
       "note": null,
