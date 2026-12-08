@@ -2,31 +2,66 @@
   {
     "weekOf": "2026-12-07",
     "vertical": "campus",
-    "scanned": 2164,
-    "candidates": 222,
+    "scanned": 1881,
+    "candidates": 176,
     "recommended": [
-      "campus-be64f147051d",
-      "campus-be64f047051d",
-      "campus-c147e3835146",
-      "campus-b54b3246ffd5",
-      "campus-7b1b99832947",
-      "campus-5886e98315b6"
+      "campus-5894668315c1",
+      "campus-7b228d83294d",
+      "campus-11bdd57a28c5",
+      "campus-a34b46b3fb0e",
+      "campus-b502f4a35e1c",
+      "campus-34d8343e2ab1"
     ],
     "headlines": [
-      "company recruiting · this week",
-      "company recruiting · this week",
-      "biotech · later this term",
-      "today · free food: snacks, beverages",
-      "this week · workshop / training",
-      "this week · other Aggie sports"
+      "company recruiting · today · other Aggie sports",
+      "company recruiting · today · workshop / training",
+      "company recruiting · today",
+      "research opportunity · workshop / training · online",
+      "graduate opportunities · today",
+      "graduate opportunities · this week · social"
     ],
     "changes": [
+      {
+        "itemId": "campus-a303b83892a7",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-10T14:00:00.000Z",
+        "after": "2026-12-16T14:00:00.000Z"
+      },
       {
         "itemId": "campus-b314811cb984",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-06T06:00:00.000Z",
-        "after": "2026-12-07T06:00:00.000Z"
+        "before": "2026-12-07T06:00:00.000Z",
+        "after": "2026-12-08T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-a31bb7b3fae6",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-d608c84ea27f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-18T14:00:00.000Z",
+        "after": "2026-12-08T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-9c10b546f1c2",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-08T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-197a8a2fb83e",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-07T06:00:00.000Z",
+        "after": "2026-12-08T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -34,40 +69,25 @@
   {
     "weekOf": "2026-12-07",
     "vertical": "research",
-    "scanned": 979,
-    "candidates": 88,
+    "scanned": 966,
+    "candidates": 85,
     "recommended": [
       "research-cbf29660b3f3",
       "research-bd956f40cd94",
       "research-974e0031d059",
-      "research-90e89512f690",
       "research-ce56005af92e",
-      "research-b06b2e1aa7f1"
+      "research-b06b2e1aa7f1",
+      "research-90e89512f690"
     ],
     "headlines": [
       "M. tuberculosis · comparative genomics · phylogenetics",
       "M. tuberculosis · comparative genomics · phylogenetics",
       "comparative genomics · phylogenetics · antimicrobial resistance",
-      "M. tuberculosis · very recent · host-pathogen interaction",
       "M. tuberculosis · host-pathogen interaction · pathogen evolution",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle"
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
+      "M. tuberculosis · host-pathogen interaction · recent"
     ],
-    "changes": [
-      {
-        "itemId": "research-3fbcb594f310",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
-      },
-      {
-        "itemId": "research-abb4668f4ab7",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
-      }
-    ],
+    "changes": [],
     "estimatedMinutes": 102
   },
   {
