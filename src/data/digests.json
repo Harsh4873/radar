@@ -2,66 +2,150 @@
   {
     "weekOf": "2026-12-07",
     "vertical": "campus",
-    "scanned": 1883,
-    "candidates": 199,
+    "scanned": 1684,
+    "candidates": 178,
     "recommended": [
-      "campus-a36ce246f58f",
-      "campus-eb2cce8bf568",
-      "campus-9c3cc946f1e8",
-      "campus-de51943df9b6",
-      "campus-b55fb846ffe7",
-      "campus-7b229083294d"
+      "campus-5894668315c1",
+      "campus-9bcf06a3500f",
+      "campus-7b228d83294d",
+      "campus-9bcf09a3500f",
+      "campus-9bcb80a3500c",
+      "campus-9bcb7da3500c"
     ],
     "headlines": [
-      "research opportunity · biotech · tomorrow",
-      "biotech · company recruiting · workshop / training",
-      "biotech · this week · workshop / training",
-      "company recruiting · tomorrow · workshop / training",
-      "biotech · today",
-      "company recruiting · this week · workshop / training"
+      "company recruiting · today · other Aggie sports",
+      "company recruiting · graduate opportunities · this week",
+      "company recruiting · today · workshop / training",
+      "company recruiting · graduate opportunities · in the next 3 weeks",
+      "company recruiting · graduate opportunities · in the next 3 weeks",
+      "company recruiting · graduate opportunities · later this term"
     ],
     "changes": [
       {
         "itemId": "campus-a303b83892a7",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-16T14:00:00.000Z",
-        "after": "2026-12-10T14:00:00.000Z"
+        "before": "2026-12-10T14:00:00.000Z",
+        "after": "2026-12-16T14:00:00.000Z"
+      },
+      {
+        "itemId": "campus-b314811cb984",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-08T06:00:00.000Z",
+        "after": "2026-12-09T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-a31bb7b3fae6",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-15T06:00:00.000Z",
+        "after": "2026-12-14T06:00:00.000Z"
       },
       {
         "itemId": "campus-11bdd57a28c5",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-08T06:00:00.000Z",
-        "after": "2026-12-10T06:00:00.000Z"
+        "before": "2026-12-10T06:00:00.000Z",
+        "after": "2026-12-09T06:00:00.000Z"
       },
       {
         "itemId": "campus-ac117d6985f5",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-08T06:00:00.000Z",
-        "after": "2026-12-10T14:00:00.000Z"
+        "before": "2026-12-10T14:00:00.000Z",
+        "after": "2026-12-09T06:00:00.000Z"
       },
       {
         "itemId": "campus-d608c84ea27f",
         "kind": "time",
         "field": "Start time",
+        "before": "2026-12-15T06:00:00.000Z",
+        "after": "2026-12-09T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-9c10b546f1c2",
+        "kind": "time",
+        "field": "Start time",
         "before": "2026-12-08T06:00:00.000Z",
-        "after": "2026-12-15T06:00:00.000Z"
+        "after": "2026-12-09T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-a398f046f5b4",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-08T06:00:00.000Z",
+        "after": "2026-12-09T06:00:00.000Z"
       },
       {
         "itemId": "campus-fd2a0c8bffc9",
         "kind": "title",
         "field": "Title",
-        "before": "GenAI in the Job Search",
-        "after": "GenAI in the Job Search*"
+        "before": "GenAI in the Job Search*",
+        "after": "GenAI in the Job Search"
+      },
+      {
+        "itemId": "campus-709444a33798",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-15T15:00:00.000Z",
+        "after": "2026-12-16T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-0762382fadc6",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-08T06:00:00.000Z",
+        "after": "2026-12-09T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-273774a20a77",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-08T06:00:00.000Z",
+        "after": "2026-12-09T06:00:00.000Z"
       },
       {
         "itemId": "campus-41ad2d8b2a38",
         "kind": "time",
         "field": "Start time",
+        "before": "2026-12-09T21:00:00.000Z",
+        "after": "2026-12-09T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-426cf1a21a39",
+        "kind": "time",
+        "field": "Start time",
         "before": "2026-12-08T06:00:00.000Z",
-        "after": "2026-12-09T21:00:00.000Z"
+        "after": "2026-12-09T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ab6b9c4a093d",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-08T06:00:00.000Z",
+        "after": "2026-12-09T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-fe609d2fa894",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-08T06:00:00.000Z",
+        "after": "2026-12-09T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-b85dbb834c27",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-09T16:00:00.000Z",
+        "after": "2026-12-10T16:00:00.000Z"
+      },
+      {
+        "itemId": "campus-80a7072ff276",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-09T19:00:00.000Z",
+        "after": "2026-12-16T19:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -69,34 +153,34 @@
   {
     "weekOf": "2026-12-07",
     "vertical": "research",
-    "scanned": 1001,
-    "candidates": 90,
+    "scanned": 980,
+    "candidates": 83,
     "recommended": [
       "research-cbf29660b3f3",
       "research-dd0ec287da57",
       "research-bd956f40cd94",
+      "research-ada926a55cdc",
       "research-974e0031d059",
-      "research-ce56005af92e",
-      "research-b06b2e1aa7f1"
+      "research-ce56005af92e"
     ],
     "headlines": [
       "M. tuberculosis · comparative genomics · phylogenetics",
       "M. tuberculosis · positive selection · phylogenetics",
       "M. tuberculosis · comparative genomics · phylogenetics",
+      "M. tuberculosis · comparative genomics · antimicrobial resistance",
       "comparative genomics · phylogenetics · antimicrobial resistance",
-      "M. tuberculosis · host-pathogen interaction · pathogen evolution",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle"
+      "M. tuberculosis · host-pathogen interaction · pathogen evolution"
     ],
     "changes": [
       {
-        "itemId": "research-78bc7a380cec",
+        "itemId": "research-2877a45fc52b",
         "kind": "preprint-revised",
         "field": "Preprint version",
-        "before": "v3",
-        "after": "v4"
+        "before": "v1",
+        "after": "v2"
       }
     ],
-    "estimatedMinutes": 103
+    "estimatedMinutes": 104
   },
   {
     "weekOf": "2026-11-30",
