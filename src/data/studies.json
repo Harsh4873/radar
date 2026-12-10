@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-09T07:43:57.097Z",
+  "fetchedAt": "2026-12-10T01:34:15.003Z",
   "totalFromHeader": 95,
   "studies": [
     {
@@ -3940,7 +3940,7 @@
       },
       "effectiveHourly": 30,
       "isExpired": false,
-      "staleness": "aging",
+      "staleness": "stale",
       "tags": [
         "in-person",
         "vr-ar",
@@ -10560,7 +10560,7 @@
       "status": "ok",
       "itemCount": 86,
       "fetchSource": "network",
-      "durationMs": 1494,
+      "durationMs": 1087,
       "failedRequests": 0,
       "complete": true,
       "note": null,
@@ -10573,7 +10573,7 @@
       "status": "ok",
       "itemCount": 21,
       "fetchSource": "network",
-      "durationMs": 747,
+      "durationMs": 534,
       "failedRequests": 0,
       "complete": true,
       "note": null,
