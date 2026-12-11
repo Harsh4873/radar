@@ -2,8 +2,8 @@
   {
     "weekOf": "2026-12-07",
     "vertical": "campus",
-    "scanned": 1992,
-    "candidates": 185,
+    "scanned": 2116,
+    "candidates": 174,
     "recommended": [
       "campus-9c3cc946f1e8",
       "campus-9bcf06a3500f",
@@ -20,57 +20,14 @@
       "biotech · this week · workshop / training",
       "company recruiting · graduate opportunities · in the next 3 weeks"
     ],
-    "changes": [
-      {
-        "itemId": "campus-a303b83892a7",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-16T14:00:00.000Z",
-        "after": "2026-12-10T14:00:00.000Z"
-      },
-      {
-        "itemId": "campus-b314811cb984",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-09T06:00:00.000Z",
-        "after": "2026-12-10T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-6ac44983204d",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-09T14:00:00.000Z",
-        "after": "2026-12-10T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-be7cde470531",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-03-03T06:00:00.000Z",
-        "after": "2027-03-02T14:00:00.000Z"
-      },
-      {
-        "itemId": "campus-34fa3e3e2ace",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-03-03T06:00:00.000Z",
-        "after": "2027-03-04T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-709444a33798",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-16T06:00:00.000Z",
-        "after": "2026-12-15T15:00:00.000Z"
-      }
-    ],
+    "changes": [],
     "estimatedMinutes": 0
   },
   {
     "weekOf": "2026-12-07",
     "vertical": "research",
-    "scanned": 1011,
-    "candidates": 109,
+    "scanned": 953,
+    "candidates": 102,
     "recommended": [
       "research-db74f8a081f9",
       "research-cbf29660b3f3",
