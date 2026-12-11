@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut">
+<title>Radar · Documentation</title>
+<meta name="description" content="New research papers, campus events and paid research studies, gathered twice a day from public sources and ranked with scores that explain themselves.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,follow">
+<style>
+/* harsh.bet docs kit v1. One self-contained page per app; edit --accent per app. */
+:root{
+  --accent:#a83e22;--accent-ink:var(--accent);
+  --bg:#f7f7f5;--panel:#ffffff;--panel-2:#f1f1ee;--ink:#17181b;--ink-2:#4a4d55;--ink-3:#7a7e88;
+  --line:#e3e3df;--code:#f3f2ee;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+  --soft:color-mix(in oklab,var(--accent) 12%,transparent);
+  --soft-2:color-mix(in oklab,var(--accent) 22%,transparent);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root{--accent-ink:color-mix(in oklab,var(--accent) 50%,#fff);
+  --bg:#0e0f12;--panel:#16181d;--panel-2:#1c1f25;--ink:#eceef2;--ink-2:#b7bcc6;--ink-3:#868c98;
+  --line:#272b33;--code:#1b1e24;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
+a{color:var(--accent-ink);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:var(--panel);padding:8px 12px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+  background:color-mix(in oklab,var(--bg) 82%,transparent);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--ink);text-decoration:none;min-width:0}
+.dot{width:22px;height:22px;border-radius:7px;background:var(--accent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);flex:none}
+.brand small{color:var(--ink-3);font-weight:500}
+.bar .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:550;white-space:nowrap}
+.btn:hover{border-color:var(--accent-ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent-ink);color:#fff}
+
+/* hero */
+.hero{max-width:1180px;margin:0 auto;padding:44px 20px 8px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--soft);padding:7px 10px;border-radius:999px}
+.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.05;letter-spacing:-.02em;margin:16px 0 10px}
+.hero p.lede{font-size:clamp(17px,2.2vw,20px);color:var(--ink-2);max-width:760px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink-2)}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:14px}
+nav.toc b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:8px}
+nav.toc a{display:block;padding:6px 10px;border-left:2px solid var(--line);color:var(--ink-2);text-decoration:none}
+nav.toc a.on{color:var(--ink);border-left-color:var(--accent-ink);background:var(--soft);border-radius:0 8px 8px 0}
+nav.toc details summary{display:none}
+main{min-width:0}
+section{scroll-margin-top:80px;padding-top:8px;margin-bottom:56px}
+h2{font-size:clamp(24px,3.2vw,30px);letter-spacing:-.01em;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2 .n{font:600 13px/1 var(--mono);color:var(--accent-ink);background:var(--soft);padding:6px 8px;border-radius:8px}
+h3{font-size:19px;margin:28px 0 8px}
+h4{font-size:15px;margin:18px 0 6px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.sub{color:var(--ink-2);margin:0 0 18px}
+p,li{color:var(--ink)}
+ul,ol{padding-left:22px}
+li+li{margin-top:4px}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+
+/* cards */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;box-shadow:var(--shadow)}
+.card h4{margin:0 0 6px;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)}
+.card p{margin:0;color:var(--ink-2);font-size:15px}
+.card .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--accent-ink);margin-bottom:10px;font-size:18px}
+.stat{font:700 clamp(24px,3vw,30px)/1.1 var(--sans);letter-spacing:-.02em}
+.stat+small{color:var(--ink-3);font-size:13px}
+
+/* flow diagram */
+.flow{display:flex;align-items:stretch;gap:0;margin:20px 0;overflow-x:auto;padding-bottom:4px}
+.flow .step{flex:1 1 0;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative}
+.flow .step b{display:block;font-size:15px}
+.flow .step span{display:block;color:var(--ink-2);font-size:13.5px;margin-top:4px}
+.flow .step .k{font:600 11px/1 var(--mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:block}
+.flow .arrow{flex:0 0 28px;display:grid;place-items:center;color:var(--ink-3)}
+.flow .arrow::before{content:"→";font-size:20px}
+@media (max-width:760px){.flow{flex-direction:column}.flow .arrow{flex-basis:26px}.flow .arrow::before{content:"↓"}}
+
+/* callouts */
+.note{border:1px solid var(--soft-2);background:var(--soft);border-radius:var(--r);padding:14px 16px;margin:18px 0}
+.note.warn{border-color:color-mix(in oklab,#d97706 40%,transparent);background:color-mix(in oklab,#d97706 10%,transparent)}
+.note b:first-child{display:block;margin-bottom:2px}
+.note p{margin:4px 0 0}
+
+/* math */
+.eq{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:14px 0;overflow-x:auto}
+.eq math{font-size:1.15em}
+.eq .cap{display:block;font-size:13px;color:var(--ink-3);margin-top:8px}
+math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",serif}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);margin:16px 0;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);background:var(--panel-2)}
+tr:last-child td{border-bottom:0}
+td code,li code,p code{font:13.5px var(--mono);background:var(--code);padding:1px 5px;border-radius:5px;word-break:break-word}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.55 var(--mono)}
+
+/* key-value + tags */
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:14px 0}
+dl.kv dt{font-weight:600}
+dl.kv dd{margin:0;color:var(--ink-2)}
+@media (max-width:560px){dl.kv{grid-template-columns:1fr}dl.kv dd{margin-bottom:8px}}
+.tag{display:inline-block;font:600 12px/1 var(--sans);padding:5px 8px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2);margin:2px 4px 2px 0}
+.tag.a{background:var(--soft);border-color:var(--soft-2);color:var(--accent-ink)}
+
+/* numbered steps */
+ol.steps{list-style:none;padding:0;counter-reset:s;margin:16px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:2px 0 14px 44px;margin:0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent-ink);font:700 13px/28px var(--sans);text-align:center}
+ol.steps>li::after{content:"";position:absolute;left:13.5px;top:32px;bottom:2px;width:1px;background:var(--line)}
+ol.steps>li:last-child::after{display:none}
+
+/* faq */
+details.faq{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+details.faq summary{cursor:pointer;font-weight:600;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";float:right;color:var(--ink-3)}
+details.faq[open] summary::after{content:"–"}
+figure{margin:18px 0}
+figure svg{max-width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--ink-3);margin-top:6px}
+
+footer{border-top:1px solid var(--line);color:var(--ink-3);font-size:14px}
+footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+
+/* phone */
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:12px;padding-top:12px}
+  nav.toc{position:static;max-height:none}
+  nav.toc details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  nav.toc details summary{display:block;cursor:pointer;font-weight:600}
+  nav.toc b{display:none}
+  nav.toc details[open] summary{margin-bottom:8px}
+  .hero{padding-top:28px}
+  .brand small{display:none}
+}
+@media print{.bar,nav.toc{display:none}.wrap{display:block}body{background:#fff}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="../"><span class="dot" aria-hidden="true"></span>Radar <small>Documentation</small></a>
+  <span class="sp"></span>
+  <a class="btn primary" href="../">Open Radar</a>
+</div></header>
+
+<div class="hero">
+  <span class="eyebrow">Documentation</span>
+  <h1>Radar</h1>
+  <p class="lede">New research papers, campus events and paid research studies, gathered twice a day from public sources and ranked with scores that explain themselves.</p>
+  <div class="meta"><span class="chip">harsh.bet/radar</span><span class="chip">Updated December 11, 2026</span></div>
+</div>
+
+<div class="wrap">
+  <nav class="toc" aria-label="On this page"><details open><summary>Contents</summary><b>On this page</b>
+    <!-- TOC links are filled in by the script below from the section headings -->
+  </details></nav>
+  <main id="content">
+    <section id="overview">
+      <h2>Overview</h2>
+      <p class="sub">Three feeds on one static site: new research papers matched to a published research scope, campus events worth leaving the house for, and paid research studies ranked by what they pay per hour.</p>
+      <p>Radar is a static site. Every listing on it was fetched, cleaned, deduplicated and scored at build time by an ingest script, then frozen into JSON snapshots that the pages are built from. A scheduled workflow re-runs that ingest twice a day and republishes only when something a reader would notice has changed. Your own saves, dismissals and profile answers live in your browser; nothing about you goes into the public data or the ranking pipeline.</p>
+      <div class="grid">
+        <div class="card"><div class="ico">❡</div><h4>Research</h4><p>Papers and preprints from seven scholarly indexes, scored against a published scope of organism, method, topic and host terms, with every point explained.</p></div>
+        <div class="card"><div class="ico">◷</div><h4>Campus</h4><p>University calendar, student-organization and intramural events, ranked by interest match and how soon they start. Free food is tiered by evidence.</p></div>
+        <div class="card"><div class="ico">$</div><h4>Studies</h4><p>Paid participant studies ranked by guaranteed dollars per hour, with eligibility checked against an optional private screening profile.</p></div>
+        <div class="card"><div class="ico">Δ</div><h4>What changed</h4><p>Each run is diffed against the previous snapshot: new, cancelled, moved, retitled, preprint revised or published.</p></div>
+        <div class="card"><div class="ico">✦</div><h4>Explainable scores</h4><p>Relevance is a sum of named reasons (for example "open access +4"), clamped to 0–100. No black box.</p></div>
+        <div class="card"><div class="ico">⌂</div><h4>Local-first</h4><p>Saved, attending, tracked, dismissed and feedback state stay in this browser, with optional sync for the owner.</p></div>
+      </div>
+    </section>
+
+    <section id="use">
+      <h2>How to use it</h2>
+      <div class="flow">
+        <div class="step"><span class="k">1 · Pick</span><b>A feed</b><span>Start page links to Campus, Studies and Research, plus a "pick up where you left off" strip.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">2 · Filter</span><b>Tabs and filters</b><span>Top / For you, Today, Next 7 days, by category, or by rate, time and format for studies.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">3 · Act</span><b>Save, attend, track</b><span>Or dismiss. "More / less like this" nudges future ordering in your browser.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">4 · Return</span><b>See what's new</b><span>Cards first seen since your last visit are marked, and each feed has a "What changed" list.</span></div>
+      </div>
+      <ol class="steps">
+        <li><b>Use the top navigation</b> to move between Radar (start page), Campus, Studies and Research. The Profile link holds everything you have set or saved across all three.</li>
+        <li><b>Open a card</b> to see its full detail page: the reasons behind its score, every source it was seen in, and any change history.</li>
+        <li><b>Tune it.</b> On Profile, choose event categories, interests, organizers to follow, and authors or labs to watch. For studies, answer only the screening questions you want to; anything left blank stays "prefer not to say".</li>
+        <li><b>Check back.</b> The data refreshes twice a day. The "New since your last visit" marker compares each item's first-seen time with the visit time stored in your browser.</li>
+      </ol>
+      <div class="note"><b>Tip</b><p>Filters on the Studies page are written into the address bar (search, minimum rate, total, hours, sort, tags, eligibility, format), so a filtered view can be bookmarked or shared without revealing your profile.</p></div>
+    </section>
+
+    <section id="features">
+      <h2>Features by page</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Page</th><th>Path</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag a">Start</span></td><td><code>/radar/</code></td><td>Entry points to the three feeds and recently saved items.</td></tr>
+          <tr><td><span class="tag a">Research</span></td><td><code>research/</code></td><td>Papers that match the scope, with tabs Top (the short For You cut), New, Preprints, Methods, Mtb, Host and Tracked, plus a "What changed" list.</td></tr>
+          <tr><td><span class="tag">Topics</span></td><td><code>research/topics/</code></td><td>The published research scope: every term, its band and weight, and the combination bonuses.</td></tr>
+          <tr><td><span class="tag">Watchlist</span></td><td><code>research/watchlist/</code></td><td>Now a pointer: saved papers, tracked work and watched authors live on Profile.</td></tr>
+          <tr><td><span class="tag">Digests</span></td><td><code>research/digests/</code></td><td>Weekly digests built at ingest time: at most six recommendations per week, with a coarse reading-time estimate. Past weeks never change.</td></tr>
+          <tr><td><span class="tag a">Campus</span></td><td><code>campus/</code></td><td>All events, with sub-pages for clubs and socials, sports and recreation, careers (companies) and talks and research. Tabs: All, For you, Today, Next 7 days, Intramurals, Workshops &amp; learning, Careers, Sports, Clubs &amp; socials, Talks &amp; research, Food provided, Online and Deadlines.</td></tr>
+          <tr><td><span class="tag">Sources</span></td><td><code>campus/sources/</code></td><td>Each upstream feed's result in the last run, sources known but not ingested, and how Radar behaves as a guest.</td></tr>
+          <tr><td><span class="tag a">Studies</span></td><td><code>studies/</code></td><td>Paid studies ranked by hourly rate, a separate "Rate could not be calculated" section, and expired listings. Tabs: All, Ranked, Online, In person, Saved.</td></tr>
+          <tr><td><span class="tag">Feeds</span></td><td><code>studies/rss.xml</code>, <code>studies/api/studies.json</code></td><td>An RSS feed and a JSON export of the public study listings.</td></tr>
+          <tr><td><span class="tag a">Profile</span></td><td><code>profile/</code></td><td>One private profile for all three feeds: categories, interests, follows, plans, saved items, tracked papers, watched authors and labs, screening answers, and export or clear.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="sources">
+      <h2>Data sources</h2>
+      <p>Every source is fetched by the ingest script at build time, never by your browser: none of these services send the cross-origin headers a browser would need, and fetching once per run is gentler on them than once per visitor. The site you load is plain HTML and JSON.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Feed</th><th>Source</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td>Research</td><td>Europe PMC</td><td>Search across journals and preprints, with abstracts and open-access links.</td></tr>
+          <tr><td>Research</td><td>PubMed (NCBI E-utilities)</td><td>Search plus full records. An optional API key raises the rate limit from 3 to 10 requests per second.</td></tr>
+          <tr><td>Research</td><td>bioRxiv, medRxiv</td><td>Recent preprints, versions, and "now published as" links.</td></tr>
+          <tr><td>Research</td><td>OpenAlex</td><td>Works search with references, so citation proximity can be computed.</td></tr>
+          <tr><td>Research</td><td>arXiv</td><td>Methods preprints, searched over a one-year look-back.</td></tr>
+          <tr><td>Research</td><td>Crossref</td><td>Enrichment only: fills in metadata for items found elsewhere.</td></tr>
+          <tr><td>Campus</td><td>University events calendar (LiveWhale)</td><td>The main and group calendars, 90 days ahead by default.</td></tr>
+          <tr><td>Campus</td><td>Student organization events (Get Involved)</td><td>Club and organization events.</td></tr>
+          <tr><td>Campus</td><td>IMLeagues</td><td>Official intramural sports schedules.</td></tr>
+          <tr><td>Studies</td><td>University research-volunteer registry (WordPress API)</td><td>IRB-approved participant studies with pay, time and eligibility text.</td></tr>
+          <tr><td>Studies</td><td>ClinicalTrials.gov</td><td>Recruiting trials sponsored by, or recruiting at, the university, found by two bounded searches and post-filtered.</td></tr>
+        </tbody>
+      </table></div>
+      <dl class="kv">
+        <dt>Research window</dt><dd>14 days by default (arXiv: 365), adjustable with <code>--days</code>.</dd>
+        <dt>Offline mode</dt><dd><code>npm run ingest:offline</code> reads the bundled fixtures in <code>fixtures/</code> instead of the network. CI uses this.</dd>
+        <dt>Contact header</dt><dd>An optional contact address puts requests in polite pools. It is a secret and is never written to the output.</dd>
+        <dt>Failure handling</dt><dd>Connectors never throw. A dead source yields a warning and a smaller feed, and its report says whether data came from the network, a fixture, a cache, or nothing.</dd>
+      </dl>
+    </section>
+
+    <section id="pipeline">
+      <h2>How it works: the ingest pipeline</h2>
+      <svg viewBox="0 0 720 170" role="img" aria-label="Sources flow through normalize, dedupe, enrich, rank and diff into JSON snapshots that the static build reads" style="width:100%;height:auto;display:block;margin:12px 0">
+        <g font-family="system-ui,sans-serif" font-size="13" fill="currentColor">
+          <rect x="4" y="20" width="110" height="130" rx="12" fill="none" stroke="currentColor" stroke-opacity=".3"/>
+          <text x="18" y="46" font-weight="700">Sources</text>
+          <text x="18" y="70" font-size="11.5" opacity=".75">7 research</text>
+          <text x="18" y="88" font-size="11.5" opacity=".75">3 campus</text>
+          <text x="18" y="106" font-size="11.5" opacity=".75">2 studies</text>
+          <text x="18" y="130" font-size="11.5" opacity=".75">build time only</text>
+          <rect x="140" y="58" width="92" height="52" rx="10" fill="#a83e22" fill-opacity=".1" stroke="#a83e22"/>
+          <text x="186" y="89" text-anchor="middle">Normalize</text>
+          <rect x="250" y="58" width="80" height="52" rx="10" fill="#a83e22" fill-opacity=".1" stroke="#a83e22"/>
+          <text x="290" y="89" text-anchor="middle">Dedupe</text>
+          <rect x="348" y="58" width="80" height="52" rx="10" fill="#a83e22" fill-opacity=".1" stroke="#a83e22"/>
+          <text x="388" y="89" text-anchor="middle">Enrich</text>
+          <rect x="446" y="58" width="70" height="52" rx="10" fill="#a83e22" fill-opacity=".1" stroke="#a83e22"/>
+          <text x="481" y="89" text-anchor="middle">Rank</text>
+          <rect x="534" y="58" width="70" height="52" rx="10" fill="#a83e22" fill-opacity=".1" stroke="#a83e22"/>
+          <text x="569" y="89" text-anchor="middle">Diff</text>
+          <rect x="622" y="34" width="94" height="100" rx="12" fill="none" stroke="currentColor" stroke-opacity=".3"/>
+          <text x="669" y="64" text-anchor="middle" font-weight="700">src/data/</text>
+          <text x="669" y="86" text-anchor="middle" font-size="11.5" opacity=".75">5 JSON</text>
+          <text x="669" y="104" text-anchor="middle" font-size="11.5" opacity=".75">snapshots</text>
+          <text x="669" y="122" text-anchor="middle" font-size="11.5" opacity=".75">→ astro build</text>
+          <g stroke="currentColor" stroke-opacity=".5" stroke-width="1.5">
+            <line x1="114" y1="84" x2="138" y2="84"/><line x1="232" y1="84" x2="248" y2="84"/><line x1="330" y1="84" x2="346" y2="84"/><line x1="428" y1="84" x2="444" y2="84"/><line x1="516" y1="84" x2="532" y2="84"/><line x1="604" y1="84" x2="620" y2="84"/>
+          </g>
+        </g>
+      </svg>
+      <ol class="steps">
+        <li><b>Normalize.</b> Each source is mapped into one item shape with identity keys (DOI, PMID, PMCID, arXiv id, OpenAlex id, event id). Item ids are derived from identity, not from fetch order, so the same paper keeps the same id run to run. Bare date-times without a zone are read as UTC. Email addresses are stripped from all text.</li>
+        <li><b>Dedupe.</b> First an exact pass: items sharing any identity key are joined with union-find, which is transitive, so a record with only a DOI and one with only a PMID are welded together by a third that has both. Then a conservative fuzzy pass for items with no shared key: title similarity of at least 0.82, events starting within two hours of each other. The survivor keeps every source, the richest data, and the earliest first-seen time.</li>
+        <li><b>Series.</b> Campus entries with the identical title, organizer and location on consecutive days (a five-day conference) collapse into one card spanning the dates. Weekly seminars stay separate.</li>
+        <li><b>Enrich and link.</b> Crossref fills gaps. A preprint whose published DOI is also in the corpus is marked superseded.</li>
+        <li><b>Rank</b> (next section) and apply a floor, so only items with real relevance are published.</li>
+        <li><b>Diff and retain.</b> Compare with the previous snapshot field by field, carry forward first-seen, and keep items whose every source failed this run rather than dropping them.</li>
+      </ol>
+      <div class="tbl"><table>
+        <thead><tr><th>Snapshot</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr><td><code>radar.json</code></td><td>Research and campus items, per-source reports and the diff.</td></tr>
+          <tr><td><code>digests.json</code></td><td>Weekly research digests, merged so past weeks are preserved.</td></tr>
+          <tr><td><code>studies.json</code></td><td>Normalized, deduplicated study listings with parsed pay, duration and eligibility.</td></tr>
+          <tr><td><code>studies-taxonomies.json</code></td><td>Tag and category lists for the Studies filters.</td></tr>
+          <tr><td><code>studies-diff.json</code></td><td>What changed among studies since the last run.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Change events a card can show: added, removed, title, time, location, cancelled, un-cancelled, registration opened, preprint revised, preprint published, and summary. Fields that churn without meaning (cache-busting image links, editor re-saves) are excluded from both the diff and the content hash.</p>
+    </section>
+
+    <section id="ranking">
+      <h2>How it works: scoring and ranking</h2>
+      <p>Research and campus use the same additive, explainable model. Each matching rule adds a named reason with signed points; the score is their sum, clamped:</p>
+      <div class="eq">
+        <math display="block"><mrow><mi>relevance</mi><mo>=</mo><mi>clamp</mi><mo>(</mo><mrow><munder><mo>∑</mo><mi>r</mi></munder><msub><mi>points</mi><mi>r</mi></msub></mrow><mo>,</mo><mspace width="0.3em"></mspace><mn>0</mn><mo>,</mo><mspace width="0.3em"></mspace><mn>100</mn><mo>)</mo></mrow></math>
+      </div>
+      <p>An item is published when it scores at least <b>12</b> (adjacent-band papers need <b>30</b>), and it reaches <b>For You</b> at <b>55</b> or above, with For You also capped in length so it stays a short list. Ties break by relevance, then soonest event or newest paper, then id.</p>
+
+      <h3>Shared signals</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Signal</th><th>Rule</th><th>Points</th></tr></thead>
+        <tbody>
+          <tr><td>Recency (papers)</td><td>Age in calendar days: ≤3, ≤14, ≤45, ≤180, ≤730, older</td><td>+10, +7, +4, +1, 0, −6</td></tr>
+          <tr><td>Imminence (events)</td><td>Start date (calendar days): 2+ days ago / yesterday (still running) / today / tomorrow / ≤7 days / ≤21 / ≤60 / later</td><td>−60, +6, +14, +12, +9, +5, +2, −2</td></tr>
+          <tr><td>Corroboration</td><td>Seen in more than one distinct source</td><td>3 per extra source, max +6</td></tr>
+          <tr><td>Cancelled</td><td>Upstream marked it cancelled or withdrawn</td><td>−45</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Research papers</h3>
+      <p>Title and abstract are matched against the published scope (see the Topics page). Each scope term fires at most once and carries a band (core, methods, adjacent) and a signal (organism, method, topic, host, domain).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Reason</th><th>Points</th></tr></thead>
+        <tbody>
+          <tr><td>Each matching scope term</td><td>its weight</td></tr>
+          <tr><td>Organism + method both matched</td><td>+12</td></tr>
+          <tr><td>Organism + host both matched</td><td>+10</td></tr>
+          <tr><td>Cites papers you track (citation proximity)</td><td>6 each, max +16</td></tr>
+          <tr><td>Watched author / watched lab</td><td>+14 / +10</td></tr>
+          <tr><td>Open access with a link</td><td>+4</td></tr>
+          <tr><td>Revised preprint (v2+) / preprint now published</td><td>+5 / −8</td></tr>
+          <tr><td>Title only, no usable abstract</td><td>−6</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><b>Recency is never enough</b><p>A paper must match at least one scope term to be published. Recency and open access only modify how much a relevant paper is worth; they can't surface an unrelated one on their own.</p></div>
+      <p>Band: <b>core</b> if an organism term matched with core weight of at least 24, or core weight reaches 45; otherwise <b>methods</b> if methods weight is at least 18; otherwise <b>adjacent</b>.</p>
+
+      <h3>Campus events</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Reason</th><th>Points</th></tr></thead>
+        <tbody>
+          <tr><td>Each matching interest (fields, careers, sports, opportunities, socials)</td><td>its weight, once per interest</td></tr>
+          <tr><td>Named employer / an employer you track</td><td>+10 / +18</td></tr>
+          <tr><td>Free food: confirmed / provided / only mentioned</td><td>+8 / +5 / 0</td></tr>
+          <tr><td>Deadline items: closes ≤7 days / ≤30 days / closed</td><td>+10 / +4 / −60</td></tr>
+          <tr><td>Online</td><td>+2</td></tr>
+        </tbody>
+      </table></div>
+      <p>The free-food classifier returns a tier, never a yes/no: <span class="tag">confirmed</span> when the text says free, <span class="tag">provided</span> when it says supplied, <span class="tag">mentioned</span> when a food word appears with no promise (it is shown but earns nothing), and none. Raffles and giveaways are tracked separately as a chance, not a freebie.</p>
+
+      <h3>Paid studies</h3>
+      <p>Studies are not scored by keywords. They rank by guaranteed pay per hour of your time:</p>
+      <div class="eq">
+        <math display="block"><mrow><mi>rate</mi><mo>=</mo><mfrac><mtext>guaranteed pay for the whole study</mtext><mtext>participant hours for the whole study</mtext></mfrac></mrow></math>
+      </div>
+      <ul>
+        <li>Pay and hours are parsed from free text. When one is stated per visit and the other for the whole study, the visit count reconciles them; if two counts disagree, the one giving the lower rate is used and marked low confidence; if nothing reconciles them, the rate is unknown.</li>
+        <li>Unknown is never zero. Unknown pay, calendar spans ("6 weeks"), zero hours and raffle-only pay all give no rate, and those studies sit in their own section with their totals. A genuine $0 (credit-only) study is a real 0.</li>
+        <li>Rate labels: low under $10/h, ok $10–20, good $20–40, great $40 and up.</li>
+        <li>Sort by rate, total pay, time (shortest first) or newest. Unknown values always sink in either direction.</li>
+        <li>Freshness: expired if the listing's expiration date is past; otherwise aging at 9 months and stale at 18 months of IRB-approval age. A future expiration date keeps a listing no worse than aging.</li>
+        <li>Eligibility against your profile gives eligible, unknown or ineligible. An unanswered question always gives unknown, never ineligible, so filtering never silently hides a study you might qualify for.</li>
+      </ul>
+
+      <h3>Learning from feedback</h3>
+      <p>"More like this" and "less like this" adjust a per-signal bias in your browser by ±2 points per click, capped at ±20 per signal. The adjusted score is re-clamped to 0–100 and the feed reorders without a rebuild. "Less like this" also dismisses that card.</p>
+    </section>
+
+    <section id="refresh">
+      <h2>Refresh schedule</h2>
+      <div class="flow">
+        <div class="step"><span class="k">11:20 &amp; 23:20 UTC</span><b>Scheduled run</b><span>Off the hour on purpose, to avoid queue drift. Also runnable by hand.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">Ingest</span><b>Live fetch</b><span>All three engines from the live sources.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">Gate</span><b>Publish or not</b><span>Empty, suspect, unchanged or changed.</span></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="step"><span class="k">Ship</span><b>Commit + deploy</b><span>Build, commit the snapshots, trigger the Pages deploy.</span></div>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Gate verdict</th><th>Meaning</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag">empty</span></td><td>The new snapshot has no items.</td><td>Not published.</td></tr>
+          <tr><td><span class="tag">suspect</span></td><td>Research, campus, studies or any study taxonomy fell to less than half its previous count.</td><td>Not published, unless the run was started by hand with "accept collapse".</td></tr>
+          <tr><td><span class="tag">unchanged</span></td><td>Only timestamps or last-seen fields moved.</td><td>No commit, no deploy (unless "force deploy").</td></tr>
+          <tr><td><span class="tag a">changed</span></td><td>Reader-visible content differs.</td><td>Snapshots committed and the deploy workflow triggered.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Pushes to the main branch also deploy. The deploy restores the committed snapshot, type-checks, tests, builds, checks the output contains no email-like strings, and publishes to GitHub Pages.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Data and privacy</h2>
+      <div class="grid">
+        <div class="card"><div class="ico">⌂</div><h4>In your browser</h4><p>Last visit, saved, attending, dismissed, tracked, feedback, watched authors and companies, chosen categories, interests and followed organizers, plus Studies filters and saved listings.</p></div>
+        <div class="card"><div class="ico">⚕</div><h4>Screening answers</h4><p>Self-reported answers used only to check eligibility. Stored in your browser, guarded so blocked storage can't break the page, and never sent anywhere automatically.</p></div>
+        <div class="card"><div class="ico">⇄</div><h4>Optional sync</h4><p>For the owner only: after signing in with a provisioned Google account, state mirrors to a private Firestore record. Signed-out visitors start empty and stay local.</p></div>
+        <div class="card"><div class="ico">✉</div><h4>Contacting a study</h4><p>Contact opens your own mail app with a drafted message (or copies the address) only when you press it. Addresses are not in the page markup, and Radar never sends anything itself.</p></div>
+      </div>
+      <ul>
+        <li>No analytics, beacons, tracking pixels or query-string round trips of profile data.</li>
+        <li>Your profile never feeds the public ingest. Watched authors change ordering in your browser, not what the next run fetches.</li>
+        <li>Email addresses are stripped from all ingested text, and every build fails if any email-like string reaches the output.</li>
+        <li>Profile → Your data lets you export or clear the stored record.</li>
+      </ul>
+    </section>
+
+    <section id="develop">
+      <h2>Develop and deploy</h2>
+      <dl class="kv">
+        <dt>Stack</dt><dd>Astro (static output, directory format, trailing slashes) with TypeScript, Tailwind and small plain-DOM client scripts; Vitest for tests; optional Firebase for sync.</dd>
+        <dt>Runtime</dt><dd>Node 22.12 or newer (see <code>.nvmrc</code>). The ingest runs TypeScript directly with <code>--experimental-strip-types</code>.</dd>
+        <dt>Base path</dt><dd><code>/radar/</code>. Files in <code>public/</code> are copied as-is, which is where this page lives.</dd>
+      </dl>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><code>npm ci</code></td><td>Install the locked dependencies.</td></tr>
+          <tr><td><code>npm run ingest</code></td><td>Live ingest of all three engines into <code>src/data/</code>. <code>--only=research|campus|studies</code> and <code>--days=N</code> narrow it.</td></tr>
+          <tr><td><code>npm run ingest:offline</code></td><td>Same pipeline from the bundled fixtures; no network.</td></tr>
+          <tr><td><code>npm run dev</code></td><td>Local dev server.</td></tr>
+          <tr><td><code>npm run typecheck</code></td><td><code>astro check</code> and <code>tsc --noEmit</code>.</td></tr>
+          <tr><td><code>npm run test:run</code></td><td>The Vitest suite.</td></tr>
+          <tr><td><code>npx astro build</code></td><td>Build <code>dist/</code> from the existing snapshots (CI and deploy use this; <code>npm run build</code> ingests first).</td></tr>
+        </tbody>
+      </table></div>
+      <p>CI restores the committed snapshots, runs the offline ingest as a smoke test, restores the studies snapshots again, then type-checks, tests, builds, runs the email guard and checks that the key pages exist under the <code>/radar/</code> base.</p>
+    </section>
+
+    <section id="limits">
+      <h2>Limits and FAQ</h2>
+      <details class="faq"><summary>Why is a listing out of date?</summary><p>Everything is a snapshot from the last published run, at most about twelve hours old when the sources are healthy. If a run looked wrong (empty or collapsed), the previous good snapshot stays live.</p></details>
+      <details class="faq"><summary>Why did a paper I expected not show up?</summary><p>It must match at least one scope term in its title or abstract and clear the floor (12, or 30 for adjacent-band papers). Papers with only a title get −6 because the match is built on less evidence.</p></details>
+      <details class="faq"><summary>Why does a study say "rate could not be calculated"?</summary><p>Pay or hours were missing, stated as a calendar span, raffle-only, or described for different scopes that no visit count reconciles. Radar shows the total instead of guessing.</p></details>
+      <details class="faq"><summary>Does "free food" mean free?</summary><p>Only the confirmed tier means the source said free. Provided usually means free but not always; mentioned only means a food word appeared.</p></details>
+      <details class="faq"><summary>Is the eligibility check a promise?</summary><p>No. It reads criteria from free text and only flags clear conflicts. The study team decides. Unanswered questions show as unknown.</p></details>
+      <details class="faq"><summary>What happens when a source is down?</summary><p>The run continues with a warning. Items whose every source failed are carried forward unchanged instead of disappearing and later returning as "new". Items a healthy source stops returning are dropped.</p></details>
+      <details class="faq"><summary>Can anyone sync?</summary><p>No. Sync is limited to the owner's provisioned accounts. Everyone else uses browser storage only, which is cleared if you clear site data.</p></details>
+    </section>
+  </main>
+</div>
+
+<footer><div class="in">
+  <span>Radar · harsh.bet</span>
+  <a href="../">Back to Radar</a>
+  <a href="https://github.com/Harsh4873/radar">Source on GitHub</a>
+</div></footer>
+
+<script>
+(function(){
+  var nav=document.querySelector('nav.toc details'),secs=[].slice.call(document.querySelectorAll('main section[id]'));
+  secs.forEach(function(s,i){
+    var h=s.querySelector('h2');if(!h)return;
+    if(!h.querySelector('.n')){var n=document.createElement('span');n.className='n';n.textContent=String(i+1).padStart(2,'0');h.prepend(n)}
+    var a=document.createElement('a');a.href='#'+s.id;a.textContent=h.textContent.replace(/^\d+/,'').trim();nav.appendChild(a);
+  });
+  if(matchMedia('(max-width:900px)').matches)nav.open=false;
+  nav.addEventListener('click',function(e){if(e.target.tagName==='A'&&matchMedia('(max-width:900px)').matches)nav.open=false});
+  var links=[].slice.call(nav.querySelectorAll('a'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
+    secs.forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>
