@@ -1,7 +1,9 @@
 {
-  "generatedAt": "2026-12-11T12:07:00.283Z",
-  "previousFetchedAt": "2026-12-11T04:29:39.347Z",
+  "generatedAt": "2026-12-12T04:19:09.191Z",
+  "previousFetchedAt": "2026-12-11T12:07:00.283Z",
   "added": [],
-  "removed": [],
+  "removed": [
+    "ctgov:NCT05867433"
+  ],
   "changed": []
 }
