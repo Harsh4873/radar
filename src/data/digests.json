@@ -3,7 +3,7 @@
     "weekOf": "2026-12-07",
     "vertical": "campus",
     "scanned": 2189,
-    "candidates": 146,
+    "candidates": 128,
     "recommended": [
       "campus-eb2cce8bf568",
       "campus-9bcf06a3500f",
@@ -20,89 +20,40 @@
       "company recruiting · graduate opportunities · this week",
       "biotech · this week · workshop / training"
     ],
-    "changes": [
-      {
-        "itemId": "campus-b314811cb984",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-11T06:00:00.000Z",
-        "after": "2026-12-12T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-eb18c88bf557",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-03-05T23:00:00.000Z",
-        "after": "2027-03-06T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-1f92ae8c1335",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-11T23:00:00.000Z",
-        "after": "2026-12-12T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-94620392e256",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-18T06:00:00.000Z",
-        "after": "2026-12-17T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-fe5d112fa891",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-18T06:00:00.000Z",
-        "after": "2026-12-17T15:00:00.000Z"
-      },
-      {
-        "itemId": "campus-d608c84ea27f",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-18T14:00:00.000Z",
-        "after": "2026-12-19T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-e5b1453dfd86",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-12T00:30:00.000Z",
-        "after": "2026-12-12T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-d7d26c47135b",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-01T06:00:00.000Z",
-        "after": "2026-12-31T06:00:00.000Z"
-      }
-    ],
+    "changes": [],
     "estimatedMinutes": 0
   },
   {
     "weekOf": "2026-12-07",
     "vertical": "research",
-    "scanned": 1018,
-    "candidates": 107,
+    "scanned": 1030,
+    "candidates": 125,
     "recommended": [
       "research-db74f8a081f9",
       "research-cbf29660b3f3",
       "research-dd0ec287da57",
       "research-bd956f40cd94",
-      "research-30ce28de7d27",
-      "research-4c9e3525aecc"
+      "research-368620c74d9e",
+      "research-30ce28de7d27"
     ],
     "headlines": [
       "M. tuberculosis · positive selection · codon-model analysis",
       "M. tuberculosis · comparative genomics · phylogenetics",
       "M. tuberculosis · positive selection · phylogenetics",
       "M. tuberculosis · comparative genomics · phylogenetics",
-      "positive selection · codon-model analysis · comparative genomics",
-      "positive selection · codon-model analysis · phylogenetics"
+      "M. tuberculosis · phylogenetics · selection methods applied to Mtb",
+      "positive selection · codon-model analysis · comparative genomics"
     ],
-    "changes": [],
-    "estimatedMinutes": 100
+    "changes": [
+      {
+        "itemId": "research-10399fd3e2e8",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v2",
+        "after": "v3"
+      }
+    ],
+    "estimatedMinutes": 102
   },
   {
     "weekOf": "2026-11-30",
