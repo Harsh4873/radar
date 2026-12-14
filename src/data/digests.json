@@ -1,5 +1,61 @@
 [
   {
+    "weekOf": "2026-12-14",
+    "vertical": "campus",
+    "scanned": 2233,
+    "candidates": 147,
+    "recommended": [],
+    "headlines": [],
+    "changes": [],
+    "estimatedMinutes": 0
+  },
+  {
+    "weekOf": "2026-12-14",
+    "vertical": "research",
+    "scanned": 1029,
+    "candidates": 125,
+    "recommended": [
+      "research-45ceb7bf2864",
+      "research-998d03f0b796",
+      "research-8ba6417dc0e5",
+      "research-fffb8b224d78",
+      "research-ce56005af92e",
+      "research-90e89512f690"
+    ],
+    "headlines": [
+      "M. tuberculosis · comparative genomics · selection methods applied to Mtb",
+      "positive selection · comparative genomics · phylogenetics",
+      "positive selection · codon-model analysis · phylogenetics",
+      "positive selection · comparative genomics · recent",
+      "M. tuberculosis · host-pathogen interaction · pathogen evolution",
+      "M. tuberculosis · host-pathogen interaction · recent"
+    ],
+    "changes": [
+      {
+        "itemId": "research-58b56d50929e",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v1",
+        "after": "v2"
+      },
+      {
+        "itemId": "research-8346d512b3fe",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v1",
+        "after": "v2"
+      },
+      {
+        "itemId": "research-3fbcb594f310",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v1",
+        "after": "v2"
+      }
+    ],
+    "estimatedMinutes": 112
+  },
+  {
     "weekOf": "2026-12-07",
     "vertical": "campus",
     "scanned": 2233,
