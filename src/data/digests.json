@@ -2,57 +2,57 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 2233,
-    "candidates": 147,
-    "recommended": [],
-    "headlines": [],
-    "changes": [],
+    "scanned": 2088,
+    "candidates": 151,
+    "recommended": [
+      "campus-11bdd57a28c5",
+      "campus-55b17f46c998",
+      "campus-c147e3835146",
+      "campus-ac117d6985f5",
+      "campus-9c10b546f1c2",
+      "campus-a398f046f5b4"
+    ],
+    "headlines": [
+      "company recruiting · today",
+      "company recruiting · workshop / training · social",
+      "biotech · later this term",
+      "today · workshop / training",
+      "today · social",
+      "today · social"
+    ],
+    "changes": [
+      {
+        "itemId": "campus-b314811cb984",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-13T06:00:00.000Z",
+        "after": "2026-12-14T06:00:00.000Z"
+      }
+    ],
     "estimatedMinutes": 0
   },
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 1029,
-    "candidates": 125,
+    "scanned": 1035,
+    "candidates": 126,
     "recommended": [
       "research-45ceb7bf2864",
-      "research-998d03f0b796",
       "research-8ba6417dc0e5",
+      "research-998d03f0b796",
       "research-fffb8b224d78",
       "research-ce56005af92e",
       "research-90e89512f690"
     ],
     "headlines": [
       "M. tuberculosis · comparative genomics · selection methods applied to Mtb",
-      "positive selection · comparative genomics · phylogenetics",
       "positive selection · codon-model analysis · phylogenetics",
+      "positive selection · comparative genomics · phylogenetics",
       "positive selection · comparative genomics · recent",
       "M. tuberculosis · host-pathogen interaction · pathogen evolution",
       "M. tuberculosis · host-pathogen interaction · recent"
     ],
-    "changes": [
-      {
-        "itemId": "research-58b56d50929e",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
-      },
-      {
-        "itemId": "research-8346d512b3fe",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
-      },
-      {
-        "itemId": "research-3fbcb594f310",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
-      }
-    ],
+    "changes": [],
     "estimatedMinutes": 112
   },
   {
