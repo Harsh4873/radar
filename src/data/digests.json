@@ -2,31 +2,108 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 2088,
-    "candidates": 151,
+    "scanned": 1949,
+    "candidates": 125,
     "recommended": [
+      "campus-a303b83892a7",
+      "campus-7b229083294d",
       "campus-11bdd57a28c5",
-      "campus-55b17f46c998",
-      "campus-c147e3835146",
-      "campus-ac117d6985f5",
-      "campus-9c10b546f1c2",
-      "campus-a398f046f5b4"
+      "campus-b55fb746ffe7",
+      "campus-a34b46b3fb0e",
+      "campus-d7e6ec47136d"
     ],
     "headlines": [
+      "computer science · tomorrow · workshop / training",
+      "company recruiting · today · workshop / training",
       "company recruiting · today",
       "company recruiting · workshop / training · social",
-      "biotech · later this term",
-      "today · workshop / training",
-      "today · social",
-      "today · social"
+      "research opportunity · workshop / training · online",
+      "company recruiting · social · later this term"
     ],
     "changes": [
       {
-        "itemId": "campus-b314811cb984",
+        "itemId": "campus-a31bb7b3fae6",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-13T06:00:00.000Z",
-        "after": "2026-12-14T06:00:00.000Z"
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-11bdd57a28c5",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ac117d6985f5",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-d608c84ea27f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-18T14:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-9c10b546f1c2",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-a398f046f5b4",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-0762382fadc6",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-197a8a2fb83e",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-273774a20a77",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ab6b9f4a093d",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-be1ac2b40a7a",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-fe609d2fa894",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-14T06:00:00.000Z",
+        "after": "2026-12-15T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -34,26 +111,26 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 1035,
-    "candidates": 126,
+    "scanned": 981,
+    "candidates": 104,
     "recommended": [
-      "research-45ceb7bf2864",
       "research-8ba6417dc0e5",
-      "research-998d03f0b796",
-      "research-fffb8b224d78",
-      "research-ce56005af92e",
-      "research-90e89512f690"
+      "research-c8be1be196c0",
+      "research-42f54288226f",
+      "research-6927d3509baf",
+      "research-90e89512f690",
+      "research-ce56005af92e"
     ],
     "headlines": [
-      "M. tuberculosis · comparative genomics · selection methods applied to Mtb",
       "positive selection · codon-model analysis · phylogenetics",
-      "positive selection · comparative genomics · phylogenetics",
-      "positive selection · comparative genomics · recent",
+      "M. tuberculosis · comparative genomics · very recent",
+      "positive selection · codon-model analysis · very recent",
       "M. tuberculosis · host-pathogen interaction · pathogen evolution",
-      "M. tuberculosis · host-pathogen interaction · recent"
+      "M. tuberculosis · host-pathogen interaction · recent",
+      "M. tuberculosis · host-pathogen interaction · pathogen evolution"
     ],
     "changes": [],
-    "estimatedMinutes": 112
+    "estimatedMinutes": 109
   },
   {
     "weekOf": "2026-12-07",
