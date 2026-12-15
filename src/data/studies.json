@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-15T08:45:19.147Z",
+  "fetchedAt": "2026-12-15T16:51:32.525Z",
   "totalFromHeader": 95,
   "studies": [
     {
@@ -10453,6 +10453,102 @@
         "14476"
       ],
       "duplicateOf": null
+    },
+    {
+      "id": "ctgov:NCT07839286",
+      "slug": "clinicaltrials-gov-nct07839286",
+      "title": "Evaluating the Health Benefits of Jigsawdio: A Novel Multisensory Jigsaw Puzzle-Based Platform for Alzheimer's Disease and Related Dementias",
+      "summary": "This study will evaluate Jigsawdio, a personalized multisensory jigsaw puzzle platform, for adults aged 60 years and older with mild cognitive impairment or mild dementia. Approximately 80 participants will be randomly assigned to either the Jigsawdio group…",
+      "url": "https://clinicaltrials.gov/study/NCT07839286",
+      "sources": [
+        {
+          "source": "clinicaltrials-gov",
+          "externalId": "NCT07839286",
+          "url": "https://clinicaltrials.gov/study/NCT07839286",
+          "status": "recruiting",
+          "verifiedAt": "2026-12-01T00:00:00.000Z",
+          "protocolIds": [
+            "NCT07839286",
+            "2R44AG079736-02A1"
+          ],
+          "titleAliases": [
+            "Evaluating the Health Benefits of Jigsawdio: A Novel Multisensory Jigsaw Puzzle-Based Platform for Alzheimer's Disease and Related Dementias",
+            "Jigsawdio Multisensory Platform for People With Mild Cognitive Impairment, Alzheimer's Disease, or Related Dementias"
+          ]
+        }
+      ],
+      "piName": null,
+      "contactName": null,
+      "contactEmail": null,
+      "contactPhone": null,
+      "irbNumber": null,
+      "irbApprovalDate": null,
+      "expirationDate": null,
+      "recruitmentStartDate": null,
+      "lifecycleMonths": null,
+      "postedDate": "2026-09-24T00:00:00.000Z",
+      "modifiedDate": "2026-12-15T00:00:00.000Z",
+      "categoryIds": [],
+      "locationIds": [],
+      "sessionTypeIds": [],
+      "topicIds": [],
+      "locationLabels": [
+        "Texas A&M University — College Station, Texas, United States"
+      ],
+      "compensation": {
+        "guaranteedMin": null,
+        "guaranteedMax": null,
+        "raffleMax": null,
+        "raffleOnly": false,
+        "isHourlyRate": false,
+        "hourlyMin": null,
+        "hourlyMax": null,
+        "currencyKind": "unknown",
+        "perVisit": null,
+        "visitCount": null,
+        "completionBonus": null,
+        "hasNonCashPerk": false,
+        "sonaCreditOption": false,
+        "raw": "",
+        "confidence": "low",
+        "notes": [
+          "no compensation stated in the listing"
+        ]
+      },
+      "duration": {
+        "totalHoursMin": null,
+        "totalHoursMax": null,
+        "sessionCount": null,
+        "spanWeeks": null,
+        "raw": "",
+        "confidence": "low"
+      },
+      "eligibility": {
+        "minAge": 60,
+        "maxAge": null,
+        "requiresRightHanded": false,
+        "requiresMriSafe": false,
+        "requiresFasting": false,
+        "excludesCardiovascular": false,
+        "excludesPregnancy": false,
+        "excludesSeizure": false,
+        "excludesNeurological": true,
+        "requiresSpecificCondition": null,
+        "requiresParentOrChild": false,
+        "sexRestriction": null,
+        "flags": [
+          "excludes neurological conditions"
+        ]
+      },
+      "effectiveHourly": null,
+      "isExpired": false,
+      "staleness": "fresh",
+      "tags": [
+        "clinical",
+        "in-person"
+      ],
+      "duplicateIds": [],
+      "duplicateOf": null
     }
   ],
   "sourceReports": [
@@ -10463,7 +10559,7 @@
       "status": "ok",
       "itemCount": 86,
       "fetchSource": "network",
-      "durationMs": 1231,
+      "durationMs": 994,
       "failedRequests": 0,
       "complete": true,
       "note": null,
@@ -10474,9 +10570,9 @@
       "label": "ClinicalTrials.gov",
       "vertical": "studies",
       "status": "ok",
-      "itemCount": 20,
+      "itemCount": 21,
       "fetchSource": "network",
-      "durationMs": 493,
+      "durationMs": 657,
       "failedRequests": 0,
       "complete": true,
       "note": null,
