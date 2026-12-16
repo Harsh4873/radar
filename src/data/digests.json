@@ -2,52 +2,52 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 1521,
-    "candidates": 120,
+    "scanned": 1648,
+    "candidates": 134,
     "recommended": [
-      "campus-a398f346f5b4",
-      "campus-9c3cc546f1e8",
-      "campus-34fdb43e2ad1",
-      "campus-a34b46b3fb0e",
-      "campus-b502fda35e1c",
-      "campus-11bdd57a28c5"
+      "campus-d937822e9064",
+      "campus-d937802e9064",
+      "campus-9bcf09a3500f",
+      "campus-a31bb7b3fae6",
+      "campus-5ea59646cec0",
+      "campus-9bcb80a3500c"
     ],
     "headlines": [
-      "biotech · today · workshop / training",
-      "computer science · workshop / training · later this term",
-      "biotech · tomorrow",
-      "research opportunity · workshop / training · online",
-      "graduate opportunities · today",
-      "company recruiting · this week"
+      "computer science · research opportunity · data science",
+      "computer science · data science · workshop / training",
+      "company recruiting · graduate opportunities · this week",
+      "company recruiting · today · workshop / training",
+      "bioinformatics / genomics · workshop / training · later this term",
+      "company recruiting · graduate opportunities · in the next 3 weeks"
     ],
     "changes": [
       {
-        "itemId": "campus-eb2cce8bf568",
-        "kind": "location",
-        "field": "Location",
-        "before": "Zachry Engineering Education Complex",
-        "after": "National Center for Therapeutics Manufacturing (NCTM)"
-      },
-      {
-        "itemId": "campus-eb2cce8bf568",
+        "itemId": "campus-11bdd57a28c5",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-02-10T15:00:00.000Z",
-        "after": "2027-02-05T15:00:00.000Z"
+        "before": "2026-12-22T06:00:00.000Z",
+        "after": "2026-12-21T06:00:00.000Z"
       },
       {
-        "itemId": "campus-ee7fea3e028d",
-        "kind": "title",
-        "field": "Title",
-        "before": "SSSA 2027: Call for Papers",
-        "after": "SSSA 2027: Call for Papers [EXTENDED]"
-      },
-      {
-        "itemId": "campus-ee7fea3e028d",
+        "itemId": "campus-709444a33798",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-15T06:00:00.000Z",
-        "after": "2026-12-31T06:00:00.000Z"
+        "before": "2026-12-15T15:00:00.000Z",
+        "after": "2026-12-16T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ac117d6985f5",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-22T06:00:00.000Z",
+        "after": "2026-12-21T14:00:00.000Z"
+      },
+      {
+        "itemId": "campus-197a8a2fb83e",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-15T14:00:00.000Z",
+        "after": "2026-12-16T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -56,25 +56,25 @@
     "weekOf": "2026-12-14",
     "vertical": "research",
     "scanned": 1000,
-    "candidates": 95,
+    "candidates": 94,
     "recommended": [
-      "research-8ba6417dc0e5",
       "research-0d946c95713d",
       "research-4f889662d4f0",
+      "research-8ba6417dc0e5",
       "research-42f54288226f",
-      "research-c8be1be196c0",
-      "research-fa1a5dcbd5c9"
+      "research-fa1a5dcbd5c9",
+      "research-998d03f0b796"
     ],
     "headlines": [
-      "positive selection · codon-model analysis · phylogenetics",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "positive selection · codon-model analysis · phylogenetics",
+      "positive selection · codon-model analysis · phylogenetics",
       "positive selection · codon-model analysis · very recent",
-      "M. tuberculosis · comparative genomics · very recent",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle"
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
+      "positive selection · comparative genomics · phylogenetics"
     ],
     "changes": [],
-    "estimatedMinutes": 90
+    "estimatedMinutes": 89
   },
   {
     "weekOf": "2026-12-07",
