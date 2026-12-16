@@ -2,59 +2,52 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 1992,
-    "candidates": 149,
+    "scanned": 1521,
+    "candidates": 120,
     "recommended": [
-      "campus-d937822e9064",
-      "campus-d937802e9064",
       "campus-a398f346f5b4",
+      "campus-9c3cc546f1e8",
       "campus-34fdb43e2ad1",
-      "campus-b55fb746ffe7",
-      "campus-a34b46b3fb0e"
+      "campus-a34b46b3fb0e",
+      "campus-b502fda35e1c",
+      "campus-11bdd57a28c5"
     ],
     "headlines": [
-      "computer science · research opportunity · data science",
-      "computer science · data science · workshop / training",
       "biotech · today · workshop / training",
+      "computer science · workshop / training · later this term",
       "biotech · tomorrow",
-      "company recruiting · workshop / training · social",
-      "research opportunity · workshop / training · online"
+      "research opportunity · workshop / training · online",
+      "graduate opportunities · today",
+      "company recruiting · this week"
     ],
     "changes": [
       {
-        "itemId": "campus-11bdd57a28c5",
+        "itemId": "campus-eb2cce8bf568",
+        "kind": "location",
+        "field": "Location",
+        "before": "Zachry Engineering Education Complex",
+        "after": "National Center for Therapeutics Manufacturing (NCTM)"
+      },
+      {
+        "itemId": "campus-eb2cce8bf568",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-02-10T15:00:00.000Z",
+        "after": "2027-02-05T15:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ee7fea3e028d",
+        "kind": "title",
+        "field": "Title",
+        "before": "SSSA 2027: Call for Papers",
+        "after": "SSSA 2027: Call for Papers [EXTENDED]"
+      },
+      {
+        "itemId": "campus-ee7fea3e028d",
         "kind": "time",
         "field": "Start time",
         "before": "2026-12-15T06:00:00.000Z",
-        "after": "2026-12-22T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-be2021a36367",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-15T19:30:00.000Z",
-        "after": "2026-12-15T20:30:00.000Z"
-      },
-      {
-        "itemId": "campus-d608c84ea27f",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-15T06:00:00.000Z",
-        "after": "2026-12-18T14:00:00.000Z"
-      },
-      {
-        "itemId": "campus-ac117d6985f5",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-15T06:00:00.000Z",
-        "after": "2026-12-22T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-197a8a2fb83e",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-15T06:00:00.000Z",
-        "after": "2026-12-15T14:00:00.000Z"
+        "after": "2026-12-31T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -62,26 +55,26 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 991,
-    "candidates": 104,
+    "scanned": 1000,
+    "candidates": 95,
     "recommended": [
       "research-8ba6417dc0e5",
+      "research-0d946c95713d",
       "research-4f889662d4f0",
       "research-42f54288226f",
       "research-c8be1be196c0",
-      "research-6927d3509baf",
-      "research-90e89512f690"
+      "research-fa1a5dcbd5c9"
     ],
     "headlines": [
       "positive selection · codon-model analysis · phylogenetics",
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "positive selection · codon-model analysis · phylogenetics",
       "positive selection · codon-model analysis · very recent",
       "M. tuberculosis · comparative genomics · very recent",
-      "M. tuberculosis · host-pathogen interaction · pathogen evolution",
-      "M. tuberculosis · host-pathogen interaction · recent"
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle"
     ],
     "changes": [],
-    "estimatedMinutes": 108
+    "estimatedMinutes": 90
   },
   {
     "weekOf": "2026-12-07",
