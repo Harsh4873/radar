@@ -2,52 +2,52 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 1648,
-    "candidates": 134,
+    "scanned": 1517,
+    "candidates": 117,
     "recommended": [
       "campus-d937822e9064",
       "campus-d937802e9064",
+      "campus-a303b83892a7",
       "campus-9bcf09a3500f",
-      "campus-a31bb7b3fae6",
-      "campus-5ea59646cec0",
-      "campus-9bcb80a3500c"
+      "campus-7b229083294d",
+      "campus-a31bb7b3fae6"
     ],
     "headlines": [
       "computer science · research opportunity · data science",
       "computer science · data science · workshop / training",
+      "computer science · today · workshop / training",
       "company recruiting · graduate opportunities · this week",
       "company recruiting · today · workshop / training",
-      "bioinformatics / genomics · workshop / training · later this term",
-      "company recruiting · graduate opportunities · in the next 3 weeks"
+      "company recruiting · today · workshop / training"
     ],
     "changes": [
       {
         "itemId": "campus-11bdd57a28c5",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-22T06:00:00.000Z",
-        "after": "2026-12-21T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-709444a33798",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-15T15:00:00.000Z",
+        "before": "2026-12-21T06:00:00.000Z",
         "after": "2026-12-16T06:00:00.000Z"
       },
       {
         "itemId": "campus-ac117d6985f5",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-22T06:00:00.000Z",
-        "after": "2026-12-21T14:00:00.000Z"
+        "before": "2026-12-21T14:00:00.000Z",
+        "after": "2026-12-16T06:00:00.000Z"
       },
       {
-        "itemId": "campus-197a8a2fb83e",
+        "itemId": "campus-d608c84ea27f",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-15T14:00:00.000Z",
+        "before": "2026-12-18T14:00:00.000Z",
         "after": "2026-12-16T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-5eac8945d2a0",
+        "kind": "location",
+        "field": "Location",
+        "before": "Texas A&M - Fort Worth Law & Education Building",
+        "after": "Texas A&M-Fort Worth Law & Education Building (LEB)"
       }
     ],
     "estimatedMinutes": 0
@@ -55,23 +55,23 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 1000,
-    "candidates": 94,
+    "scanned": 1007,
+    "candidates": 99,
     "recommended": [
+      "research-cec1bdb3e104",
       "research-0d946c95713d",
       "research-4f889662d4f0",
       "research-8ba6417dc0e5",
       "research-42f54288226f",
-      "research-fa1a5dcbd5c9",
-      "research-998d03f0b796"
+      "research-fa1a5dcbd5c9"
     ],
     "headlines": [
+      "M. tuberculosis · comparative genomics · phylogenetics",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "positive selection · codon-model analysis · phylogenetics",
       "positive selection · codon-model analysis · phylogenetics",
       "positive selection · codon-model analysis · very recent",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "positive selection · comparative genomics · phylogenetics"
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle"
     ],
     "changes": [],
     "estimatedMinutes": 89
