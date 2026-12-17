@@ -2,52 +2,59 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 1517,
-    "candidates": 117,
+    "scanned": 1543,
+    "candidates": 110,
     "recommended": [
-      "campus-d937822e9064",
-      "campus-d937802e9064",
-      "campus-a303b83892a7",
       "campus-9bcf09a3500f",
-      "campus-7b229083294d",
-      "campus-a31bb7b3fae6"
+      "campus-9bcb80a3500c",
+      "campus-9bcb7da3500c",
+      "campus-34fdb43e2ad1",
+      "campus-92d3dba34ae1",
+      "campus-a34b41b3fb0e"
     ],
     "headlines": [
-      "computer science · research opportunity · data science",
-      "computer science · data science · workshop / training",
-      "computer science · today · workshop / training",
       "company recruiting · graduate opportunities · this week",
-      "company recruiting · today · workshop / training",
-      "company recruiting · today · workshop / training"
+      "company recruiting · graduate opportunities · in the next 3 weeks",
+      "company recruiting · graduate opportunities · in the next 3 weeks",
+      "biotech · today",
+      "company recruiting · graduate opportunities · later this term",
+      "research opportunity · workshop / training · later this term"
     ],
     "changes": [
       {
         "itemId": "campus-11bdd57a28c5",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-21T06:00:00.000Z",
-        "after": "2026-12-16T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-ac117d6985f5",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-21T14:00:00.000Z",
-        "after": "2026-12-16T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-d608c84ea27f",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-18T14:00:00.000Z",
-        "after": "2026-12-16T06:00:00.000Z"
+        "before": "2026-12-16T06:00:00.000Z",
+        "after": "2026-12-21T06:00:00.000Z"
       },
       {
         "itemId": "campus-5eac8945d2a0",
         "kind": "location",
         "field": "Location",
-        "before": "Texas A&M - Fort Worth Law & Education Building",
-        "after": "Texas A&M-Fort Worth Law & Education Building (LEB)"
+        "before": "Texas A&M-Fort Worth Law & Education Building (LEB)",
+        "after": "Texas A&M - Fort Worth Law & Education Building"
+      },
+      {
+        "itemId": "campus-d608c84ea27f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-16T06:00:00.000Z",
+        "after": "2026-12-18T14:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ac117d6985f5",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-16T06:00:00.000Z",
+        "after": "2026-12-21T14:00:00.000Z"
+      },
+      {
+        "itemId": "campus-fe5d112fa891",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-17T15:00:00.000Z",
+        "after": "2027-01-06T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -55,26 +62,34 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 1007,
-    "candidates": 99,
+    "scanned": 953,
+    "candidates": 95,
     "recommended": [
       "research-cec1bdb3e104",
-      "research-0d946c95713d",
       "research-4f889662d4f0",
       "research-8ba6417dc0e5",
-      "research-42f54288226f",
-      "research-fa1a5dcbd5c9"
+      "research-0bee5d6646bc",
+      "research-75ab9b7e0472",
+      "research-42f54288226f"
     ],
     "headlines": [
       "M. tuberculosis · comparative genomics · phylogenetics",
+      "positive selection · codon-model analysis · phylogenetics",
+      "positive selection · codon-model analysis · phylogenetics",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "positive selection · codon-model analysis · phylogenetics",
-      "positive selection · codon-model analysis · phylogenetics",
-      "positive selection · codon-model analysis · very recent",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle"
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
+      "positive selection · codon-model analysis · very recent"
     ],
-    "changes": [],
-    "estimatedMinutes": 89
+    "changes": [
+      {
+        "itemId": "research-b43643d3c175",
+        "kind": "title",
+        "field": "Title",
+        "before": "BUSTED-PH: Isolating the genomic signatures of convergent phenotypes.",
+        "after": "BUSTED-PH: isolating the genomic signatures of convergent phenotypes."
+      }
+    ],
+    "estimatedMinutes": 94
   },
   {
     "weekOf": "2026-12-07",
