@@ -2,86 +2,50 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 2101,
-    "candidates": 158,
+    "scanned": 2238,
+    "candidates": 147,
     "recommended": [
       "campus-d937822e9064",
       "campus-d937802e9064",
       "campus-9bcf09a3500f",
       "campus-9bcf0ca3500f",
-      "campus-a31bb7b3fae6",
-      "campus-5ea59646cec0"
+      "campus-5ea59646cec0",
+      "campus-9bcb80a3500c"
     ],
     "headlines": [
       "computer science · research opportunity · data science",
       "computer science · data science · workshop / training",
       "company recruiting · graduate opportunities · this week",
       "company recruiting · graduate opportunities · this week",
-      "company recruiting · today · workshop / training",
-      "bioinformatics / genomics · workshop / training · later this term"
+      "bioinformatics / genomics · workshop / training · later this term",
+      "company recruiting · graduate opportunities · in the next 3 weeks"
     ],
-    "changes": [
-      {
-        "itemId": "campus-c147d8835146",
-        "kind": "title",
-        "field": "Title",
-        "before": "2027 AGLS on Tour — Lubbock",
-        "after": "2027 AGLS on Tour — Amarillo"
-      },
-      {
-        "itemId": "campus-c147d8835146",
-        "kind": "location",
-        "field": "Location",
-        "before": "1121 Canyon Lake Drive, lubbock",
-        "after": "550 S. Buchanan St., Amarillo, TX 79101"
-      },
-      {
-        "itemId": "campus-c147d8835146",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-23T18:00:00.000Z",
-        "after": "2027-01-20T00:30:00.000Z"
-      },
-      {
-        "itemId": "campus-5eac8945d2a0",
-        "kind": "location",
-        "field": "Location",
-        "before": "Texas A&M - Fort Worth Law & Education Building",
-        "after": "Texas A&M-Fort Worth Law & Education Building (LEB)"
-      },
-      {
-        "itemId": "campus-fe5d112fa891",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-06T06:00:00.000Z",
-        "after": "2027-01-07T15:00:00.000Z"
-      }
-    ],
+    "changes": [],
     "estimatedMinutes": 0
   },
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 1036,
-    "candidates": 113,
+    "scanned": 987,
+    "candidates": 111,
     "recommended": [
       "research-cec1bdb3e104",
       "research-8ba6417dc0e5",
       "research-4f889662d4f0",
-      "research-0bee5d6646bc",
-      "research-75ab9b7e0472",
-      "research-42f54288226f"
+      "research-42f54288226f",
+      "research-c8be1be196c0",
+      "research-3d822067263f"
     ],
     "headlines": [
       "M. tuberculosis · comparative genomics · phylogenetics",
       "positive selection · codon-model analysis · phylogenetics",
       "positive selection · codon-model analysis · phylogenetics",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "positive selection · codon-model analysis · recent"
+      "positive selection · codon-model analysis · recent",
+      "M. tuberculosis · comparative genomics · pathogen evolution",
+      "M. tuberculosis · antimicrobial resistance · recent"
     ],
     "changes": [],
-    "estimatedMinutes": 94
+    "estimatedMinutes": 89
   },
   {
     "weekOf": "2026-12-07",
