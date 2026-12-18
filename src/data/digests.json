@@ -2,50 +2,72 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 2238,
+    "scanned": 2267,
     "candidates": 147,
     "recommended": [
       "campus-d937822e9064",
       "campus-d937802e9064",
+      "campus-eb2cce8bf568",
       "campus-9bcf09a3500f",
       "campus-9bcf0ca3500f",
-      "campus-5ea59646cec0",
-      "campus-9bcb80a3500c"
+      "campus-9bcf0ba3500f"
     ],
     "headlines": [
       "computer science · research opportunity · data science",
       "computer science · data science · workshop / training",
+      "biotech · company recruiting · workshop / training",
       "company recruiting · graduate opportunities · this week",
       "company recruiting · graduate opportunities · this week",
-      "bioinformatics / genomics · workshop / training · later this term",
-      "company recruiting · graduate opportunities · in the next 3 weeks"
+      "company recruiting · graduate opportunities · this week"
     ],
-    "changes": [],
+    "changes": [
+      {
+        "itemId": "campus-d94c012e9075",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-26T21:00:00.000Z",
+        "after": "2027-01-26T21:00:00.000Z"
+      },
+      {
+        "itemId": "campus-34fa3e3e2ace",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-03-04T06:00:00.000Z",
+        "after": "2027-03-03T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ee7fea3e028d",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-31T06:00:00.000Z",
+        "after": "2027-01-01T06:00:00.000Z"
+      }
+    ],
     "estimatedMinutes": 0
   },
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 987,
-    "candidates": 111,
+    "scanned": 1038,
+    "candidates": 120,
     "recommended": [
       "research-cec1bdb3e104",
+      "research-0a95ada528e1",
+      "research-04d5c0e3e33b",
       "research-8ba6417dc0e5",
-      "research-4f889662d4f0",
-      "research-42f54288226f",
-      "research-c8be1be196c0",
-      "research-3d822067263f"
+      "research-fccda5a47919",
+      "research-4f889662d4f0"
     ],
     "headlines": [
       "M. tuberculosis · comparative genomics · phylogenetics",
+      "positive selection · HyPhy / selection tests · phylogenetics",
       "positive selection · codon-model analysis · phylogenetics",
       "positive selection · codon-model analysis · phylogenetics",
-      "positive selection · codon-model analysis · recent",
-      "M. tuberculosis · comparative genomics · pathogen evolution",
-      "M. tuberculosis · antimicrobial resistance · recent"
+      "M. tuberculosis · comparative genomics · antimicrobial resistance",
+      "positive selection · codon-model analysis · phylogenetics"
     ],
     "changes": [],
-    "estimatedMinutes": 89
+    "estimatedMinutes": 101
   },
   {
     "weekOf": "2026-12-07",

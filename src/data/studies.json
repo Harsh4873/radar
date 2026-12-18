@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-18T02:28:43.196Z",
+  "fetchedAt": "2026-12-18T16:50:07.837Z",
   "totalFromHeader": 95,
   "studies": [
     {
@@ -10549,6 +10549,102 @@
       ],
       "duplicateIds": [],
       "duplicateOf": null
+    },
+    {
+      "id": "ctgov:NCT08002462",
+      "slug": "clinicaltrials-gov-nct08002462",
+      "title": "Protective Behavioral Strategies and Counterfactual Thinking in Adults at Risk for Binge Eating Disorder",
+      "summary": "Binge Eating Disorder (BED) is a pervasive and debilitating condition characterized by recurrent episodes of binge eating. Although evidence-based psychotherapies exist, significant barriers like lack of motivation, fear of losing control, and limited…",
+      "url": "https://clinicaltrials.gov/study/NCT08002462",
+      "sources": [
+        {
+          "source": "clinicaltrials-gov",
+          "externalId": "NCT08002462",
+          "url": "https://clinicaltrials.gov/study/NCT08002462",
+          "status": "recruiting",
+          "verifiedAt": "2026-11-01T00:00:00.000Z",
+          "protocolIds": [
+            "NCT08002462",
+            "STUDY2026-0332"
+          ],
+          "titleAliases": [
+            "Protective Behavioral Strategies and Counterfactual Thinking in Adults at Risk for Binge Eating Disorder",
+            "Counterfactual Intervention With PBS for BED"
+          ]
+        }
+      ],
+      "piName": null,
+      "contactName": null,
+      "contactEmail": null,
+      "contactPhone": null,
+      "irbNumber": null,
+      "irbApprovalDate": null,
+      "expirationDate": null,
+      "recruitmentStartDate": null,
+      "lifecycleMonths": null,
+      "postedDate": "2026-12-18T00:00:00.000Z",
+      "modifiedDate": "2026-12-18T00:00:00.000Z",
+      "categoryIds": [],
+      "locationIds": [],
+      "sessionTypeIds": [],
+      "topicIds": [],
+      "locationLabels": [
+        "Psychology Building (PSYC) at Texas A&M University — College Station, Texas, United States"
+      ],
+      "compensation": {
+        "guaranteedMin": null,
+        "guaranteedMax": null,
+        "raffleMax": null,
+        "raffleOnly": false,
+        "isHourlyRate": false,
+        "hourlyMin": null,
+        "hourlyMax": null,
+        "currencyKind": "unknown",
+        "perVisit": null,
+        "visitCount": null,
+        "completionBonus": null,
+        "hasNonCashPerk": false,
+        "sonaCreditOption": false,
+        "raw": "",
+        "confidence": "low",
+        "notes": [
+          "no compensation stated in the listing"
+        ]
+      },
+      "duration": {
+        "totalHoursMin": null,
+        "totalHoursMax": null,
+        "sessionCount": null,
+        "spanWeeks": null,
+        "raw": "",
+        "confidence": "low"
+      },
+      "eligibility": {
+        "minAge": 18,
+        "maxAge": 65,
+        "requiresRightHanded": false,
+        "requiresMriSafe": false,
+        "requiresFasting": true,
+        "excludesCardiovascular": false,
+        "excludesPregnancy": false,
+        "excludesSeizure": false,
+        "excludesNeurological": false,
+        "requiresSpecificCondition": null,
+        "requiresParentOrChild": false,
+        "sexRestriction": null,
+        "flags": [
+          "fasting required before a visit"
+        ]
+      },
+      "effectiveHourly": null,
+      "isExpired": false,
+      "staleness": "fresh",
+      "tags": [
+        "clinical",
+        "in-person"
+      ],
+      "duplicateIds": [],
+      "duplicateOf": null
     }
   ],
   "sourceReports": [
@@ -10556,13 +10652,13 @@
       "id": "aggie-research-volunteers",
       "label": "Aggie Research Volunteers",
       "vertical": "studies",
-      "status": "degraded",
+      "status": "ok",
       "itemCount": 86,
-      "fetchSource": "cache",
-      "durationMs": 2373,
-      "failedRequests": 1,
-      "complete": false,
-      "note": "source=fixture",
+      "fetchSource": "network",
+      "durationMs": 1045,
+      "failedRequests": 0,
+      "complete": true,
+      "note": null,
       "docsUrl": "https://research.tamu.edu/resources/aggie-research-volunteers/"
     },
     {
@@ -10570,9 +10666,9 @@
       "label": "ClinicalTrials.gov",
       "vertical": "studies",
       "status": "ok",
-      "itemCount": 21,
+      "itemCount": 22,
       "fetchSource": "network",
-      "durationMs": 1178,
+      "durationMs": 602,
       "failedRequests": 0,
       "complete": true,
       "note": null,
