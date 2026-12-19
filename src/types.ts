@@ -51,6 +51,8 @@ export type SourceId =
   | 'zenodo'
   // campus
   | 'tamu-calendar'
+  | 'aggie-athletics'
+  | 'destination-bryan'
   | 'imleagues'
   | 'aggie-research-volunteers'
   | 'getinvolved';
@@ -444,6 +446,18 @@ export interface WeatherPeriod {
   startTime: string;
 }
 
+/** One article from a local Texas A&M or Bryan/College Station RSS feed. */
+export interface LocalHeadline {
+  id: string;
+  source: 'the-battalion' | 'tamu-today';
+  sourceLabel: string;
+  title: string;
+  summary: string;
+  url: string;
+  publishedAt: string | null;
+  tags: string[];
+}
+
 /** The root snapshot: everything the site is built from. */
 export interface RadarSnapshot {
   fetchedAt: string;
@@ -451,6 +465,7 @@ export interface RadarSnapshot {
   campus: VerticalSnapshot;
   digests: Digest[];
   weather?: WeatherPeriod[];
+  news?: LocalHeadline[];
 }
 
 // ---------------------------------------------------------------------------

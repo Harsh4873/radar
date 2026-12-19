@@ -16,7 +16,7 @@
  * exactly this reason.
  */
 
-import type { Digest, RadarSnapshot, RadarItem, WeatherPeriod } from '@/types.ts';
+import type { Digest, LocalHeadline, RadarSnapshot, RadarItem, WeatherPeriod } from '@/types.ts';
 import type { Snapshot as StudiesSnapshot, TaxonomyMaps } from '@/studies/types.ts';
 import { hydrateStudiesSnapshot } from '@/studies/hydrate.ts';
 import snapshotJson from '@/data/radar.json';
@@ -29,6 +29,7 @@ export const research = snapshot.research;
 export const campus = snapshot.campus;
 export const digests: Digest[] = snapshot.digests ?? [];
 export const weather: WeatherPeriod[] = snapshot.weather ?? [];
+export const news: LocalHeadline[] = snapshot.news ?? [];
 export const studies = hydrateStudiesSnapshot(studiesJson as unknown as StudiesSnapshot);
 export const studyTaxonomies = studiesTaxonomiesJson as unknown as TaxonomyMaps;
 

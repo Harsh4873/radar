@@ -8,7 +8,7 @@
 import type { RadarItem } from '@/types.ts';
 import Icon from '@/components/Icon.astro';
 import { FOOD_LABELS } from '@/campus/freebies.ts';
-import { CATEGORY_LABELS, isIntramuralListing } from '@/campus/classify.ts';
+import { CATEGORY_LABELS, is12thManRewardsEligible, isIntramuralListing } from '@/campus/classify.ts';
 import { CAMPUS_INTERESTS } from '@/campus/profile.ts';
 import {
   formatDateTime,
@@ -80,6 +80,8 @@ const ringOffset = CIRC - (Math.min(100, Math.max(0, item.relevance)) / 100) * C
 const distinctSources = [...new Set(item.sources.map((source) => source.source))];
 const intramural = campus !== undefined
   && isIntramuralListing(item.title, item.summary, campus.organizer, item.tags);
+const twelfthMan = campus !== undefined
+  && is12thManRewardsEligible(item.tags, campus.organizer, campus.location, item.title);
 const interestIds = campus === undefined
   ? []
   : CAMPUS_INTERESTS
@@ -111,6 +113,8 @@ const SOURCE_LABELS: Record<string, string> = {
   zenodo: 'Zenodo',
   crossref: 'Crossref',
   'tamu-calendar': 'TAMU Calendar',
+  'aggie-athletics': 'Aggie Athletics',
+  'destination-bryan': 'Destination Bryan',
   imleagues: 'IMLeagues',
   getinvolved: 'Get Involved',
 };
@@ -161,6 +165,7 @@ const authors = research === undefined || research.authors.length === 0
       <p class="card-kicker">
         {campus !== undefined && <span class:list={['badge', `cat-pill-${campus.category}`]}>{CATEGORY_LABELS[campus.category]}</span>}
         {intramural && <span class="badge badge-intramural">Intramural</span>}
+        {twelfthMan && <span class="badge badge-12thman" title="Home Aggie game — check the 12th Man app for Rewards check-in and exact points">12th Man Rewards</span>}
         {item.status === 'new' && <span class="badge badge-new">New</span>}
         {item.status === 'updated' && <span class="badge badge-updated">Updated</span>}
         {campus?.isCancelled === true && <span class="badge badge-cancelled">Cancelled</span>}

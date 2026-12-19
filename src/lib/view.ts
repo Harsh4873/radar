@@ -8,7 +8,7 @@
 import type { CampusCategory, Digest, RadarItem, RadarSnapshot, ResearchBand } from '@/types.ts';
 import { calendarDaysUntil, civilDate } from '@/core/text.ts';
 import { byRelevance } from '@/core/rank.ts';
-import { isIntramuralListing } from '@/campus/classify.ts';
+import { is12thManRewardsEligible, isIntramuralListing } from '@/campus/classify.ts';
 
 /** Everything on campus happens in Central time; render it that way. */
 const TZ = 'America/Chicago';
@@ -289,6 +289,7 @@ export const CAMPUS_TABS: readonly TabDef[] = [
   { id: 'for-you', label: 'For you', hint: 'Top matches plus events matching your Radar profile' },
   { id: 'today', label: 'Today', hint: 'Events happening today' },
   { id: 'this-week', label: 'Next 7 days', hint: 'Events happening in the next seven calendar days' },
+  { id: '12th-man', label: '12th Man & Games', hint: 'Aggie home games eligible for 12th Man Rewards and athletics matchups' },
   { id: 'intramurals', label: 'Intramurals', hint: 'Official registrations, leagues, tournaments, and events' },
   { id: 'campus', label: 'Workshops & learning', hint: 'Departments, seminars, workshops, research centres' },
   { id: 'companies', label: 'Careers', hint: 'Employers, info sessions, career fairs' },
@@ -370,6 +371,11 @@ export function tabsFor(item: RadarItem, inForYou?: boolean, now?: string): stri
     if (
       isIntramuralListing(item.title, item.summary, campus.organizer, item.tags)
     ) tabs.push('intramurals');
+
+    if (
+      is12thManRewardsEligible(item.tags, campus.organizer, campus.location, item.title)
+      || item.sources.some((source) => source.source === 'aggie-athletics')
+    ) tabs.push('12th-man');
 
     // Free Stuff admits only evidenced offers. `mentioned` is displayed on the
     // card but never earns a place in the tab - see src/campus/freebies.ts.

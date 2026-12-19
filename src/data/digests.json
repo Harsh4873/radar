@@ -2,54 +2,25 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 2710,
-    "candidates": 159,
+    "scanned": 2726,
+    "candidates": 216,
     "recommended": [
       "campus-d937822e9064",
       "campus-d937802e9064",
       "campus-eb2cce8bf568",
-      "campus-9bcf09a3500f",
-      "campus-9bcf0ca3500f",
-      "campus-9bcf0ba3500f"
+      "campus-32db15ab2e9d",
+      "campus-92673684eb3f",
+      "campus-6ba85bc06309"
     ],
     "headlines": [
       "computer science · research opportunity · data science",
       "computer science · data science · workshop / training",
       "biotech · company recruiting · workshop / training",
-      "company recruiting · graduate opportunities · this week",
-      "company recruiting · graduate opportunities · this week",
-      "company recruiting · graduate opportunities · this week"
+      "research opportunity · workshop / training · food provided",
+      "12th Man Rewards eligible home game · basketball · this week",
+      "12th Man Rewards eligible home game · basketball · this week"
     ],
-    "changes": [
-      {
-        "itemId": "campus-eb18c88bf557",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-03-05T23:00:00.000Z",
-        "after": "2027-03-06T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-d608c84ea27f",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-18T14:00:00.000Z",
-        "after": "2026-12-19T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-ee7fea3e028d",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-01T06:00:00.000Z",
-        "after": "2026-12-31T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-6464038c3a0d",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-18T14:00:00.000Z",
-        "after": "2026-12-19T06:00:00.000Z"
-      }
-    ],
+    "changes": [],
     "estimatedMinutes": 0
   },
   {

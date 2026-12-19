@@ -17,19 +17,26 @@ import { dedupe } from '@/core/dedupe.ts';
 import { normalizeAll } from '@/core/normalize.ts';
 import { INGEST_THRESHOLD, byRelevance } from '@/core/rank.ts';
 import { DEFAULT_CAMPUS_DAYS, fetchTamuCalendar } from '@/campus/sources/tamu-calendar.ts';
+import { fetchAggieAthletics } from '@/campus/sources/aggie-athletics.ts';
+import { fetchDestinationBryan } from '@/campus/sources/destination-bryan.ts';
 import { fetchGetInvolved } from '@/campus/sources/getinvolved.ts';
 import { fetchImleaguesSchedule } from '@/campus/sources/imleagues.ts';
+import { isRecNoise } from '@/campus/classify.ts';
 import { collapseCoMarketedEvents, collapseSeries } from '@/campus/series.ts';
 import { scoreCampus, type CampusContext } from '@/campus/score.ts';
 
 const LABELS: Record<string, string> = {
   'tamu-calendar': 'TAMU Events Calendar',
-  imleagues: 'IMLeagues (Fall 2026 public schedule)',
+  'aggie-athletics': 'Aggie Athletics & 12th Man Rewards',
+  'destination-bryan': 'Destination Bryan (local events)',
+  imleagues: 'IMLeagues (Intramurals)',
   getinvolved: 'Get Involved (student organizations)',
 };
 
 const DOCS: Record<string, string> = {
   'tamu-calendar': 'https://calendar.tamu.edu/feeds/',
+  'aggie-athletics': 'https://12thman.com/',
+  'destination-bryan': 'https://www.destinationbryan.com/events/',
   imleagues: 'https://www.imleagues.com/spa/intramural/e51f7ba476064b79bcad286acf5a7794/home',
   getinvolved: 'https://getinvolved.tamu.edu/events',
 };
@@ -135,6 +142,8 @@ export async function ingestCampus(options: CampusIngestOptions): Promise<Campus
   // --- 1. Fetch ----------------------------------------------------------
   const results: SourceResult<RawItem>[] = await Promise.all([
     fetchTamuCalendar({ ...options, days }),
+    fetchAggieAthletics({ ...options, days }),
+    fetchDestinationBryan(options),
     fetchGetInvolved({ ...options, days }),
     fetchImleaguesSchedule(options),
   ]);
@@ -145,11 +154,18 @@ export async function ingestCampus(options: CampusIngestOptions): Promise<Campus
   }
 
   const fetched = results.flatMap((result) => result.records);
-  const raws = fetched.filter((item) => !isParticipantResearchStudy(item));
-  const excludedStudies = fetched.length - raws.length;
+  const withoutStudies = fetched.filter((item) => !isParticipantResearchStudy(item));
+  const raws = withoutStudies.filter(
+    (item) => !isRecNoise(item.title, item.summary, item.campus?.organizer ?? null, item.campus?.location ?? null, item.tags),
+  );
+  const excludedStudies = fetched.length - withoutStudies.length;
+  const excludedRec = withoutStudies.length - raws.length;
   const scanned = fetched.length;
   if (excludedStudies > 0) {
     log.info(`[campus] excluded ${excludedStudies} participant-recruitment study record(s); Studies owns that vertical`);
+  }
+  if (excludedRec > 0) {
+    log.info(`[campus] excluded ${excludedRec} rec-facility / travel-club noise record(s)`);
   }
   log.info(`[campus] ${scanned} raw record(s) across ${results.length} source(s)`);
 
@@ -206,7 +222,8 @@ export async function ingestCampus(options: CampusIngestOptions): Promise<Campus
     // official schedule bypasses the score cut — but only for sports that
     // still have a remaining season. Ended rows are dropped above via endsAt.
     const officialIntramuralSchedule = item.sources.some((source) => source.source === 'imleagues');
-    return item.relevance >= INGEST_THRESHOLD || campus.isCancelled || officialIntramuralSchedule;
+    const officialGame = item.sources.some((source) => source.source === 'aggie-athletics');
+    return item.relevance >= INGEST_THRESHOLD || campus.isCancelled || officialIntramuralSchedule || officialGame;
   });
 
   log.info(`[campus] ${survivors.length}/${scored.length} kept after the floor and the past-events cut`);

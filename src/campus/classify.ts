@@ -122,6 +122,7 @@ const CLUB_TERMS: readonly string[] = [
  */
 const GROUP_CATEGORY: readonly { match: string; category: CampusCategory }[] = [
   { match: 'aggie athletics', category: 'sports' },
+  { match: 'texas a&m athletics', category: 'sports' },
   { match: 'rec sports', category: 'sports' },
   { match: 'career center', category: 'companies' },
   { match: 'msc ', category: 'clubs' },
@@ -129,6 +130,7 @@ const GROUP_CATEGORY: readonly { match: string; category: CampusCategory }[] = [
   { match: 'residence life', category: 'clubs' },
   { match: 'corps of cadets', category: 'clubs' },
   { match: 'kamu', category: 'community' },
+  { match: 'destination bryan', category: 'community' },
   { match: 'office of undergraduate research', category: 'research' },
   { match: 'graduate and professional school', category: 'academic' },
   { match: 'high performance research computing', category: 'academic' },
@@ -200,7 +202,81 @@ export function extractCompanies(title: string, description: string): string[] {
 }
 
 /**
- * Assign a category. ORDER IS THE POLICY.
+ * Whether an item is irrelevant Rec Sports / fitness / off-campus travel noise
+ * that should not clutter Radar's front page or Sports tab. Real intramural
+ * leagues/tournaments and Aggie Athletics games are ALWAYS preserved.
+ */
+export function isRecNoise(
+  title: string,
+  description: string,
+  organizer: string | null,
+  location: string | null = null,
+  tags: readonly string[] = [],
+): boolean {
+  if (isIntramuralListing(title, description, organizer, tags)) return false;
+  const org = (organizer ?? '').toLowerCase();
+  if (org.includes('aggie athletics') || org.includes('texas a&m athletics')) return false;
+
+  const text = `${title} ${description} ${location ?? ''}`.toLowerCase();
+  if (/\b(pool access only|lap swim|open swim|open climb|bouldering wall hours|belay clinic|group fitness|group ex|pilates|zumba|indoor cycling|spin class|personal training|winter break fun at the rec|cpr\/aed|lifeguard training|aquatics hours)\b/.test(text)) {
+    return true;
+  }
+
+  // Drop routine Rec Sports club-team trips out of state/town (e.g. Vegas bowling, Houston powerlifting).
+  if (org.includes('rec sports') && location !== null && location.trim() !== '') {
+    const loc = location.toLowerCase();
+    const isLocal = /college station|bryan|tamu|texas a&m|student recreation center|penberthy|polo road|west campus|reed arena|kyle field|olsen|ellis/.test(loc);
+    if (!isLocal && /\b(bowling|powerlifting|archery|water polo|fencing|triathlon|weightlifting|martial arts|judo|taekwondo)\b/i.test(title)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Whether an item is internal HR staff training, faculty-only workshops, or
+ * graduate-degree admissions promos rather than a student event / employer visit.
+ */
+export function isStaffOrDegreeFiller(
+  title: string,
+  description: string,
+  organizer: string | null,
+): boolean {
+  const org = (organizer ?? '').toLowerCase();
+  const titleLow = title.toLowerCase();
+  const text = `${title} ${description}`.toLowerCase();
+  if (org.includes('human resources and organizational effectiveness') || org.includes('center for teaching excellence')) {
+    return true;
+  }
+  if (org.includes('english language proficiency') && /for instructors/.test(titleLow)) return true;
+  if (/monthly staff development program|new supervisor bootcamp/.test(titleLow)) return true;
+  if (/\b(flex online mba|full-time mba|mba\+ms|ms supply chain|veterinary science certificate program)\b/.test(titleLow)
+      && /\b(information session|tabling|on demand|admissions chat)\b/.test(titleLow)) {
+    return true;
+  }
+  if (/\badmissions chat\b/.test(titleLow)) return true;
+  if (/\b(mba|master of|ms\s+[a-z]+)\b/.test(titleLow) && /\bvirtual information session\b/.test(text) && !/\b(career|employer|hiring|recruiter|internship)\b/.test(titleLow)) {
+    return true;
+  }
+  return false;
+}
+
+/** Whether a campus item is an Aggie Athletics home game eligible for 12th Man Rewards check-in. */
+export function is12thManRewardsEligible(
+  tags: readonly string[],
+  organizer: string | null,
+  location: string | null,
+  title: string,
+): boolean {
+  if (tags.some((t) => t.toLowerCase() === '12th man rewards')) return true;
+  const org = (organizer ?? '').toLowerCase();
+  if (!org.includes('aggie athletics') && !org.includes('texas a&m athletics')) return false;
+  const loc = (location ?? '').toLowerCase();
+  const isHome = /\bvs\.?\s/.test(title.toLowerCase()) || /college station|reed arena|kyle field|olsen field|blue bell park|ellis field|davis diamond|hildebrand/.test(loc);
+  return isHome;
+}
+
+/** Assign a category. ORDER IS THE POLICY.
  *
  * Sports and companies - the two tabs a user opens on purpose - then
  * deadlines, then the softer academic/research/club buckets.
@@ -212,7 +288,12 @@ export function classify(input: ClassifyInput): CampusCategory {
 
   // Athletics is owner-determined and beats everything: a "Career Night" run
   // by Aggie Athletics is still a sports event on the calendar.
-  if (group.includes('aggie athletics') || types.includes(' athletics ')) return 'sports';
+  if (group.includes('aggie athletics') || group.includes('texas a&m athletics') || types.includes(' athletics ')) return 'sports';
+
+  // Keep degree-program admissions webinars and HR/faculty trainings out of Companies.
+  if (isStaffOrDegreeFiller(input.title, input.description, input.group)) {
+    return 'academic';
+  }
 
   // A named employer is the strongest possible Companies signal.
   if (extractCompanies(input.title, input.description).length > 0) return 'companies';

@@ -162,6 +162,8 @@ async function main(): Promise<void> {
   const { ingestResearch } = await import('../src/research/ingest.ts');
   const { ingestCampus } = await import('../src/campus/ingest.ts');
   const { fetchCampusWeather } = await import('../src/campus/sources/weather.ts');
+  const { fetchLocalPress } = await import('../src/campus/sources/local-press.ts');
+  const { isRecNoise } = await import('../src/campus/classify.ts');
   const { ingestStudies } = await import('../src/studies/ingest.ts');
   const { isKnownRate } = await import('../src/studies/effective-rate.ts');
   const { diffSnapshots, summarizeDiff } = await import('../src/core/change.ts');
@@ -200,6 +202,10 @@ async function main(): Promise<void> {
     ? await fetchCampusWeather({ limit: 6 })
     : (previous?.weather ?? []);
 
+  const news = runCampus && !offline
+    ? await fetchLocalPress({ limit: 12 })
+    : (previous?.news ?? []);
+
   const previousStudies = await loadPreviousStudies();
   const studiesResult = runStudies
     ? await ingestStudies({ now, offline })
@@ -236,8 +242,16 @@ async function main(): Promise<void> {
 
   const researchItems = researchRetain.items;
   // Apply the product boundary after retention too. Otherwise an old ARV
-  // record would survive forever when the source is intentionally removed.
-  const campusItems = campusRetain.items.filter(excludesParticipantStudies);
+  // record or rec-facility noise row would survive forever when filtered out.
+  const campusItems = campusRetain.items
+    .filter(excludesParticipantStudies)
+    .filter((item) => !isRecNoise(
+      item.title,
+      item.summary,
+      item.campus?.organizer ?? null,
+      item.campus?.location ?? null,
+      item.tags,
+    ));
 
   if (researchItems.length === 0 && campusItems.length === 0) {
     console.error('[ingest] FATAL: no items from any source and no previous snapshot. Nothing to publish.');
@@ -344,6 +358,7 @@ async function main(): Promise<void> {
     campus: campusSnapshot,
     digests,
     ...(weather.length > 0 ? { weather } : previous?.weather ? { weather: previous.weather } : {}),
+    ...(news.length > 0 ? { news } : previous?.news ? { news: previous.news } : {}),
   };
 
   const studiesSnapshot = studiesResult?.snapshot ?? previousStudies;

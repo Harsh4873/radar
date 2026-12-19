@@ -135,7 +135,7 @@ const mappedCount = items.filter((i) => Array.isArray(i.campus?.coordinates)).le
       shown={items.length}
       total={items.length}
       noun="event"
-      tabs={CAMPUS_TABS.filter((tab) => ['all', 'clubs', 'sports', 'intramurals', 'companies', 'research-events', 'campus', 'bcs'].includes(tab.id))}
+      tabs={CAMPUS_TABS.filter((tab) => ['all', 'today', 'this-week', '12th-man', 'intramurals', 'companies', 'clubs', 'research-events', 'campus', 'bcs'].includes(tab.id))}
       campusFilters
       activeTab="all"
       scriptNote="Tabs and saved state need JavaScript. Events below stay in chronological order."

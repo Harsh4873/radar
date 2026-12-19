@@ -17,6 +17,7 @@
 import type { RadarItem, RelevanceReason } from '@/types.ts';
 import { cancellationSignal, corroborationSignal, imminenceSignal, reason, scoreItem } from '@/core/rank.ts';
 import { CAMPUS_INTERESTS } from '@/campus/profile.ts';
+import { is12thManRewardsEligible, isIntramuralListing, isStaffOrDegreeFiller } from '@/campus/classify.ts';
 import { calendarDaysUntil } from '@/core/text.ts';
 import { searchable } from '@/research/profile.ts';
 
@@ -79,6 +80,26 @@ export function scoreCampusItem(item: RadarItem, context: CampusContext): RadarI
   // --- 3. Food ------------------------------------------------------------
   const food = foodSignal(item);
   if (food !== null) reasons.push(food);
+
+  // --- 3b. Games, 12th Man Rewards, Intramurals, Bryan local --------------
+  if (is12thManRewardsEligible(item.tags, campus.organizer, campus.location, item.title)) {
+    reasons.push(reason('athletics', '12th Man Rewards eligible home game', 14));
+  } else if (item.sources.some((s) => s.source === 'aggie-athletics')) {
+    reasons.push(reason('athletics', 'Aggie Athletics matchup', 7));
+  }
+
+  if (isIntramuralListing(item.title, item.summary, campus.organizer, item.tags)) {
+    reasons.push(reason('intramural', 'intramural league or tournament', 10));
+  }
+
+  if (item.sources.some((s) => s.source === 'destination-bryan')
+      || /\b(downtown bryan|bryan,\s*tx|century square|lake walk)\b/i.test(campus.location ?? '')) {
+    reasons.push(reason('local', 'local Bryan / College Station event', 6));
+  }
+
+  if (isStaffOrDegreeFiller(item.title, item.summary, campus.organizer)) {
+    reasons.push(reason('noise', 'staff training or degree info promo', -35));
+  }
 
   // --- 4. Timing ----------------------------------------------------------
   // Study listings have no start time - they are open until they expire - so
