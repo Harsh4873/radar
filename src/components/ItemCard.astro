@@ -163,18 +163,14 @@ const authors = research === undefined || research.authors.length === 0
 
     <div class="card-title-col">
       <p class="card-kicker">
-        {campus !== undefined && <span class:list={['badge', `cat-pill-${campus.category}`]}>{CATEGORY_LABELS[campus.category]}</span>}
-        {intramural && <span class="badge badge-intramural">Intramural</span>}
-        {twelfthMan && <span class="badge badge-12thman" title="Home Aggie game — check the 12th Man app for Rewards check-in and exact points">12th Man Rewards</span>}
-        {item.status === 'new' && <span class="badge badge-new">New</span>}
-        {item.status === 'updated' && <span class="badge badge-updated">Updated</span>}
+        {twelfthMan ? (
+          <span class="badge badge-12thman" title="Home Aggie game — check the 12th Man app for Rewards check-in and exact points">12th Man Rewards</span>
+        ) : intramural ? (
+          <span class="badge badge-intramural">Intramural</span>
+        ) : campus !== undefined ? (
+          <span class:list={['badge', `cat-pill-${campus.category}`]}>{CATEGORY_LABELS[campus.category]}</span>
+        ) : null}
         {campus?.isCancelled === true && <span class="badge badge-cancelled">Cancelled</span>}
-        {research !== undefined && <span class:list={['badge', `badge-${research.band}`]}>{research.band}</span>}
-        {research?.kind === 'preprint' && <span class="badge badge-adjacent">Preprint</span>}
-        {isZenodoTool && <span class="badge badge-tool">Software</span>}
-        {research?.lifecycle.publishedDoi != null && <span class="badge badge-methods">Published</span>}
-        {research?.isOpenAccess === true && <span class="badge badge-methods">OA</span>}
-        {campus?.isOnline === true && <span class="badge">Online</span>}
         <span class="badge badge-tracked">Tracked</span>
         <span class="badge badge-new-visit">New visit</span>
         {campus !== undefined && campus.food.confidence !== 'none' && (
@@ -215,7 +211,7 @@ const authors = research === undefined || research.authors.length === 0
   </div>
 
   {note.length > 0 && <p class="card-meta">That week: {note}</p>}
-  {item.summary.length > 0 && <p class="card-summary">{item.summary}</p>}
+  {detailed && item.summary.length > 0 && <p class="card-summary">{item.summary}</p>}
 
   <dl class="facts">
     <div>
@@ -260,9 +256,9 @@ const authors = research === undefined || research.authors.length === 0
     </div>
   )}
 
-  {reasons.length > 0 && (
-    <details class="ranking-details" open={detailed || (research !== undefined && !concealed)}>
-      <summary>{research !== undefined ? 'Why Radar ranked this' : 'Why this is on Radar'}</summary>
+  {detailed && reasons.length > 0 && (
+    <details class="ranking-details" open>
+      <summary>Why this is on Radar</summary>
       <ul class="reasons">
         {reasons.map((entry) => (
           <li class:list={['reason', { 'is-negative': entry.points < 0 }]}>

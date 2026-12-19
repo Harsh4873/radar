@@ -96,7 +96,10 @@ const description = `${live.length} current participant-study opportunities conn
       </div>
     </section>
 
-    <StudiesExplorer studies={live} base={base} />
+    <details class="clean-fold">
+      <summary>Pay vs. time chart ({paidRanked.length} studies)</summary>
+      <StudiesExplorer studies={live} base={base} />
+    </details>
 
     <ScreeningStatus />
 

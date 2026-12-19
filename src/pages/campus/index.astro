@@ -6,8 +6,7 @@ import CampusMap from '@/components/CampusMap.astro';
 import DeckExplorer from '@/components/DeckExplorer.astro';
 import DiscoveryControls from '@/components/DiscoveryControls.astro';
 import Icon from '@/components/Icon.astro';
-import WeatherStrip from '@/components/WeatherStrip.astro';
-import { campus, fetchedAt, now, weather } from '@/lib/data.ts';
+import { campus, fetchedAt, now } from '@/lib/data.ts';
 import { calendarDaysUntil } from '@/core/text.ts';
 import {
   CAMPUS_TABS,
@@ -51,9 +50,6 @@ const thisWeekCount = items.filter((item) => {
   const d = calendarDaysUntil(item.campus?.startsAt ?? null, now);
   return d !== null && d >= 0 && d <= 7;
 }).length;
-const foodCount = items.filter(
-  (item) => item.campus?.food.confidence === 'confirmed' || item.campus?.food.confidence === 'provided',
-).length;
 const mappedCount = items.filter((i) => Array.isArray(i.campus?.coordinates)).length;
 ---
 
@@ -67,19 +63,15 @@ const mappedCount = items.filter((i) => Array.isArray(i.campus?.coordinates)).le
 >
   <section class="page-hero ph-campus">
     <div class="ph-copy">
-      <p class="ph-eyebrow">Texas A&amp;M · Campus Radar</p>
-      <h1>What’s happening around Aggieland.</h1>
+      <p class="ph-eyebrow">Campus Calendar</p>
+      <h1>Every upcoming event.</h1>
       <p class="ph-lede">
-        {items.length} upcoming events · {thisWeekCount} in the next 7 days · {foodCount} with
-        evidenced food · {mappedCount} pinned on the campus map.
+        {items.length} events · {thisWeekCount} in the next 7 days · {mappedCount} on the map.
       </p>
     </div>
     <div class="view-switcher" role="group" aria-label="Campus view mode" data-view-switcher="campus">
       <button type="button" class="vs-btn is-active" data-set-view="cards">
         <Icon name="compass" size={15} /><span>Cards</span>
-      </button>
-      <button type="button" class="vs-btn" data-set-view="timeline">
-        <Icon name="clock" size={15} /><span>Timeline</span>
       </button>
       <button type="button" class="vs-btn" data-set-view="map">
         <Icon name="map-pin" size={15} /><span>Map</span>
@@ -89,8 +81,6 @@ const mappedCount = items.filter((i) => Array.isArray(i.campus?.coordinates)).le
       </button>
     </div>
   </section>
-
-  {weather.length > 0 && <WeatherStrip periods={weather} tone="surface" limit={5} />}
 
   <!-- Interactive Day Picker Strip -->
   <div class="day-strip" role="group" aria-label="Jump to day" data-day-strip>
@@ -135,7 +125,7 @@ const mappedCount = items.filter((i) => Array.isArray(i.campus?.coordinates)).le
       shown={items.length}
       total={items.length}
       noun="event"
-      tabs={CAMPUS_TABS.filter((tab) => ['all', 'today', 'this-week', '12th-man', 'intramurals', 'companies', 'clubs', 'research-events', 'campus', 'bcs'].includes(tab.id))}
+      tabs={CAMPUS_TABS.filter((tab) => ['all', 'today', 'this-week', '12th-man', 'intramurals', 'companies', 'free', 'bcs'].includes(tab.id))}
       campusFilters
       activeTab="all"
       scriptNote="Tabs and saved state need JavaScript. Events below stay in chronological order."

@@ -99,14 +99,15 @@ describe('Destination Bryan HTML parser', () => {
   });
 });
 
-describe('Local press RSS parser', () => {
-  it('parses RSS items, skips GALLERY posts, and scrubs emails', () => {
+describe('Local press RSS event extractor', () => {
+  it('keeps only event announcements, drops recaps/galleries/articles, and scrubs emails', () => {
     const xml = `<rss><channel>
       <item><title><![CDATA[GALLERY: Men's Basketball vs. Holy Cross]]></title><link>https://thebatt.com/g1</link></item>
+      <item><title><![CDATA[No. 23 Aggies survive Crusaders at Reed Arena]]></title><link>https://thebatt.com/recap1</link><description>Game recap from Saturday.</description></item>
       <item>
-        <title><![CDATA[No. 23 Aggies tip off at Reed Arena]]></title>
-        <link>https://thebatt.com/story-1</link>
-        <description><![CDATA[Tips via tips@example.org for Downtown Bryan game watch.]]></description>
+        <title><![CDATA[Downtown Bryan watch party scheduled for Saturday]]></title>
+        <link>https://thebatt.com/ev1</link>
+        <description><![CDATA[Join us at the upcoming watch party in Downtown Bryan. Contact tips@example.org for details.]]></description>
         <pubDate>Sat, 19 Dec 2026 15:00:00 GMT</pubDate>
       </item>
     </channel></rss>`;
@@ -116,8 +117,9 @@ describe('Local press RSS parser', () => {
       url: 'https://thebatt.com/feed/',
     });
     expect(parsed).toHaveLength(1);
+    expect(parsed[0]?.title).toContain('watch party');
     expect(parsed[0]?.summary).not.toContain('@');
-    expect(parsed[0]?.tags).toEqual(expect.arrayContaining(['games', 'bryan']));
+    expect(parsed[0]?.tags).toContain('bryan');
   });
 });
 

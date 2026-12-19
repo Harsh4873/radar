@@ -1,13 +1,9 @@
 /**
- * Local Texas A&M newspapers & campus blogs RSS connector.
+ * Local Texas A&M newspapers & campus blogs RSS event-extractor.
  *
- * Pulls public RSS 2.0 feeds from:
- *   - The Battalion (`https://thebatt.com/feed/`)
- *   - Texas A&M Today (`https://today.tamu.edu/feed/`)
- *
- * Note: The Eagle (`theeagle.com`) rate-limits automated RSS requests (HTTP 429)
- * and Get Involved `/events` sits behind a Cloudflare challenge (HTTP 403), so
- * Radar deliberately omits both rather than bypassing gates or spamming retries.
+ * Scans public RSS feeds from The Battalion and Texas A&M Today strictly for
+ * announcements describing upcoming dated campus/local events — opinion pieces,
+ * game recaps, and research news articles are intentionally discarded.
  */
 
 import type { LocalHeadline, Logger } from '@/types.ts';
@@ -22,17 +18,13 @@ interface PressFeed {
 }
 
 const PRESS_FEEDS: readonly PressFeed[] = [
-  {
-    source: 'the-battalion',
-    sourceLabel: 'The Battalion',
-    url: 'https://thebatt.com/feed/',
-  },
-  {
-    source: 'tamu-today',
-    sourceLabel: 'Texas A&M Today',
-    url: 'https://today.tamu.edu/feed/',
-  },
+  { source: 'the-battalion', sourceLabel: 'The Battalion', url: 'https://thebatt.com/feed/' },
+  { source: 'tamu-today', sourceLabel: 'Texas A&M Today', url: 'https://today.tamu.edu/feed/' },
 ];
+
+const EVENT_CUE_RE = /\b(upcoming|will host|is hosting|scheduled for|takes place|join us|register|rsvp|career fair|job fair|info session|open house|festival|concert|showcase|symposium|game night|watch party|bazaar|market|tickets? available)\b/i;
+const NOT_EVENT_RE = /^(?:gallery|opinion|editorial|letter|column|review):/i;
+const RECAP_RE = /\b(defeats?|survives?|falls to|wins?\s+\d|recap|highlights|dies|obituary|arrested|ranked no\.|study links|researchers?\s+(?:explore|uncover|develop|use))\b/i;
 
 function unwrapCdata(value: string): string {
   return value.replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/, '$1').trim();
@@ -44,17 +36,6 @@ function readTag(block: string, tag: string): string {
   return match?.[1] ? unwrapCdata(match[1]) : '';
 }
 
-function inferTags(title: string, summary: string): string[] {
-  const hay = `${title} ${summary}`.toLowerCase();
-  const tags: string[] = [];
-  if (/\b(basketball|football|baseball|softball|volleyball|soccer|aggies?|reed arena|kyle field|12th man|ncaa|sec)\b/.test(hay)) tags.push('games');
-  if (/\b(bryan|downtown|college station|brazos|local|city council)\b/.test(hay)) tags.push('bryan');
-  if (/\b(career|employer|recruiting|internship|job|company|hiring)\b/.test(hay)) tags.push('careers');
-  if (/\b(research|lab|grant|study|scientist|professor|discovery)\b/.test(hay)) tags.push('research');
-  if (/\b(intramural|club|msc|student|senate|corps|parking|transit|deadline)\b/.test(hay)) tags.push('campus');
-  return tags;
-}
-
 function hashId(value: string): string {
   let h = 2166136261;
   for (let i = 0; i < value.length; i += 1) {
@@ -64,21 +45,33 @@ function hashId(value: string): string {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
-/** Pure RSS 2.0 parser exported for hermetic unit testing. */
+function inferTags(title: string, summary: string): string[] {
+  const hay = `${title} ${summary}`.toLowerCase();
+  const tags: string[] = [];
+  if (/\b(basketball|football|baseball|softball|volleyball|soccer|aggies?|reed arena|kyle field|12th man)\b/.test(hay)) tags.push('games');
+  if (/\b(bryan|downtown|college station|brazos)\b/.test(hay)) tags.push('bryan');
+  if (/\b(career|employer|recruiting|internship|hiring)\b/.test(hay)) tags.push('careers');
+  if (/\b(intramural|club|msc|student|festival|concert|showcase)\b/.test(hay)) tags.push('campus');
+  return tags;
+}
+
+/** Pure RSS 2.0 event extractor exported for hermetic unit testing. */
 export function parseRssFeed(xml: string, feed: PressFeed, limit = 8): LocalHeadline[] {
   const out: LocalHeadline[] = [];
   const items = xml.match(/<item\b[\s\S]*?<\/item>/gi) ?? [];
 
   for (const block of items) {
-    const rawTitle = readTag(block, 'title');
-    const title = scrubEmails(collapse(htmlToText(rawTitle)), '');
-    if (!title || /^GALLERY:/i.test(title)) continue;
+    const title = scrubEmails(collapse(htmlToText(readTag(block, 'title'))), '');
+    if (!title || NOT_EVENT_RE.test(title)) continue;
 
     const link = readTag(block, 'link').trim();
     if (!/^https?:\/\//.test(link)) continue;
 
-    const rawDesc = readTag(block, 'description');
-    const summary = scrubEmails(collapse(htmlToText(rawDesc)), '').slice(0, 220);
+    const summary = scrubEmails(collapse(htmlToText(readTag(block, 'description'))), '').slice(0, 220);
+    const hay = `${title} ${summary}`;
+    // Only keep genuine upcoming event mentions — never pure news, recaps, or science articles.
+    if (!EVENT_CUE_RE.test(hay) || RECAP_RE.test(hay)) continue;
+
     const pubDate = readTag(block, 'pubDate');
     const parsedDate = pubDate ? Date.parse(pubDate) : Number.NaN;
 
@@ -105,9 +98,9 @@ export interface LocalPressOptions extends RequestOptions {
 
 export async function fetchLocalPress(options: LocalPressOptions = {}): Promise<LocalHeadline[]> {
   const log = options.log ?? consoleLogger;
-  const maxTotal = options.limit ?? 12;
+  const maxTotal = options.limit ?? 8;
   const seen = new Set<string>();
-  const headlines: LocalHeadline[] = [];
+  const events: LocalHeadline[] = [];
 
   for (const feed of PRESS_FEEDS) {
     try {
@@ -115,19 +108,19 @@ export async function fetchLocalPress(options: LocalPressOptions = {}): Promise<
         ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
         ...(options.attempts === undefined ? {} : { attempts: options.attempts }),
       });
-      const parsed = parseRssFeed(xml, feed, 8);
+      const parsed = parseRssFeed(xml, feed, 6);
       for (const h of parsed) {
         if (seen.has(h.url)) continue;
         seen.add(h.url);
-        headlines.push(h);
+        events.push(h);
       }
-      log.info(`[local-press] ${feed.sourceLabel}: ${parsed.length} headline(s)`);
+      log.info(`[local-press] ${feed.sourceLabel}: ${parsed.length} event announcement(s)`);
     } catch (error) {
       log.warn(`[local-press] ${feed.sourceLabel} skipped: ${describeError(error)}`);
     }
   }
 
-  return headlines
+  return events
     .sort((a, b) => (Date.parse(b.publishedAt ?? '') || 0) - (Date.parse(a.publishedAt ?? '') || 0))
     .slice(0, maxTotal);
 }

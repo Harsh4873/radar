@@ -623,7 +623,7 @@ a, button, summary, input, select { touch-action: manipulation; }
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 1.2rem;
+  padding: 1.45rem 1.55rem;
   background: var(--surface);
   border: 1.5px solid var(--border);
   border-radius: var(--radius);
@@ -650,10 +650,10 @@ a, button, summary, input, select { touch-action: manipulation; }
 .card-kicker { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0 0 0.38rem; }
 .card-title, .studies-app .card-title {
   margin: 0;
-  font-size: 1.12rem;
+  font-size: 1.28rem;
   font-weight: 700;
   line-height: 1.28;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 .card-title a { color: var(--text); text-decoration: none; }
@@ -1033,7 +1033,7 @@ a, button, summary, input, select { touch-action: manipulation; }
     bottom: max(0.65rem, env(safe-area-inset-bottom));
     z-index: 80;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 0.15rem;
     padding: 0.35rem;
     border-radius: 26px;

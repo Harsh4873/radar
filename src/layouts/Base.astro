@@ -38,57 +38,40 @@ const fetchedLabel =
       });
 
 const nav = [
-  { id: 'home', label: 'Radar', href: url(base, ''), icon: 'radar' as const },
+  { id: 'home', label: 'Now', href: url(base, ''), icon: 'radar' as const },
   { id: 'campus', label: 'Campus', href: url(base, 'campus/'), icon: 'campus' as const },
   { id: 'studies', label: 'Studies', href: url(base, 'studies/'), icon: 'studies' as const },
-  { id: 'research', label: 'Research', href: url(base, 'research/'), icon: 'research' as const },
 ];
 
 const campusLinks = [
   { label: 'All events', path: 'campus/' },
-  { label: 'Clubs', path: 'campus/clubs/' },
-  { label: 'Sports', path: 'campus/sports/' },
+  { label: 'Games', path: 'campus/sports/' },
   { label: 'Careers', path: 'campus/companies/' },
-  { label: 'Talks', path: 'campus/research/' },
-  { label: 'Sources', path: 'campus/sources/' },
-];
-const researchLinks = [
-  { label: 'Feed', path: 'research/' },
-  { label: 'Digests', path: 'research/digests/' },
-  { label: 'Scope', path: 'research/topics/' },
+  { label: 'Clubs', path: 'campus/clubs/' },
   { label: 'Sources', path: 'campus/sources/' },
 ];
 const studiesLinks = [
   { label: 'Live listings', path: 'studies/' },
-  { label: 'About & rules', path: 'studies/about/' },
-  { label: 'Sources', path: 'campus/sources/' },
+  { label: 'About', path: 'studies/about/' },
 ];
 
 const subNav =
   engine === 'campus'
     ? { label: 'Explore campus', links: campusLinks }
-    : engine === 'research'
-      ? { label: 'Explore research', links: researchLinks }
-      : engine === 'studies'
-        ? { label: 'Explore studies', links: studiesLinks }
-        : null;
+    : engine === 'studies'
+      ? { label: 'Explore studies', links: studiesLinks }
+      : null;
 
 const pathname = Astro.url.pathname.replace(/\/?$/, '/');
 const paletteLinks = [
-  { label: 'Radar Home', desc: 'Live highlights, radar scope, and surprise picks', path: '' },
-  { label: 'Campus Events', desc: 'Calendar strip, map, timeline, and swipe deck', path: 'campus/' },
-  { label: 'Campus · Clubs & socials', desc: 'Student orgs and campus life', path: 'campus/clubs/' },
-  { label: 'Campus · Sports & rec', desc: 'Athletics and intramural updates', path: 'campus/sports/' },
-  { label: 'Campus · Careers', desc: 'Employer info sessions and career fairs', path: 'campus/companies/' },
-  { label: 'Campus · Talks & research', desc: 'Seminars, colloquia, and symposia', path: 'campus/research/' },
-  { label: 'Participant Studies', desc: 'Bubble chart, ranked cards, table, and deck', path: 'studies/' },
-  { label: 'About Studies', desc: 'Pay parsing rules, sources, and privacy', path: 'studies/about/' },
-  { label: 'ResearchRadar', desc: 'Papers, preprints, open-source tools, and deck', path: 'research/' },
-  { label: 'Weekly Digests', desc: 'Frozen weekly reading recommendations', path: 'research/digests/' },
-  { label: 'Published Research Scope', desc: 'Scoring weights and term hit counts', path: 'research/topics/' },
-  { label: 'Sources & API Health', desc: 'Live status for every upstream API', path: 'campus/sources/' },
-  { label: 'Your Profile', desc: 'Interests, screening form, saved lists, follows', path: 'profile/' },
-  { label: 'Documentation', desc: 'Complete Radar guide', path: 'documentation/' },
+  { label: 'Now (Home)', desc: 'Time-sensitive events, games, Bryan happenings & studies', path: '' },
+  { label: 'Campus Calendar', desc: 'Full agenda, campus map, and swipe deck', path: 'campus/' },
+  { label: 'Games & 12th Man', desc: 'Aggie Athletics matchups and home games', path: 'campus/sports/' },
+  { label: 'Careers & Companies', desc: 'Employer visits and career fairs', path: 'campus/companies/' },
+  { label: 'Clubs & Socials', desc: 'Student orgs and campus life', path: 'campus/clubs/' },
+  { label: 'Paid Studies', desc: 'Studies ranked by guaranteed $/hr', path: 'studies/' },
+  { label: 'Saved', desc: 'Your saved events, studies, and filters', path: 'profile/' },
+  { label: 'Sources', desc: 'What feeds Radar reads automatically', path: 'campus/sources/' },
 ];
 ---
 
@@ -207,23 +190,19 @@ const paletteLinks = [
               <span class="brand-glyph brand-glyph-sm" aria-hidden="true"><Icon name="radar" size={14} /></span>
               <strong>radar</strong>
             </div>
-            <span>Campus events, paid studies, and ranked literature in one interactive space.</span>
+            <span>Events, Aggie games, Bryan happenings &amp; paid studies.</span>
           </div>
           <div class="footer-copy">
             <p class="footer-engines">
+              <a href={url(base, '')}>Now</a>
               <a href={url(base, 'campus/')}>Campus</a>
               <a href={url(base, 'studies/')}>Studies</a>
-              <a href={url(base, 'research/')}>Research</a>
-              <a href={url(base, 'research/digests/')}>Digests</a>
               <a href={url(base, 'campus/sources/')}>Sources</a>
-              <a href={url(base, 'profile/')}>Profile</a>
-              <a href={url(base, 'studies/about/')}>About</a>
-              <a href={url(base, 'documentation/')}>Docs</a>
+              <a href={url(base, 'profile/')}>Saved</a>
             </p>
             <p>
-              Built statically from public APIs (Europe PMC, PubMed, bioRxiv, medRxiv, OpenAlex,
-              arXiv, DOAJ, Zenodo, Crossref, TAMU Calendar, NWS Weather, ARV, ClinicalTrials.gov).
-              Personal state stays private in your browser unless synced to the owner vault.
+              Built statically from public campus, athletics (12thman.com), Destination Bryan, weather,
+              and paid-study feeds. Saved items stay private in your browser.
             </p>
           </div>
           {fetchedLabel !== null && (
@@ -276,10 +255,6 @@ const paletteLinks = [
           <a href={url(base, 'studies/')} data-palette-search="studies/" class="palette-chip">
             <Icon name="studies" size={14} />
             <span>Studies: <strong data-palette-query-text>all listings</strong></span>
-          </a>
-          <a href={url(base, 'research/')} data-palette-search="research/" class="palette-chip">
-            <Icon name="research" size={14} />
-            <span>Research: <strong data-palette-query-text>all listings</strong></span>
           </a>
         </div>
         <p class="palette-group-label">Go to</p>

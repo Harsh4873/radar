@@ -293,29 +293,23 @@ const searchText = scrubEmails(
     )
   }
 
-  {
-    (study.tags.length > 0 || shownFlags.length > 0) && (
-      <ul class="chips">
-        {study.tags.map((t) => (
-          <li class="chip">{TAG_LABEL[t] ?? t}</li>
-        ))}
-        {shownFlags.map((f) => (
-          <li class:list={['chip', REQUIREMENT_RE.test(f) && 'chip-req']}>{f}</li>
-        ))}
-        {extraFlags > 0 && <li class="chip">+{extraFlags} more criteria</li>}
-      </ul>
-    )
-  }
-
   <p class="verdict" data-verdict hidden></p>
 
   {
-    showParseNote && (
+    (study.tags.length > 0 || shownFlags.length > 0 || showParseNote) && (
       <details class="parse-note">
-        <summary>
-          What the listing actually says
-          {comp.confidence === 'low' && <> (pay figures are a low-confidence guess)</>}
-        </summary>
+        <summary>Eligibility &amp; details</summary>
+        {(study.tags.length > 0 || shownFlags.length > 0) && (
+          <ul class="chips">
+            {study.tags.map((t) => (
+              <li class="chip">{TAG_LABEL[t] ?? t}</li>
+            ))}
+            {shownFlags.map((f) => (
+              <li class:list={['chip', REQUIREMENT_RE.test(f) && 'chip-req']}>{f}</li>
+            ))}
+            {extraFlags > 0 && <li class="chip">+{extraFlags} more criteria</li>}
+          </ul>
+        )}
         {comp.notes.length > 0 && (
           <ul>
             {comp.notes.map((n) => (
@@ -324,14 +318,10 @@ const searchText = scrubEmails(
           </ul>
         )}
         {rawComp !== '' && (
-          <p>
-            <strong>Compensation:</strong> {rawComp}
-          </p>
+          <p><strong>Compensation:</strong> {rawComp}</p>
         )}
         {rawDur !== '' && (
-          <p>
-            <strong>Duration:</strong> {rawDur}
-          </p>
+          <p><strong>Duration:</strong> {rawDur}</p>
         )}
       </details>
     )
