@@ -2,8 +2,8 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 2267,
-    "candidates": 147,
+    "scanned": 2270,
+    "candidates": 136,
     "recommended": [
       "campus-d937822e9064",
       "campus-d937802e9064",
@@ -20,54 +20,32 @@
       "company recruiting · graduate opportunities · this week",
       "company recruiting · graduate opportunities · this week"
     ],
-    "changes": [
-      {
-        "itemId": "campus-d94c012e9075",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-26T21:00:00.000Z",
-        "after": "2027-01-26T21:00:00.000Z"
-      },
-      {
-        "itemId": "campus-34fa3e3e2ace",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-03-04T06:00:00.000Z",
-        "after": "2027-03-03T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-ee7fea3e028d",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-31T06:00:00.000Z",
-        "after": "2027-01-01T06:00:00.000Z"
-      }
-    ],
+    "changes": [],
     "estimatedMinutes": 0
   },
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 1038,
-    "candidates": 120,
+    "scanned": 1024,
+    "candidates": 107,
     "recommended": [
       "research-cec1bdb3e104",
       "research-0a95ada528e1",
       "research-04d5c0e3e33b",
+      "research-f076d89ec63d",
       "research-8ba6417dc0e5",
-      "research-fccda5a47919",
-      "research-4f889662d4f0"
+      "research-fccda5a47919"
     ],
     "headlines": [
       "M. tuberculosis · comparative genomics · phylogenetics",
       "positive selection · HyPhy / selection tests · phylogenetics",
       "positive selection · codon-model analysis · phylogenetics",
+      "positive selection · PAML / codeml · phylogenetics",
       "positive selection · codon-model analysis · phylogenetics",
-      "M. tuberculosis · comparative genomics · antimicrobial resistance",
-      "positive selection · codon-model analysis · phylogenetics"
+      "M. tuberculosis · comparative genomics · antimicrobial resistance"
     ],
     "changes": [],
-    "estimatedMinutes": 101
+    "estimatedMinutes": 100
   },
   {
     "weekOf": "2026-12-07",
