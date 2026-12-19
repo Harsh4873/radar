@@ -2,8 +2,8 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 2663,
-    "candidates": 148,
+    "scanned": 2710,
+    "candidates": 159,
     "recommended": [
       "campus-d937822e9064",
       "campus-d937802e9064",
@@ -20,32 +20,61 @@
       "company recruiting · graduate opportunities · this week",
       "company recruiting · graduate opportunities · this week"
     ],
-    "changes": [],
+    "changes": [
+      {
+        "itemId": "campus-eb18c88bf557",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-03-05T23:00:00.000Z",
+        "after": "2027-03-06T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-d608c84ea27f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-18T14:00:00.000Z",
+        "after": "2026-12-19T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ee7fea3e028d",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-01-01T06:00:00.000Z",
+        "after": "2026-12-31T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-6464038c3a0d",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-18T14:00:00.000Z",
+        "after": "2026-12-19T06:00:00.000Z"
+      }
+    ],
     "estimatedMinutes": 0
   },
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 1030,
-    "candidates": 120,
+    "scanned": 1053,
+    "candidates": 121,
     "recommended": [
       "research-0ad08c591ba3",
       "research-cec1bdb3e104",
       "research-0a95ada528e1",
+      "research-c5ce260bc799",
       "research-adb4a5d7e304",
-      "research-04d5c0e3e33b",
-      "research-f076d89ec63d"
+      "research-04d5c0e3e33b"
     ],
     "headlines": [
       "positive selection · codon-model analysis · PAML / codeml",
       "M. tuberculosis · comparative genomics · phylogenetics",
       "positive selection · HyPhy / selection tests · phylogenetics",
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "positive selection · codon-model analysis · PAML / codeml",
-      "positive selection · codon-model analysis · phylogenetics",
-      "positive selection · PAML / codeml · phylogenetics"
+      "positive selection · codon-model analysis · phylogenetics"
     ],
     "changes": [],
-    "estimatedMinutes": 95
+    "estimatedMinutes": 100
   },
   {
     "weekOf": "2026-12-07",
