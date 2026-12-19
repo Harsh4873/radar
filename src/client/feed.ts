@@ -29,6 +29,7 @@ import {
   touchVisit,
   type RadarState,
 } from '@/client/store.ts';
+import { showToast } from '@/client/toast.ts';
 
 /** Everything a card exposes to this script via data attributes. */
 interface CardData {
@@ -198,7 +199,7 @@ function applyView(
 
   for (const status of document.querySelectorAll<HTMLElement>('[data-search-summary]')) {
     const singular = status.dataset['searchNoun'] ?? 'event';
-    const plural = `${singular}s`;
+    const plural = singular === 'study' ? 'studies' : `${singular}s`;
     const noun = visible.length === 1 ? singular : plural;
     status.textContent = query.trim().length > 0
       ? `${visible.length} ${noun} match “${query.trim()}”.`
@@ -337,25 +338,60 @@ export function initFeed(): void {
     const data = interactiveCards.find((entry) => entry.id === id);
     const action = button.dataset['action'];
 
+    const prevState = state;
+    const isCampus = card?.dataset['category'] !== undefined && card.dataset['category'] !== '';
+    let toastMsg = '';
+    let withUndo = false;
+
     switch (action) {
-      case 'save':
+      case 'save': {
         state = toggleSaved(state, id);
+        const nowSaved = state.saved.includes(id);
+        toastMsg = isCampus
+          ? (nowSaved ? 'Added to Interested' : 'Removed from Interested')
+          : (nowSaved ? 'Paper saved' : 'Removed from saved');
         break;
-      case 'attend':
+      }
+      case 'attend': {
         state = toggleAttending(state, id);
+        toastMsg = state.attending.includes(id) ? 'Marked as Going' : 'Removed from Going';
         break;
-      case 'dismiss':
+      }
+      case 'dismiss': {
         state = toggleDismissed(state, id);
+        toastMsg = state.dismissed.includes(id) ? 'Dismissed from feed' : 'Restored to feed';
+        withUndo = true;
         break;
-      case 'track':
+      }
+      case 'track': {
         state = toggleTracked(state, id);
+        toastMsg = state.tracked.includes(id) ? 'Tracking changes' : 'Stopped tracking';
         break;
+      }
       case 'more':
         state = applyFeedback(state, id, 'more', data?.signals ?? []);
+        toastMsg = 'Boosted similar items';
+        withUndo = true;
         break;
       case 'less':
         state = applyFeedback(state, id, 'less', data?.signals ?? []);
+        toastMsg = 'Muted similar items';
+        withUndo = true;
         break;
+      case 'copy-link': {
+        event.preventDefault();
+        const link = card?.querySelector<HTMLAnchorElement>('.card-title a')?.href ?? window.location.href;
+        button.closest('details')?.removeAttribute('open');
+        if (navigator.clipboard?.writeText) {
+          void navigator.clipboard.writeText(link).then(
+            () => showToast('Link copied to clipboard'),
+            () => showToast('Could not copy link'),
+          );
+        } else {
+          showToast('Copy not supported here');
+        }
+        return;
+      }
       default:
         return;
     }
@@ -363,7 +399,18 @@ export function initFeed(): void {
     event.preventDefault();
     button.closest('details')?.removeAttribute('open');
     saveState(state);
+    document.dispatchEvent(new CustomEvent('radar:state-changed'));
     repaint();
+    if (toastMsg.length > 0) {
+      showToast(toastMsg, withUndo ? {
+        onUndo: () => {
+          state = prevState;
+          saveState(state);
+          document.dispatchEvent(new CustomEvent('radar:state-changed'));
+          repaint();
+        },
+      } : {});
+    }
   });
 
   // --- Show-dismissed toggle --------------------------------------------

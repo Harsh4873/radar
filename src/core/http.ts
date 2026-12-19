@@ -54,6 +54,9 @@ const HOST_MIN_INTERVAL_MS: Record<string, number> = {
   'api.openalex.org': 1_000,
   'export.arxiv.org': 3_000, // arXiv's own manual asks for one request per 3s.
   'www.ebi.ac.uk': 200,
+  'doaj.org': 350,
+  'zenodo.org': 400,
+  'api.weather.gov': 500,
   'calendar.tamu.edu': 200,
   'getinvolved.tamu.edu': 300,
   'research.tamu.edu': 250,
@@ -79,6 +82,8 @@ export const HOST_TIMEOUT_MS: Record<string, number> = {
   // 20s default and returned 0 records; retention then had to carry papers
   // forward. Give the dump the same patience as arXiv, plus a little more.
   'api.biorxiv.org': 90_000,
+  'www.ebi.ac.uk': 40_000,
+  'zenodo.org': 30_000,
 };
 
 const HOST_RETRY_AFTER_CAP_S: Record<string, number> = {

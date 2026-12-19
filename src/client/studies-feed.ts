@@ -25,6 +25,7 @@ import {
   type StudiesPersonalState,
 } from '@/studies/personal-state.ts';
 import * as profileModule from '@/studies/profile.ts';
+import { showToast } from '@/client/toast.ts';
 import type { ParsedEligibility, UserProfile } from '@/studies/types.ts';
 
 type ProfileApi = {
@@ -294,6 +295,7 @@ function apply(): void {
   writeFiltersToUrl();
 
 
+  syncPresets();
   if (unknownNote !== null) {
     if (hiddenForUnknown > 0) {
       unknownNote.hidden = false;
@@ -521,10 +523,52 @@ document.getElementById('results')?.addEventListener('click', (event) => {
   const id = card?.dataset.id;
   if (!button || !id) return;
   event.preventDefault();
-  personalState = button.dataset.studyAction === 'dismiss'
+  const isDismiss = button.dataset.studyAction === 'dismiss';
+  personalState = isDismiss
     ? toggleStudyDismissed(id)
     : toggleStudySaved(id);
+  document.dispatchEvent(new CustomEvent('radar:state-changed'));
+  if (isDismiss) {
+    const dismissed = personalState.dismissed.includes(id);
+    showToast(dismissed ? 'Study dismissed' : 'Study restored', {
+      onUndo: () => {
+        personalState = toggleStudyDismissed(id);
+        document.dispatchEvent(new CustomEvent('radar:state-changed'));
+      },
+    });
+  } else {
+    showToast(personalState.saved.includes(id) ? 'Study saved' : 'Removed from saved');
+  }
 });
+
+// Quick preset pills above the listing for one-tap filtering.
+for (const preset of document.querySelectorAll<HTMLButtonElement>('[data-study-preset]')) {
+  preset.addEventListener('click', () => {
+    const kind = preset.dataset.studyPreset;
+    if (kind === 'rate20' && rateSel !== null) {
+      rateSel.value = rateSel.value === '20' ? '0' : '20';
+    } else if (kind === 'quick1h' && hoursSel !== null) {
+      hoursSel.value = hoursSel.value === '1' ? '' : '1';
+    } else if (kind === 'online' && formatSel !== null) {
+      formatSel.value = formatSel.value === 'online' ? 'any' : 'online';
+    } else if (kind === 'total50' && totalSel !== null) {
+      totalSel.value = totalSel.value === '50' ? '0' : '50';
+    }
+    persistFilters();
+    apply();
+  });
+}
+
+function syncPresets(): void {
+  for (const preset of document.querySelectorAll<HTMLButtonElement>('[data-study-preset]')) {
+    const kind = preset.dataset.studyPreset;
+    const on = (kind === 'rate20' && rateSel?.value === '20')
+      || (kind === 'quick1h' && hoursSel?.value === '1')
+      || (kind === 'online' && formatSel?.value === 'online')
+      || (kind === 'total50' && totalSel?.value === '50');
+    preset.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
 
 // Profile: read once, then follow it. Every call is guarded because this
 // module is owned elsewhere.

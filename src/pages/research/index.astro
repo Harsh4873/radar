@@ -2,12 +2,8 @@
 /**
  * /radar/research - the ResearchRadar feed.
  *
- * Opens with the tally, not a search box. The premise of the whole product is
- * that you should not have to go looking: the page tells you how much was
- * scanned, how much matched, and how much is actually worth reading.
- *
- * Every item is rendered once. Tabs and search filter client-side, which is
- * why nine tabs do not mean nine pages.
+ * Opens with the tally, proportional funnel bar, and transparent counts.
+ * Every item is rendered once; tabs and search filter client-side.
  */
 import Base from '@/layouts/Base.astro';
 import DiscoveryControls from '@/components/DiscoveryControls.astro';
@@ -24,15 +20,19 @@ const methods = byBand(items, 'methods');
 const top = forYou(items);
 const forYouIds = new Set(top.map((item) => item.id));
 const fresh = recentlyAdded(items, now, 7);
+const toolsCount = items.filter((item) => item.sources.some((s) => s.source === 'zenodo')).length;
 
 const preprintChanges = research.diff.changes.filter(
   (change) => change.kind === 'preprint-revised' || change.kind === 'preprint-published',
 );
+
+const matchedPct = research.scanned > 0 ? Math.max(4, Math.round((items.length / research.scanned) * 100)) : 0;
+const topPct = items.length > 0 ? Math.max(4, Math.round((top.length / items.length) * 100)) : 0;
 ---
 
 <Base
   title="ResearchRadar"
-  description="Papers ranked against a transparent, published research scope with every reason shown."
+  description="Papers and bioinformatics tools ranked against a transparent, published research scope with every reason shown."
   engine="research"
   fetchedAt={fetchedAt}
   current="research"
@@ -40,47 +40,60 @@ const preprintChanges = research.diff.changes.filter(
 >
   <section class="home-hero research-hero">
     <div>
-      <p class="eyebrow">ResearchRadar</p>
+      <p class="eyebrow">ResearchRadar · 9 public sources</p>
       <h1>Papers that match the published scope.</h1>
       <p class="home-hero-lede">
-        {research.scanned} candidates scanned across Europe PMC, PubMed, bioRxiv, medRxiv, OpenAlex and
-        arXiv. {items.length} matched; {top.length} are probably worth reading.
-        About {totalReadingMinutes(top)} minutes if you read them all.
+        {research.scanned} candidates scanned across Europe PMC, PubMed, bioRxiv, medRxiv, OpenAlex,
+        arXiv, DOAJ, and Zenodo. {items.length} matched; {top.length} cleared the Top bar
+        (~{totalReadingMinutes(top)} min to read all).
       </p>
+      <div class="funnel-strip" aria-label="Filtering funnel">
+        <div class="funnel-step">
+          <span class="funnel-meta"><strong>{research.scanned}</strong> scanned</span>
+          <span class="funnel-bar"><i style="width:100%"></i></span>
+        </div>
+        <div class="funnel-step">
+          <span class="funnel-meta"><strong>{items.length}</strong> matched ({matchedPct}%)</span>
+          <span class="funnel-bar"><i style={`width:${matchedPct}%`}></i></span>
+        </div>
+        <div class="funnel-step">
+          <span class="funnel-meta"><strong>{top.length}</strong> top picks ({topPct}% of matched)</span>
+          <span class="funnel-bar"><i style={`width:${topPct}%`}></i></span>
+        </div>
+      </div>
       <div class="hero-actions">
-        <a class="action action-on-dark" href={url(base, 'profile/#research')}>Open your profile</a>
         <a class="action action-on-dark" href={url(base, 'research/digests/')}>Weekly digests</a>
+        <a class="action action-on-dark" href={url(base, 'research/topics/')}>Published scope</a>
+        <a class="action action-on-dark" href={url(base, 'profile/#research')}>Your saved papers</a>
       </div>
     </div>
     <ul class="home-metrics" aria-label="Research summary">
       <li><strong>{core.length}</strong><span>highly relevant</span></li>
       <li><strong>{adjacent.length}</strong><span>adjacent</span></li>
       <li><strong>{methods.length}</strong><span>methods / tools</span></li>
-      <li><strong>{fresh.length}</strong><span>new this week</span></li>
+      <li><strong>{fresh.length}</strong><span>new this week{toolsCount > 0 ? ` · ${toolsCount} software` : ''}</span></li>
     </ul>
   </section>
 
   {
     preprintChanges.length > 0 && (
-      <section class="section">
-        <h2>What changed</h2>
-        <p class="note">
-          The thing an alert cannot tell you. Radar keeps the previous snapshot and diffs against it.
-        </p>
-        <div class="panel">
-          <ul>
-            {preprintChanges.slice(0, 10).map((change) => (
-              <li>
-                <a href={url(base, `research/paper/${change.itemId}/`)}>
-                  {items.find((item) => item.id === change.itemId)?.title ?? change.itemId}
-                </a>
-                {': '}
-                <strong>{change.field}:</strong> {change.before ?? 'none'} → {change.after ?? 'none'}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <details class="changes-drawer changes-research">
+        <summary>
+          <span class="changes-pill">{preprintChanges.length} preprint update{preprintChanges.length === 1 ? '' : 's'}</span>
+          <span>Revised preprints or newly published journal versions</span>
+        </summary>
+        <ul class="changes-list">
+          {preprintChanges.slice(0, 10).map((change) => (
+            <li>
+              <a href={url(base, `research/paper/${change.itemId}/`)}>
+                {items.find((item) => item.id === change.itemId)?.title ?? change.itemId}
+              </a>
+              {': '}
+              <strong>{change.field}:</strong> {change.before ?? 'none'} → {change.after ?? 'none'}
+            </li>
+          ))}
+        </ul>
+      </details>
     )
   }
 
@@ -89,7 +102,7 @@ const preprintChanges = research.diff.changes.filter(
       searchId="paper-search"
       searchLabel="Search papers"
       searchPlaceholder="Search a title, journal, author, or method"
-      heading="Papers"
+      heading="Papers & tools"
       headingId="papers-heading"
       total={items.length}
       noun="paper"
@@ -105,10 +118,14 @@ const preprintChanges = research.diff.changes.filter(
       ))}
     </ul>
 
-    <p class="empty empty-search" data-empty-state hidden={top.length > 0 ? true : undefined}>
-      Nothing in this view. Try another filter, or <a href={url(base, 'research/topics/')}>review the published scope</a>
-      that decides what Radar looks for.
-    </p>
+    <div class="empty empty-search" data-empty-state hidden={top.length > 0 ? true : undefined}>
+      <h2>Nothing in this view.</h2>
+      <p>
+        Try another filter, or <a href={url(base, 'research/topics/')}>review the published scope</a>
+        that decides what Radar looks for.
+      </p>
+      <button class="action action-primary" type="button" data-reset-filters>Reset filters</button>
+    </div>
   </section>
 </Base>
 

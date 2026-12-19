@@ -91,6 +91,19 @@ export const GROUP_FEEDS: readonly string[] = [
   'National Labs Office',
   'KAMU Community Calendar',
   '*Student Interest',
+  'University Libraries',
+  'Mays Business School',
+  'International Student and Scholar Services',
+  'Department of Chemistry',
+  'Department of Physics & Astronomy',
+  'Department of Mathematics',
+  'College of Education and Human Development',
+  'Texas A&M Institute of Data Science',
+  'The Association of Former Students',
+  'Honors Academy',
+  'College of Engineering - Engineering Honors',
+  'College of Performance, Visualization and Fine Arts',
+  'Bush School',
 ];
 
 /** Upstream record. Only the fields Radar reads are declared. */

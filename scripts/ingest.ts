@@ -161,6 +161,7 @@ async function main(): Promise<void> {
   // Dynamic so the alias hook above is already installed. See registerHooks().
   const { ingestResearch } = await import('../src/research/ingest.ts');
   const { ingestCampus } = await import('../src/campus/ingest.ts');
+  const { fetchCampusWeather } = await import('../src/campus/sources/weather.ts');
   const { ingestStudies } = await import('../src/studies/ingest.ts');
   const { isKnownRate } = await import('../src/studies/effective-rate.ts');
   const { diffSnapshots, summarizeDiff } = await import('../src/core/change.ts');
@@ -194,6 +195,10 @@ async function main(): Promise<void> {
   const campus = runCampus
     ? await ingestCampus({ now, offline, ...(days === null ? {} : { days }) })
     : { items: [], scanned: 0, matched: 0, reports: [], warnings: [] };
+
+  const weather = runCampus && !offline
+    ? await fetchCampusWeather({ limit: 6 })
+    : (previous?.weather ?? []);
 
   const previousStudies = await loadPreviousStudies();
   const studiesResult = runStudies
@@ -338,6 +343,7 @@ async function main(): Promise<void> {
     research: researchSnapshot,
     campus: campusSnapshot,
     digests,
+    ...(weather.length > 0 ? { weather } : previous?.weather ? { weather: previous.weather } : {}),
   };
 
   const studiesSnapshot = studiesResult?.snapshot ?? previousStudies;

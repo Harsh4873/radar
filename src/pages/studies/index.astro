@@ -1,21 +1,8 @@
 ---
 /**
- * The listing page.
- *
- * Structure of the output, and why:
- *
- *   1. "Ranked by hourly rate"  - every non-expired study whose guaranteed
- *      $/hour could actually be computed, best first. Unpaid studies ($0/hr)
- *      belong here: zero is a measurement.
- *   2. "Rate could not be calculated" - a SEPARATE section, below, never
- *      interleaved. A study with unknown pay is not a cheap study, and
- *      sorting it as if it were 0 would be a claim the data cannot support.
- *   3. "Expired postings" - inside a collapsed <details>, dimmed and badged.
- *      Kept, not deleted: TAMU keeps serving these and a lapsed posting is
- *      often still worth an email.
- *
- * All data is read from src/data/studies.json at BUILD time. Nothing on this
- * page talks to either registry at runtime.
+ * The participant studies listing page.
+ * Keeps every honesty invariant: ranked by guaranteed $/hr first, unknown
+ * rates cleanly separated, expired postings collapsed in <details>.
  */
 import DiscoveryControls from '@/components/DiscoveryControls.astro';
 import FilterBar from '@/components/studies/FilterBar.astro';
@@ -26,26 +13,17 @@ import taxonomiesJson from '@/data/studies-taxonomies.json';
 import Base from '@/layouts/Base.astro';
 import { isKnownRate, sortStudies, sortUnrated } from '@/studies/effective-rate.ts';
 import { hydrateStudiesSnapshot } from '@/studies/hydrate.ts';
+import { usd } from '@/studies/money-display.ts';
 import { combinedStudyLocations } from '@/studies/source-display.ts';
-import { STUDIES_TABS } from '@/lib/view.ts';
+import { STUDIES_TABS, url } from '@/lib/view.ts';
 import type { Snapshot, StudyRecord, TaxonomyTerm } from '@/studies/types.ts';
 
-// ---------------------------------------------------------------------------
-// Build-time data load.
-//
-// A bare `import` (not fs) on purpose: Astro bundles page modules before it
-// prerenders them, so `import.meta.url` points at a chunk in dist/, and any
-// path resolved against it misses src/data entirely. The import also makes the
-// dependency real, so a missing snapshot fails the build loudly instead of
-// publishing an empty index.
-// ---------------------------------------------------------------------------
-
+const base = import.meta.env.BASE_URL.replace(/\/*$/, '/');
 const snapshot = hydrateStudiesSnapshot(snapshotJson as unknown as Snapshot);
 
 type TaxonomyFile = Record<string, Record<string, TaxonomyTerm> | TaxonomyTerm[]>;
 const taxonomies = taxonomiesJson as unknown as TaxonomyFile;
 
-/** The file has been written as both a keyed map and a flat array. Accept both. */
 function termMap(key: string): Map<number, string> {
   const raw = taxonomies[key];
   const terms: TaxonomyTerm[] = Array.isArray(raw)
@@ -67,23 +45,35 @@ function locationsFor(study: StudyRecord): string[] {
   return combinedStudyLocations(study, namesFor(study.locationIds, locationNames));
 }
 
-// ---------------------------------------------------------------------------
-// Sectioning. The split is the whole point; see the header comment.
-// ---------------------------------------------------------------------------
-
 const all: StudyRecord[] = snapshot.studies;
 const live = all.filter((s) => !s.isExpired);
 const dead = all.filter((s) => s.isExpired);
 
 const ranked = sortStudies(live.filter((s) => isKnownRate(s.effectiveHourly)));
-// Audit F11: this block used to be ordered by posting date alone, which put
-// #11321 - $1,000 guaranteed, the largest payout in the corpus - fourth, below
-// two studies that state no pay at all. Inside a bucket where the rate is
-// unknown by definition, the only fact a reader can act on is the money.
-// `sortUnrated` orders by guaranteed total descending, sinks no-stated-pay
-// last, and keeps newest-first as the tie-break.
 const unrated = sortUnrated(live.filter((s) => !isKnownRate(s.effectiveHourly)));
 const expired = sortStudies(dead);
+
+const paidRanked = ranked.filter((s) => (s.effectiveHourly ?? 0) > 0);
+const topRate = paidRanked[0]?.effectiveHourly ?? null;
+const onlineCount = live.filter((s) => s.tags.includes('online')).length;
+
+// Mini distribution histogram of guaranteed $/hr across live studies.
+const rateBuckets = [
+  { label: '$1–14', min: 0.01, max: 14.99, count: 0 },
+  { label: '$15–24', min: 15, max: 24.99, count: 0 },
+  { label: '$25–39', min: 25, max: 39.99, count: 0 },
+  { label: '$40+', min: 40, max: Infinity, count: 0 },
+];
+for (const s of paidRanked) {
+  const r = s.effectiveHourly ?? 0;
+  for (const b of rateBuckets) {
+    if (r >= b.min && r <= b.max) {
+      b.count += 1;
+      break;
+    }
+  }
+}
+const maxBucket = Math.max(1, ...rateBuckets.map((b) => b.count));
 
 const TAG_LABEL: Record<string, string> = {
   online: 'Online',
@@ -101,16 +91,10 @@ const TAG_LABEL: Record<string, string> = {
 const tagCounts = new Map<string, number>();
 for (const s of live) for (const t of s.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
 const tagFacets = [...tagCounts.entries()]
-  .filter(([slug]) => slug !== 'online' && slug !== 'in-person') // covered by the Format select
+  .filter(([slug]) => slug !== 'online' && slug !== 'in-person')
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   .map(([slug, count]) => ({ slug, label: TAG_LABEL[slug] ?? slug, count }));
 
-/**
- * Eligibility criteria, shipped as one JSON blob so the browser can run the
- * SAME `checkEligibility` the rest of the project uses instead of a second,
- * subtly different copy of the rules. Study data only - nothing about the
- * user is ever baked into this file.
- */
 const eligibilityById = Object.fromEntries(all.map((s) => [s.id, s.eligibility]));
 const eligibilityJson = JSON.stringify(eligibilityById).replace(/</g, '\\u003c');
 
@@ -126,11 +110,41 @@ const description = `${live.length} current participant-study opportunities conn
   layout="wide"
 >
   <div class="studies-app">
-    <header class="browse-heading">
-      <p class="eyebrow">Participant studies</p>
-      <h1>Find a study that fits.</h1>
-      <p>Search what interests you. Compare the time, location, and guaranteed pay.</p>
-    </header>
+    <section class="home-hero studies-hero">
+      <div>
+        <p class="eyebrow">Participant studies · ARV &amp; ClinicalTrials.gov</p>
+        <h1>Find a study that fits.</h1>
+        <p class="home-hero-lede studies-hero-lede">
+          Compare stated pay, time commitment, and eligibility side by side. Guaranteed money only —
+          prize drawings are always separated and labeled as chance.
+        </p>
+        <div class="hero-actions">
+          <a class="action action-on-dark" href={url(base, 'profile/#studies')}>Screening profile</a>
+          <a class="action action-on-dark" href={url(base, 'studies/about/')}>How pay is parsed</a>
+        </div>
+      </div>
+      <div class="studies-hero-right">
+        <ul class="home-metrics" aria-label="Studies summary">
+          <li><strong>{live.length}</strong><span>live studies</span></li>
+          <li><strong>{paidRanked.length}</strong><span>with $/hr rate</span></li>
+          <li><strong>{topRate !== null ? usd(topRate) : '—'}</strong><span>top $/hr stated</span></li>
+          <li><strong>{onlineCount}</strong><span>online options</span></li>
+        </ul>
+        {paidRanked.length > 0 && (
+          <div class="rate-histogram" aria-label="Hourly rate distribution">
+            {rateBuckets.map((b) => (
+              <div class="hist-col">
+                <span class="hist-count">{b.count}</span>
+                <span class="hist-bar-track">
+                  <i style={`height:${Math.max(10, Math.round((b.count / maxBucket) * 100))}%`}></i>
+                </span>
+                <span class="hist-label">{b.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
 
     <ScreeningStatus />
 
@@ -146,95 +160,102 @@ const description = `${live.length} current participant-study opportunities conn
         noun="study"
         tabs={STUDIES_TABS.filter((tab) => !['online', 'inperson'].includes(tab.id))}
         activeTab="all"
-        scriptNote="Tabs and saving need JavaScript. Studies below stay in hourly-rate order, with unrated studies in their own section."
+        scriptNote="Tabs and filters need JavaScript. Every live study is listed below in hourly-rate order."
       >
-        <label class="field study-format"><span class="field-label">Where</span>
-          <select class="control" id="f-format">
-            <option value="any">Online or in person</option>
-            <option value="online">Online</option>
-            <option value="inperson">In person</option>
-          </select>
-        </label>
+        <div class="preset-row" role="group" aria-label="Quick filters">
+          <span class="preset-label">Quick pick:</span>
+          <button class="preset-chip" type="button" data-study-preset="rate20" aria-pressed="false">$20+/hr</button>
+          <button class="preset-chip" type="button" data-study-preset="quick1h" aria-pressed="false">1 hr or less</button>
+          <button class="preset-chip" type="button" data-study-preset="online" aria-pressed="false">Online</button>
+          <button class="preset-chip" type="button" data-study-preset="total50" aria-pressed="false">$50+ total</button>
+          <label class="field study-format">
+            <span class="field-label">Where</span>
+            <select class="control" id="f-format">
+              <option value="any">Online or in person</option>
+              <option value="online">Online</option>
+              <option value="inperson">In person</option>
+            </select>
+          </label>
+        </div>
       </DiscoveryControls>
       <FilterBar tagFacets={tagFacets} />
 
       <div class="app-main" id="results">
-      <p class="note" id="unknown-note" hidden></p>
-      <section class="section" id="section-ranked" aria-labelledby="h-ranked">
-        <h2 class="section-head" id="h-ranked">Ranked by hourly rate</h2>
-        <p class="section-note">
-          Guaranteed pay divided by the time the listing says it takes. A badge that says “up to”
-          is a ceiling or a rising rate, not one firm hourly amount. Studies that list no
-          compensation explicitly appear here as unpaid, at the bottom.
-        </p>
-        <ol class="card-list" id="list-ranked">
-          {
-            ranked.map((s) => (
-              <StudyCard
-                study={s}
-                locations={locationsFor(s)}
-                sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)}
-              />
-            ))
-          }
-        </ol>
-      </section>
-
-      {
-        unrated.length > 0 && (
-          <section class="section" id="section-unrated" aria-labelledby="h-unrated">
-            <h2 class="section-head" id="h-unrated">Rate could not be calculated</h2>
-            <p class="section-note">
-              These {unrated.length} studies are not ranked and never mixed into the list above.
-              Either the pay, the time commitment, or both were missing from the official record,
-              or the only compensation is a prize drawing. ClinicalTrials.gov does not publish
-              participant compensation, so its registry-only studies stay here as unknown rather
-              than being mislabeled unpaid.
-            </p>
-            <ol class="card-list" id="list-unrated">
-              {unrated.map((s) => (
+        <p class="note" id="unknown-note" hidden></p>
+        <section class="section" id="section-ranked" aria-labelledby="h-ranked">
+          <h2 class="section-head" id="h-ranked">Ranked by hourly rate</h2>
+          <p class="section-note">
+            Guaranteed pay divided by the time the listing says it takes. Studies that list no
+            compensation explicitly appear here as unpaid, at the bottom.
+          </p>
+          <ol class="card-list studies-grid" id="list-ranked">
+            {
+              ranked.map((s) => (
                 <StudyCard
                   study={s}
                   locations={locationsFor(s)}
                   sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)}
                 />
-              ))}
-            </ol>
-          </section>
-        )
-      }
+              ))
+            }
+          </ol>
+        </section>
 
-      <div class="empty" id="empty-state" hidden>
-        <h2>No studies match those filters</h2>
-        <p>
-          Nothing here is hidden for any other reason &mdash; this is the whole set of
-          {live.length} live postings filtered down to zero. Try clearing the pay or time limits first;
-          they are the two that also exclude studies whose figures could not be parsed.
-        </p>
-        <button class="btn" type="button" data-reset>Reset filters</button>
-      </div>
+        {
+          unrated.length > 0 && (
+            <section class="section" id="section-unrated" aria-labelledby="h-unrated">
+              <h2 class="section-head" id="h-unrated">Rate could not be calculated</h2>
+              <p class="section-note">
+                These {unrated.length} studies are not ranked and never mixed into the list above.
+                Either the pay, the time commitment, or both were missing from the official record,
+                or the only compensation is a prize drawing. ClinicalTrials.gov does not publish
+                participant compensation, so its registry-only studies stay here as unknown rather
+                than being mislabeled unpaid.
+              </p>
+              <ol class="card-list studies-grid" id="list-unrated">
+                {unrated.map((s) => (
+                  <StudyCard
+                    study={s}
+                    locations={locationsFor(s)}
+                    sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)}
+                  />
+                ))}
+              </ol>
+            </section>
+          )
+        }
 
-      {
-        expired.length > 0 && (
-          <details class="expired-block" id="expired-block">
-            <summary>Show {expired.length} expired postings</summary>
-            <p class="section-note">
-              The ARV listing&rsquo;s own expiration date has passed and no current official registry
-              record confirms that it is recruiting. Radar keeps these visible for transparency,
-              but treat them as closed unless the study team says otherwise.
-            </p>
-            <ol class="card-list" id="list-expired">
-              {expired.map((s) => (
-                <StudyCard
-                  study={s}
-                  locations={locationsFor(s)}
-                  sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)}
-                />
-              ))}
-            </ol>
-          </details>
-        )
-      }
+        <div class="empty" id="empty-state" hidden>
+          <h2>No studies match those filters</h2>
+          <p>
+            Nothing here is hidden for any other reason &mdash; this is the whole set of
+            {live.length} live postings filtered down to zero. Try clearing the pay or time limits first;
+            they are the two that also exclude studies whose figures could not be parsed.
+          </p>
+          <button class="btn" type="button" data-reset>Reset filters</button>
+        </div>
+
+        {
+          expired.length > 0 && (
+            <details class="expired-block" id="expired-block">
+              <summary>Show {expired.length} expired postings</summary>
+              <p class="section-note">
+                The ARV listing&rsquo;s own expiration date has passed and no current official registry
+                record confirms that it is recruiting. Radar keeps these visible for transparency,
+                but treat them as closed unless the study team says otherwise.
+              </p>
+              <ol class="card-list studies-grid" id="list-expired">
+                {expired.map((s) => (
+                  <StudyCard
+                    study={s}
+                    locations={locationsFor(s)}
+                    sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)}
+                  />
+                ))}
+              </ol>
+            </details>
+          )
+        }
       </div>
     </section>
   </div>

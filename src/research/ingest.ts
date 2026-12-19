@@ -24,10 +24,12 @@ import { normalizeAll } from '@/core/normalize.ts';
 import { INGEST_THRESHOLD, byRelevance } from '@/core/rank.ts';
 import { fetchArxiv } from '@/research/sources/arxiv.ts';
 import { fetchCrossrefMetadata } from '@/research/sources/crossref.ts';
+import { DOAJ_QUERIES, fetchDoaj } from '@/research/sources/doaj.ts';
 import { fetchEuropePmc } from '@/research/sources/europepmc.ts';
 import { fetchOpenAlex } from '@/research/sources/openalex.ts';
 import { fetchPreprints } from '@/research/sources/biorxiv.ts';
 import { fetchPubmed } from '@/research/sources/pubmed.ts';
+import { fetchZenodo, ZENODO_QUERIES } from '@/research/sources/zenodo.ts';
 import { ARXIV_QUERIES, RESEARCH_QUERIES } from '@/research/profile.ts';
 import { hasProfileMatch, linkPreprintLifecycles, scoreResearch, type ResearchContext } from '@/research/score.ts';
 
@@ -52,6 +54,8 @@ const DOCS: Record<string, string> = {
   medrxiv: 'https://api.biorxiv.org/',
   openalex: 'https://developers.openalex.org/',
   arxiv: 'https://info.arxiv.org/help/api/user-manual.html',
+  doaj: 'https://doaj.org/api/docs',
+  zenodo: 'https://developers.zenodo.org/',
   crossref: 'https://api.crossref.org/',
 };
 
@@ -62,6 +66,8 @@ const LABELS: Record<string, string> = {
   medrxiv: 'medRxiv',
   openalex: 'OpenAlex',
   arxiv: 'arXiv',
+  doaj: 'DOAJ (Open Access)',
+  zenodo: 'Zenodo (Software)',
   crossref: 'Crossref',
 };
 
@@ -126,6 +132,8 @@ export async function ingestResearch(options: ResearchIngestOptions): Promise<Re
     .toISOString()
     .slice(0, 10);
   results.push(await fetchArxiv({ ...options, queries: ARXIV_QUERIES, fromDate: arxivFromDate }));
+  results.push(await fetchDoaj({ ...options, queries: DOAJ_QUERIES, fromDate }));
+  results.push(await fetchZenodo({ ...options, queries: ZENODO_QUERIES }));
 
   for (const result of results) {
     reports.push(reportFor(result));

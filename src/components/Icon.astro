@@ -1,0 +1,244 @@
+---
+/**
+ * Lightweight inline SVG icon library (Lucide-style 2px stroke).
+ * Zero external requests; inherits currentColor; crisp at every DPI.
+ */
+interface Props {
+  name:
+    | 'radar'
+    | 'campus'
+    | 'studies'
+    | 'research'
+    | 'profile'
+    | 'search'
+    | 'sun'
+    | 'moon'
+    | 'cloud-sun'
+    | 'cloud'
+    | 'rain'
+    | 'wind'
+    | 'calendar'
+    | 'map-pin'
+    | 'clock'
+    | 'users'
+    | 'sparkles'
+    | 'bookmark'
+    | 'check'
+    | 'external'
+    | 'arrow-right'
+    | 'arrow-up'
+    | 'sliders'
+    | 'dollar'
+    | 'book'
+    | 'x'
+    | 'share'
+    | 'info'
+    | 'activity'
+    | 'compass'
+    | 'flask'
+    | 'utensils';
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 18, class: className = '' } = Astro.props;
+---
+
+<svg
+  class:list={['icon', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {name === 'radar' && (
+    <>
+      <circle cx="12" cy="12" r="9" opacity="0.35" />
+      <circle cx="12" cy="12" r="5" opacity="0.65" />
+      <path d="M12 12l5.5-5.5" />
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+    </>
+  )}
+  {name === 'campus' && (
+    <>
+      <path d="M22 10L12 5 2 10l10 5 10-5z" />
+      <path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5" />
+    </>
+  )}
+  {name === 'studies' && (
+    <>
+      <path d="M10 2v6l-5.2 9.4A2 2 0 0 0 6.5 20h11a2 2 0 0 0 1.7-2.6L14 8V2" />
+      <path d="M8.5 2h7" />
+      <path d="M7 15h10" />
+    </>
+  )}
+  {name === 'flask' && (
+    <>
+      <path d="M10 2v6l-5.2 9.4A2 2 0 0 0 6.5 20h11a2 2 0 0 0 1.7-2.6L14 8V2" />
+      <path d="M8.5 2h7" />
+    </>
+  )}
+  {name === 'research' && (
+    <>
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      <path d="M8 7h8" />
+      <path d="M8 11h6" />
+    </>
+  )}
+  {name === 'book' && (
+    <>
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+    </>
+  )}
+  {name === 'profile' && (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20a8 8 0 0 1 16 0" />
+    </>
+  )}
+  {name === 'search' && (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.8-3.8" />
+    </>
+  )}
+  {name === 'sun' && (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </>
+  )}
+  {name === 'moon' && (
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+  )}
+  {name === 'cloud-sun' && (
+    <>
+      <path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41" />
+      <path d="M15.947 12.65a4 4 0 0 0-5.925-4.128" />
+      <path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z" />
+    </>
+  )}
+  {name === 'cloud' && (
+    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z" />
+  )}
+  {name === 'rain' && (
+    <>
+      <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" />
+      <path d="M8 19v2M12 17v4M16 19v2" />
+    </>
+  )}
+  {name === 'wind' && (
+    <>
+      <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" />
+      <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
+      <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
+    </>
+  )}
+  {name === 'calendar' && (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="3" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
+    </>
+  )}
+  {name === 'map-pin' && (
+    <>
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </>
+  )}
+  {name === 'clock' && (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  )}
+  {name === 'users' && (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+    </>
+  )}
+  {name === 'sparkles' && (
+    <>
+      <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z" />
+      <path d="M5 3v4M3 5h4" />
+    </>
+  )}
+  {name === 'bookmark' && (
+    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+  )}
+  {name === 'check' && (
+    <path d="M20 6L9 17l-5-5" />
+  )}
+  {name === 'external' && (
+    <>
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      <path d="M15 3h6v6M10 14L21 3" />
+    </>
+  )}
+  {name === 'arrow-right' && (
+    <>
+      <path d="M5 12h14" />
+      <path d="M12 5l7 7-7 7" />
+    </>
+  )}
+  {name === 'arrow-up' && (
+    <>
+      <path d="M12 19V5" />
+      <path d="M5 12l7-7 7 7" />
+    </>
+  )}
+  {name === 'sliders' && (
+    <>
+      <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+    </>
+  )}
+  {name === 'dollar' && (
+    <>
+      <path d="M12 2v20" />
+      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+    </>
+  )}
+  {name === 'x' && (
+    <path d="M18 6L6 18M6 6l12 12" />
+  )}
+  {name === 'share' && (
+    <>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98" />
+    </>
+  )}
+  {name === 'info' && (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 16v-4M12 8h.01" />
+    </>
+  )}
+  {name === 'activity' && (
+    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+  )}
+  {name === 'compass' && (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+    </>
+  )}
+  {name === 'utensils' && (
+    <>
+      <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+      <path d="M7 2v20" />
+      <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7" />
+    </>
+  )}
+</svg>

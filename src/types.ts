@@ -47,6 +47,8 @@ export type SourceId =
   | 'crossref'
   | 'openalex'
   | 'arxiv'
+  | 'doaj'
+  | 'zenodo'
   // campus
   | 'tamu-calendar'
   | 'imleagues'
@@ -431,12 +433,24 @@ export interface Digest {
   estimatedMinutes: number;
 }
 
+/** One National Weather Service forecast period for College Station context. */
+export interface WeatherPeriod {
+  name: string;
+  temperature: number;
+  temperatureUnit: string;
+  shortForecast: string;
+  precipChance: number | null;
+  isDaytime: boolean;
+  startTime: string;
+}
+
 /** The root snapshot: everything the site is built from. */
 export interface RadarSnapshot {
   fetchedAt: string;
   research: VerticalSnapshot;
   campus: VerticalSnapshot;
   digests: Digest[];
+  weather?: WeatherPeriod[];
 }
 
 // ---------------------------------------------------------------------------

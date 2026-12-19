@@ -1,36 +1,254 @@
 ---
 import Base from '@/layouts/Base.astro';
-import { campus, fetchedAt, research, studies } from '@/lib/data.ts';
-import { url } from '@/lib/view.ts';
+import Icon from '@/components/Icon.astro';
+import WeatherStrip from '@/components/WeatherStrip.astro';
+import { campus, fetchedAt, now, research, studies, weather } from '@/lib/data.ts';
+import { CATEGORY_LABELS } from '@/campus/classify.ts';
+import { isKnownRate, sortStudies } from '@/studies/effective-rate.ts';
+import { rateIsUpTo, usd } from '@/studies/money-display.ts';
+import { stripHtml } from '@/studies/html.ts';
+import { byCampusDate, formatCampusWhen, forYou, recentlyAdded, url } from '@/lib/view.ts';
+
 const base = import.meta.env.BASE_URL.replace(/\/*$/, '/');
-const live = studies.studies.filter((study) => !study.isExpired);
+const liveStudies = studies.studies.filter((study) => !study.isExpired);
+const rankedStudies = sortStudies(liveStudies.filter((s) => isKnownRate(s.effectiveHourly) && (s.effectiveHourly ?? 0) > 0));
+const topRate = rankedStudies[0]?.effectiveHourly ?? null;
+
+const nowMs = Date.parse(now);
+const upcomingEvents = [...campus.items]
+  .filter((item) => {
+    const start = item.campus?.startsAt;
+    return start !== null && start !== undefined && Date.parse(start) >= nowMs - 3_600_000 && !item.campus?.isCancelled;
+  })
+  .sort(byCampusDate)
+  .slice(0, 3);
+
+const foodCount = campus.items.filter(
+  (item) => item.campus?.food.confidence === 'confirmed' || item.campus?.food.confidence === 'provided',
+).length;
+const topPapers = forYou(research.items, 3);
+const freshPapers = recentlyAdded(research.items, now, 7).length;
+
+const allSources = [...research.sources, ...campus.sources, ...(studies.sourceReports ?? [])];
+const healthySources = allSources.filter((s) => s.status === 'ok').length;
+const totalChanges = research.diff.changes.length + campus.diff.changes.length;
+
 const paths = [
-  { title: 'Campus events', copy: 'Find a club, a game, a talk, or something new to try.', path: 'campus/', count: `${campus.items.length} events`, tone: 'campus' },
-  { title: 'Participant studies', copy: 'Explore studies by topic, time, format, and stated pay.', path: 'studies/', count: `${live.length} current studies`, tone: 'studies' },
-  { title: 'Research papers', copy: 'Discover literature matched to the published research scope.', path: 'research/', count: `${research.items.length} papers`, tone: 'research' },
+  {
+    title: 'Campus events',
+    copy: 'Clubs, talks, sports, careers, and free food across Texas A&M — ordered by date so planning your week is effortless.',
+    path: 'campus/',
+    count: `${campus.items.length} events`,
+    meta: foodCount > 0 ? `${foodCount} with food evidence` : 'Updated twice daily',
+    tone: 'campus' as const,
+    icon: 'campus' as const,
+  },
+  {
+    title: 'Participant studies',
+    copy: 'Compare Aggie Research Volunteers and ClinicalTrials.gov side by side, ranked honestly by guaranteed pay per hour.',
+    path: 'studies/',
+    count: `${liveStudies.length} live studies`,
+    meta: topRate !== null ? `Up to ${usd(topRate)}/hr stated` : `${rankedStudies.length} with $/hr rate`,
+    tone: 'studies' as const,
+    icon: 'studies' as const,
+  },
+  {
+    title: 'Research papers',
+    copy: 'Literature and open-source tools across 9 public sources with transparent additive scores and every reason shown.',
+    path: 'research/',
+    count: `${research.items.length} papers`,
+    meta: `${freshPapers} new this week`,
+    tone: 'research' as const,
+    icon: 'research' as const,
+  },
 ];
 ---
-<Base title="Radar" description="Find campus events, participant studies, and research papers that interest you." fetchedAt={fetchedAt} current="home" layout="wide">
-  <header class="browse-heading home-heading">
-    <p class="eyebrow">Your discovery space</p>
-    <h1>What are you looking for?</h1>
-    <p>Find something interesting. Save it for later. Make it part of your week.</p>
-  </header>
-  <div class="discovery-paths">
-    {paths.map((entry) => (
-      <a class="discovery-path" href={url(base, entry.path)}>
-        <span class:list={['engine', `engine-${entry.tone}`]}>{entry.count}</span>
-        <h2>{entry.title}</h2><p>{entry.copy}</p><span class="path-action">Explore →</span>
+
+<Base
+  title="Radar — Discover what's worth your time"
+  description="Find Texas A&M campus events, paid participant studies, and research papers — bright, fast, and transparent."
+  fetchedAt={fetchedAt}
+  current="home"
+  layout="wide"
+>
+  <section class="deck-hero">
+    <div class="deck-hero-copy">
+      <p class="hero-kicker">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Live discovery deck · {allSources.length} public sources</span>
+      </p>
+      <h1>Find what’s worth your time.</h1>
+      <p class="deck-hero-lede">
+        Texas A&amp;M events, guaranteed-pay studies, and ranked research literature — unified,
+        bright, and explained down to the last point.
+      </p>
+
+      <form class="home-search" action={url(base, 'campus/')} method="get" role="search">
+        <span class="search-icon" aria-hidden="true"><Icon name="search" size={18} /></span>
+        <input
+          type="search"
+          name="q"
+          placeholder="Search campus events, or hit ⌘K to jump anywhere…"
+          aria-label="Search campus events"
+          autocomplete="off"
+        />
+        <button class="action action-primary" type="submit">
+          Explore
+          <Icon name="arrow-right" size={16} />
+        </button>
+      </form>
+    </div>
+
+    <div class="deck-hero-stats" aria-label="Snapshot summary">
+      <a class="stat-tile stat-tile-campus" href={url(base, 'campus/')}>
+        <Icon name="campus" size={18} />
+        <strong>{campus.items.length}</strong>
+        <span>campus events</span>
       </a>
-    ))}
-  </div>
-  <section class="section quick-start" aria-labelledby="quick-heading">
-    <h2 id="quick-heading">Pick up where you left off</h2>
-    <div class="quick-links">
-      <a href={url(base, 'campus/?personal=interested')}>Interested events</a>
-      <a href={url(base, 'campus/?personal=going')}>Events you’re going to</a>
-      <a href={url(base, 'studies/?tab=saved')}>Saved studies</a>
-      <a href={url(base, 'profile/')}>Your interests &amp; profile</a>
+      <a class="stat-tile stat-tile-studies" href={url(base, 'studies/')}>
+        <Icon name="studies" size={18} />
+        <strong>{liveStudies.length}</strong>
+        <span>live studies</span>
+      </a>
+      <a class="stat-tile stat-tile-research" href={url(base, 'research/')}>
+        <Icon name="research" size={18} />
+        <strong>{research.items.length}</strong>
+        <span>papers &amp; tools</span>
+      </a>
+      <a class="stat-tile stat-tile-sources" href={url(base, 'campus/sources/')}>
+        <Icon name="activity" size={18} />
+        <strong>{healthySources}/{allSources.length}</strong>
+        <span>sources healthy</span>
+      </a>
+    </div>
+  </section>
+
+  {weather.length > 0 && <WeatherStrip periods={weather} tone="surface" limit={5} />}
+
+  <section class="section" aria-labelledby="engines-heading">
+    <div class="section-head-row">
+      <h2 id="engines-heading">Pick an engine</h2>
+      <a class="text-link-pill" href={url(base, 'campus/sources/')}>
+        {totalChanges > 0 ? `${totalChanges} updates since last snapshot` : 'View source health'}
+        <Icon name="arrow-right" size={14} />
+      </a>
+    </div>
+    <div class="discovery-paths">
+      {paths.map((entry) => (
+        <a class:list={['discovery-path', `path-${entry.tone}`]} href={url(base, entry.path)}>
+          <div class="path-top">
+            <span class:list={['path-icon', `engine-${entry.tone}`]}>
+              <Icon name={entry.icon} size={20} />
+            </span>
+            <span class:list={['engine', `engine-${entry.tone}`]}>{entry.count}</span>
+          </div>
+          <h3>{entry.title}</h3>
+          <p>{entry.copy}</p>
+          <div class="path-foot">
+            <span class="path-meta">{entry.meta}</span>
+            <span class="path-action">Explore <Icon name="arrow-right" size={15} /></span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="quick-heading">
+    <div class="section-head-row">
+      <h2 id="quick-heading">Pick up where you left off</h2>
+      <a class="text-link-pill" href={url(base, 'profile/')}>
+        Open profile <Icon name="arrow-right" size={14} />
+      </a>
+    </div>
+    <div class="quick-grid">
+      <a class="quick-card quick-campus" href={url(base, 'campus/?personal=interested')}>
+        <strong data-live-count="campus-saved">0</strong>
+        <span>Interested events</span>
+      </a>
+      <a class="quick-card quick-going" href={url(base, 'campus/?personal=going')}>
+        <strong data-live-count="campus-going">0</strong>
+        <span>Going</span>
+      </a>
+      <a class="quick-card quick-studies" href={url(base, 'studies/?tab=saved')}>
+        <strong data-live-count="studies-saved">0</strong>
+        <span>Saved studies</span>
+      </a>
+      <a class="quick-card quick-research" href={url(base, 'profile/#research')}>
+        <strong data-live-count="research-saved">0</strong>
+        <span>Saved &amp; tracked</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section highlights-section" aria-labelledby="highlights-heading">
+    <h2 id="highlights-heading">Right now across Radar</h2>
+    <div class="highlights-grid">
+      <div class="highlight-col highlight-campus">
+        <div class="highlight-head">
+          <h3><Icon name="campus" size={16} /> Next on campus</h3>
+          <a href={url(base, 'campus/')}>All →</a>
+        </div>
+        <ul class="highlight-list">
+          {upcomingEvents.map((item) => (
+            <li>
+              <a href={url(base, `campus/event/${item.id}/`)}>
+                <span class="hl-kicker">
+                  {item.campus !== undefined ? CATEGORY_LABELS[item.campus.category] : 'Campus'}
+                </span>
+                <strong>{item.title}</strong>
+                <span class="hl-meta">
+                  {formatCampusWhen(item.campus?.startsAt ?? null, item.campus?.endsAt ?? null, item.campus?.isAllDay === true, now, item.campus?.seriesCount ?? 1)}
+                  {item.campus?.location ? ` · ${item.campus.location}` : ''}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="highlight-col highlight-studies">
+        <div class="highlight-head">
+          <h3><Icon name="studies" size={16} /> Top-paying studies</h3>
+          <a href={url(base, 'studies/')}>All →</a>
+        </div>
+        <ul class="highlight-list">
+          {rankedStudies.slice(0, 3).map((study) => (
+            <li>
+              <a href={url(base, `studies/study/${study.slug}/`)}>
+                <span class="hl-kicker hl-money">
+                  {rateIsUpTo(study.compensation) ? 'up to ' : ''}{usd(study.effectiveHourly as number)}/hr
+                </span>
+                <strong>{stripHtml(study.title)}</strong>
+                <span class="hl-meta">
+                  {study.tags.slice(0, 2).join(' · ') || 'Official study listing'}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="highlight-col highlight-research">
+        <div class="highlight-head">
+          <h3><Icon name="research" size={16} /> Top reads this week</h3>
+          <a href={url(base, 'research/')}>All →</a>
+        </div>
+        <ul class="highlight-list">
+          {topPapers.map((item) => (
+            <li>
+              <a href={url(base, `research/paper/${item.id}/`)}>
+                <span class="hl-kicker hl-research">
+                  {item.relevance} match · {item.research?.band ?? 'paper'}
+                </span>
+                <strong>{item.title}</strong>
+                <span class="hl-meta">
+                  {item.research?.journal ?? 'Preprint'}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 </Base>

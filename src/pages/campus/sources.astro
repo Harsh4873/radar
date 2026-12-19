@@ -20,6 +20,9 @@ const sorted = [...all].sort(
 
 const totalItems = all.reduce((sum, source) => sum + source.itemCount, 0);
 const healthy = all.filter((source) => source.status === 'ok').length;
+const unavailableCount = all.filter((source) => source.status === 'unavailable').length;
+const failedCount = all.filter((source) => source.status === 'failed').length;
+const maxItems = Math.max(1, ...all.map((source) => source.itemCount));
 
 /** Sources Radar knows about but does not read, with the reason. */
 const notIngested = [
@@ -50,13 +53,19 @@ const notIngested = [
   fetchedAt={fetchedAt}
   current="campus"
 >
-  <section class="standfirst">
+  <section class="standfirst sources-hero">
+    <p class="eyebrow">API &amp; feed health</p>
     <h1>Sources</h1>
     <p class="lede">
-      {healthy} of {all.length} sources healthy on the last run, contributing {totalItems} source
-      records or confirmations. None of these are read in your browser — every upstream is fetched
-      during the scheduled build-time ingest.
+      {healthy} of {all.length} sources healthy on the last run, contributing {totalItems.toLocaleString('en-US')} source
+      records or confirmations. Every upstream is fetched at build time — never from your browser.
     </p>
+    <ul class="tally">
+      <li class="t-methods"><b>{healthy}</b> healthy</li>
+      {unavailableCount > 0 && <li class="t-plain"><b>{unavailableCount}</b> unavailable</li>}
+      {failedCount > 0 && <li class="t-core"><b>{failedCount}</b> failed</li>}
+      <li class="t-adjacent"><b>{totalItems.toLocaleString('en-US')}</b> records</li>
+    </ul>
   </section>
 
   <section class="section">
@@ -90,7 +99,14 @@ const notIngested = [
                 <td>
                   <span class:list={['status', `status-${source.status}`]}>{source.status}</span>
                 </td>
-                <td>{source.itemCount}</td>
+                <td>
+                  <div class="source-count-cell">
+                    <strong>{source.itemCount}</strong>
+                    <span class="mini-bar" aria-hidden="true">
+                      <i style={`width:${source.itemCount === 0 ? 0 : Math.max(4, Math.round((source.itemCount / maxItems) * 100))}%`}></i>
+                    </span>
+                  </div>
+                </td>
                 <td>{(source.durationMs / 1000).toFixed(1)}s</td>
                 <td style="font-size:0.8125rem; color:var(--muted);">
                   {source.failedRequests > 0 && (

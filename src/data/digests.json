@@ -2,8 +2,8 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 2270,
-    "candidates": 136,
+    "scanned": 2663,
+    "candidates": 148,
     "recommended": [
       "campus-d937822e9064",
       "campus-d937802e9064",
@@ -26,26 +26,26 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 1024,
-    "candidates": 107,
+    "scanned": 1030,
+    "candidates": 120,
     "recommended": [
+      "research-0ad08c591ba3",
       "research-cec1bdb3e104",
       "research-0a95ada528e1",
+      "research-adb4a5d7e304",
       "research-04d5c0e3e33b",
-      "research-f076d89ec63d",
-      "research-8ba6417dc0e5",
-      "research-fccda5a47919"
+      "research-f076d89ec63d"
     ],
     "headlines": [
+      "positive selection · codon-model analysis · PAML / codeml",
       "M. tuberculosis · comparative genomics · phylogenetics",
       "positive selection · HyPhy / selection tests · phylogenetics",
+      "positive selection · codon-model analysis · PAML / codeml",
       "positive selection · codon-model analysis · phylogenetics",
-      "positive selection · PAML / codeml · phylogenetics",
-      "positive selection · codon-model analysis · phylogenetics",
-      "M. tuberculosis · comparative genomics · antimicrobial resistance"
+      "positive selection · PAML / codeml · phylogenetics"
     ],
     "changes": [],
-    "estimatedMinutes": 100
+    "estimatedMinutes": 95
   },
   {
     "weekOf": "2026-12-07",

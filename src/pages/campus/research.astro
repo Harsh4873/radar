@@ -9,6 +9,7 @@ import { campus, fetchedAt, now } from '@/lib/data.ts';
 import { byCategory } from '@/lib/view.ts';
 
 const items = byCategory(campus.items, 'research');
+const onlineCount = items.filter((item) => item.campus?.isOnline === true).length;
 ---
 
 <Base
@@ -24,8 +25,8 @@ const items = byCategory(campus.items, 'research');
     items={items}
     now={now}
     tally={[
-      { label: 'listings', value: items.length, tone: 'core' },
-      { label: 'academic research events', value: items.length, tone: 'methods' },
+      { label: 'talks & events', value: items.length, tone: 'core' },
+      { label: 'with online option', value: onlineCount, tone: 'methods' },
     ]}
     emptyMessage="No research listings in the current window."
   />
