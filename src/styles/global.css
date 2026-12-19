@@ -1033,7 +1033,7 @@ a, button, summary, input, select { touch-action: manipulation; }
     bottom: max(0.65rem, env(safe-area-inset-bottom));
     z-index: 80;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 0.15rem;
     padding: 0.35rem;
     border-radius: 26px;
@@ -1059,7 +1059,7 @@ a, button, summary, input, select { touch-action: manipulation; }
   .mtb-item[aria-current='page'] { background: var(--surface-2); color: var(--text); }
   .mtb-campus[aria-current='page'] { color: var(--campus); background: var(--campus-bg); }
   .mtb-studies[aria-current='page'] { color: var(--studies); background: var(--studies-bg); }
-  .mtb-research[aria-current='page'] { color: var(--research); background: var(--research-bg); }
+  .mtb-research[aria-current='page'], .mtb-digests[aria-current='page'] { color: var(--research); background: var(--research-bg); }
 }
 
 @media (prefers-reduced-motion: reduce) {

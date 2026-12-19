@@ -41,6 +41,7 @@ const nav = [
   { id: 'home', label: 'Now', href: url(base, ''), icon: 'radar' as const },
   { id: 'campus', label: 'Campus', href: url(base, 'campus/'), icon: 'campus' as const },
   { id: 'studies', label: 'Studies', href: url(base, 'studies/'), icon: 'studies' as const },
+  { id: 'digests', label: 'Digests', href: url(base, 'research/digests/'), icon: 'book' as const },
 ];
 
 const campusLinks = [
@@ -70,6 +71,7 @@ const paletteLinks = [
   { label: 'Careers & Companies', desc: 'Employer visits and career fairs', path: 'campus/companies/' },
   { label: 'Clubs & Socials', desc: 'Student orgs and campus life', path: 'campus/clubs/' },
   { label: 'Paid Studies', desc: 'Studies ranked by guaranteed $/hr', path: 'studies/' },
+  { label: 'Weekly Digests', desc: 'Saved weekly paper & campus digests', path: 'research/digests/' },
   { label: 'Saved', desc: 'Your saved events, studies, and filters', path: 'profile/' },
   { label: 'Sources', desc: 'What feeds Radar reads automatically', path: 'campus/sources/' },
 ];
@@ -197,6 +199,7 @@ const paletteLinks = [
               <a href={url(base, '')}>Now</a>
               <a href={url(base, 'campus/')}>Campus</a>
               <a href={url(base, 'studies/')}>Studies</a>
+              <a href={url(base, 'research/digests/')}>Digests</a>
               <a href={url(base, 'campus/sources/')}>Sources</a>
               <a href={url(base, 'profile/')}>Saved</a>
             </p>
