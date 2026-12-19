@@ -1,0 +1,171 @@
+---
+/**
+ * Interactive Pay vs. Time Bubble Chart for Studies.
+ * Pure SVG scatter plot where X = hours committed (sqrt scale so short surveys
+ * and multi-hour lab visits both stay readable) and Y = guaranteed $/hour.
+ */
+import type { StudyRecord } from '@/studies/types.ts';
+import { rateIsUpTo, usd } from '@/studies/money-display.ts';
+import { stripHtml } from '@/studies/html.ts';
+
+interface Props {
+  studies: readonly StudyRecord[];
+  base: string;
+}
+
+const { studies, base } = Astro.props;
+
+const plottable = studies
+  .map((s) => {
+    const rate = s.effectiveHourly;
+    const hrs = s.duration.totalHoursMax ?? s.duration.totalHoursMin;
+    if (typeof rate !== 'number' || rate <= 0 || typeof hrs !== 'number' || hrs <= 0) return null;
+    const total = s.compensation.guaranteedMax ?? s.compensation.guaranteedMin ?? rate * hrs;
+    return {
+      id: s.id,
+      slug: s.slug,
+      title: stripHtml(s.title),
+      rate,
+      hrs,
+      total,
+      upTo: rateIsUpTo(s.compensation),
+      online: s.tags.includes('online'),
+      href: `${base}studies/study/${s.slug}/`,
+    };
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
+
+const W = 720;
+const H = 260;
+const PAD = { l: 50, r: 22, t: 20, b: 36 };
+const innerW = W - PAD.l - PAD.r;
+const innerH = H - PAD.t - PAD.b;
+
+const maxHrs = Math.max(4, ...plottable.map((d) => d.hrs));
+const maxRate = Math.max(50, Math.ceil(Math.max(...plottable.map((d) => d.rate)) / 20) * 20);
+const sqrtMax = Math.sqrt(maxHrs);
+
+const xOf = (h: number) => Math.round((PAD.l + (Math.sqrt(h) / sqrtMax) * innerW) * 10) / 10;
+const yOf = (r: number) => Math.round((PAD.t + innerH - (r / maxRate) * innerH) * 10) / 10;
+const rOf = (tot: number) => Math.max(5.5, Math.min(16, Math.round((5 + Math.sqrt(Math.max(0, tot)) * 0.45) * 10) / 10));
+
+const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(maxRate * t));
+const xTicks = [0.25, 1, 2, 5, 10, Math.round(maxHrs)].filter((v, i, a) => v <= maxHrs && a.indexOf(v) === i);
+const first = plottable[0];
+---
+
+{plottable.length >= 3 && (
+  <section class="bubble-explorer" data-bubble-explorer aria-label="Pay versus time explorer">
+    <div class="bubble-head">
+      <div>
+        <h2>Pay vs. time explorer</h2>
+        <p>Every bubble is a live study with guaranteed $/hr. Higher &amp; further left = faster money. Tap a bubble to jump to its card.</p>
+      </div>
+      <div class="bubble-legend">
+        <button type="button" class="leg-btn is-active" data-chart-mode="all">All ({plottable.length})</button>
+        <button type="button" class="leg-btn leg-online" data-chart-mode="online">Online</button>
+        <button type="button" class="leg-btn leg-inperson" data-chart-mode="inperson">In person</button>
+      </div>
+    </div>
+
+    <div class="bubble-stage">
+      <svg viewBox={`0 0 ${W} ${H}`} class="bubble-svg" role="img" aria-label="Scatter chart of study hourly pay versus hours required">
+        {yTicks.map((val) => (
+          <g>
+            <line x1={PAD.l} y1={yOf(val)} x2={W - PAD.r} y2={yOf(val)} class="chart-grid" />
+            <text x={PAD.l - 8} y={yOf(val) + 4} text-anchor="end" class="chart-tick">${val}</text>
+          </g>
+        ))}
+        {xTicks.map((val) => (
+          <g>
+            <line x1={xOf(val)} y1={PAD.t} x2={xOf(val)} y2={H - PAD.b} class="chart-grid chart-grid-v" />
+            <text x={xOf(val)} y={H - 12} text-anchor="middle" class="chart-tick">{val < 1 ? `${Math.round(val * 60)}m` : `${val}h`}</text>
+          </g>
+        ))}
+        <text x={PAD.l} y={PAD.t - 6} class="chart-axis-label">Guaranteed $/hour</text>
+        <text x={W - PAD.r} y={H - 12} text-anchor="end" class="chart-axis-label">Time →</text>
+
+        {plottable.map((d, i) => (
+          <circle
+            cx={xOf(d.hrs)}
+            cy={yOf(d.rate)}
+            r={rOf(d.total)}
+            class:list={['study-bubble', d.online ? 'sb-online' : 'sb-inperson', i === 0 && 'is-active']}
+            tabindex="0"
+            role="button"
+            aria-label={`${d.title}: ${d.upTo ? 'up to ' : ''}${usd(d.rate)} per hour, ${d.hrs} hours`}
+            data-bubble
+            data-study-id={d.id}
+            data-online={d.online ? '1' : '0'}
+            data-title={d.title}
+            data-rate={`${d.upTo ? 'up to ' : ''}${usd(d.rate)}/hr`}
+            data-meta={`${d.hrs < 1 ? `${Math.round(d.hrs * 60)} min` : `${Math.round(d.hrs * 10) / 10}h`} · ${usd(d.total)} · ${d.online ? 'Online' : 'In person'}`}
+            data-href={d.href}
+          />
+        ))}
+      </svg>
+
+      {first && (
+        <div class="bubble-readout" data-bubble-readout>
+          <span class="br-rate" data-br-rate>{first.upTo ? 'up to ' : ''}{usd(first.rate)}/hr</span>
+          <strong data-br-title>{first.title}</strong>
+          <span class="br-meta" data-br-meta>
+            {first.hrs < 1 ? `${Math.round(first.hrs * 60)} min` : `${Math.round(first.hrs * 10) / 10}h`} · {usd(first.total)} · {first.online ? 'Online' : 'In person'}
+          </span>
+          <a class="action action-primary" href={first.href} data-br-href>Open study</a>
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-bubble-explorer]')) {
+    const bubbles = [...root.querySelectorAll<SVGCircleElement>('[data-bubble]')];
+    const rateEl = root.querySelector<HTMLElement>('[data-br-rate]');
+    const titleEl = root.querySelector<HTMLElement>('[data-br-title]');
+    const metaEl = root.querySelector<HTMLElement>('[data-br-meta]');
+    const hrefEl = root.querySelector<HTMLAnchorElement>('[data-br-href]');
+
+    const activate = (bubble: SVGCircleElement, scroll = false): void => {
+      for (const other of bubbles) other.classList.remove('is-active');
+      bubble.classList.add('is-active');
+      if (rateEl) rateEl.textContent = bubble.dataset.rate ?? '';
+      if (titleEl) titleEl.textContent = bubble.dataset.title ?? '';
+      if (metaEl) metaEl.textContent = bubble.dataset.meta ?? '';
+      if (hrefEl) hrefEl.href = bubble.dataset.href ?? '#';
+      if (scroll) {
+        const id = bubble.dataset.studyId;
+        const cardsBtn = document.querySelector<HTMLButtonElement>('[data-view-switcher="studies"] [data-set-view="cards"]');
+        if (document.querySelector<HTMLElement>('[data-studies-cards]')?.hidden) cardsBtn?.click();
+        const card = id ? document.querySelector<HTMLElement>(`[data-study][data-id="${CSS.escape(id)}"]`) : null;
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('is-spotlight');
+          setTimeout(() => card.classList.remove('is-spotlight'), 1800);
+        }
+      }
+    };
+
+    for (const bubble of bubbles) {
+      bubble.addEventListener('pointerenter', () => activate(bubble));
+      bubble.addEventListener('focus', () => activate(bubble));
+      bubble.addEventListener('click', () => activate(bubble, true));
+    }
+
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-chart-mode]')) {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.chartMode ?? 'all';
+        for (const other of root.querySelectorAll<HTMLButtonElement>('[data-chart-mode]')) {
+          other.classList.toggle('is-active', other === btn);
+        }
+        for (const b of bubbles) {
+          const isOnline = b.dataset.online === '1';
+          const show = mode === 'all' || (mode === 'online' && isOnline) || (mode === 'inperson' && !isOnline);
+          b.style.opacity = show ? '' : '0.12';
+          b.style.pointerEvents = show ? '' : 'none';
+        }
+      });
+    }
+  }
+</script>

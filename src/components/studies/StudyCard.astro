@@ -235,9 +235,11 @@ const searchText = scrubEmails(
   data-search={searchText}
 >
   <div class="card-top">
-    <div>
-      <p style="margin:0 0 0.375rem">
+    <div class="card-title-col">
+      <p class="card-kicker">
         <span class:list={['badge', `badge-${study.staleness}`]} title={badge.title}>{badge.text}</span>
+        {isOnline && <span class="badge cat-pill-academic">Online</span>}
+        {isInPerson && <span class="badge cat-pill-clubs">In person</span>}
       </p>
       <h3 class="card-title">
         <a href={detailHref}>{title}</a>
@@ -245,6 +247,12 @@ const searchText = scrubEmails(
     </div>
     <RateBadge rate={study.effectiveHourly} compensation={comp} />
   </div>
+
+  {typeof study.effectiveHourly === 'number' && study.effectiveHourly > 0 && (
+    <div class="pay-meter" aria-hidden="true">
+      <i style={`width:${Math.min(100, Math.max(8, Math.round((study.effectiveHourly / 60) * 100)))}%`}></i>
+    </div>
+  )}
 
   {summary !== '' && <p class="card-summary">{summary}</p>}
 
@@ -332,8 +340,15 @@ const searchText = scrubEmails(
   {
     actions && (
       <div class="study-state-actions" aria-label="Personal study actions">
-        <button class="btn" type="button" data-study-action="save" aria-pressed="false" aria-label={`Save ${title}`}>Save</button>
-        <button class="btn" type="button" data-study-action="dismiss" aria-pressed="false" aria-label={`Dismiss ${title}`}>Dismiss</button>
+        <button class="btn" type="button" data-study-action="save" aria-pressed="false" aria-label={`Save ${title}`}>
+          Save
+        </button>
+        <button class="btn" type="button" data-study-action="dismiss" aria-pressed="false" aria-label={`Dismiss ${title}`}>
+          Dismiss
+        </button>
+        <button class="btn btn-quiet" type="button" data-preview aria-label={`Preview ${title}`}>
+          Preview
+        </button>
       </div>
     )
   }

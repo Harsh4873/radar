@@ -18,23 +18,17 @@ function readTheme(): ThemePref {
   } catch {
     /* ignore */
   }
-  return 'system';
+  return 'light';
 }
 
 function effectiveTheme(pref: ThemePref): 'light' | 'dark' {
-  if (pref === 'light' || pref === 'dark') return pref;
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
+  if (pref === 'dark') return 'dark';
   return 'light';
 }
 
 function applyTheme(pref: ThemePref): void {
-  const root = document.documentElement;
-  if (pref === 'system') root.removeAttribute('data-theme');
-  else root.setAttribute('data-theme', pref);
-
   const active = effectiveTheme(pref);
+  document.documentElement.setAttribute('data-theme', active);
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
     btn.dataset.activeTheme = active;
     btn.setAttribute(

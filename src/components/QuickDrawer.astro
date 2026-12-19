@@ -1,0 +1,177 @@
+---
+/**
+ * Shared slide-over Inspector Drawer (right drawer on desktop, bottom sheet
+ * on phone). Opens from any card's "Preview" button without losing scroll.
+ */
+import Icon from '@/components/Icon.astro';
+---
+
+<div class="drawer-backdrop" data-drawer-backdrop hidden></div>
+<aside class="inspector-drawer" data-inspector-drawer role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <div class="drawer-head">
+    <span class="badge" data-drawer-badge>Preview</span>
+    <button type="button" class="icon-circle" data-drawer-close aria-label="Close preview">
+      <Icon name="x" size={18} />
+    </button>
+  </div>
+  <div class="drawer-body">
+    <h2 id="drawer-title" data-drawer-title>Listing title</h2>
+    <p class="drawer-sub" data-drawer-sub></p>
+    <p class="drawer-score" data-drawer-score hidden></p>
+    <p class="drawer-summary" data-drawer-summary></p>
+    <dl class="drawer-facts" data-drawer-facts></dl>
+    <div class="drawer-reasons" data-drawer-reasons></div>
+  </div>
+  <div class="drawer-foot">
+    <a class="action action-primary" href="#" rel="noopener external" data-drawer-primary>Open source</a>
+    <a class="action" href="#" data-drawer-detail>Full page</a>
+    <button type="button" class="action" data-drawer-save>Save</button>
+  </div>
+</aside>
+
+<script>
+  const backdrop = document.querySelector<HTMLElement>('[data-drawer-backdrop]');
+  const drawer = document.querySelector<HTMLElement>('[data-inspector-drawer]');
+  const closeBtn = drawer?.querySelector<HTMLButtonElement>('[data-drawer-close]');
+  const badgeEl = drawer?.querySelector<HTMLElement>('[data-drawer-badge]');
+  const titleEl = drawer?.querySelector<HTMLElement>('[data-drawer-title]');
+  const subEl = drawer?.querySelector<HTMLElement>('[data-drawer-sub]');
+  const scoreEl = drawer?.querySelector<HTMLElement>('[data-drawer-score]');
+  const summaryEl = drawer?.querySelector<HTMLElement>('[data-drawer-summary]');
+  const factsEl = drawer?.querySelector<HTMLElement>('[data-drawer-facts]');
+  const reasonsEl = drawer?.querySelector<HTMLElement>('[data-drawer-reasons]');
+  const primaryEl = drawer?.querySelector<HTMLAnchorElement>('[data-drawer-primary]');
+  const detailEl = drawer?.querySelector<HTMLAnchorElement>('[data-drawer-detail]');
+  const saveEl = drawer?.querySelector<HTMLButtonElement>('[data-drawer-save]');
+
+  let activeCard: HTMLElement | null = null;
+
+  function closeDrawer(): void {
+    if (!drawer || !backdrop) return;
+    drawer.classList.remove('is-open');
+    backdrop.classList.remove('is-open');
+    setTimeout(() => {
+      if (!drawer.classList.contains('is-open')) {
+        drawer.hidden = true;
+        backdrop.hidden = true;
+      }
+    }, 200);
+    activeCard = null;
+  }
+
+  function syncSaveLabel(): void {
+    if (!saveEl || !activeCard) return;
+    const realSave = activeCard.querySelector<HTMLButtonElement>('[data-action="save"], [data-study-action="save"]');
+    if (!realSave) {
+      saveEl.hidden = true;
+      return;
+    }
+    saveEl.hidden = false;
+    const pressed = realSave.getAttribute('aria-pressed') === 'true';
+    saveEl.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    saveEl.textContent = pressed ? 'Saved ✓' : (realSave.textContent?.trim() || 'Save');
+  }
+
+  function openFromCard(card: HTMLElement): void {
+    if (!drawer || !backdrop || !titleEl) return;
+    activeCard = card;
+
+    const titleLink = card.querySelector<HTMLAnchorElement>('.card-title a');
+    const summary = card.querySelector<HTMLElement>('.card-summary')?.textContent?.trim() ?? '';
+    const firstBadge = [...card.querySelectorAll<HTMLElement>('.card-kicker .badge, .card-kicker .food')]
+      .find((b) => getComputedStyle(b).display !== 'none') ?? null;
+    const rate = card.querySelector<HTMLElement>('.rate-value')?.textContent?.trim();
+    const rateUnit = card.querySelector<HTMLElement>('.rate-unit')?.textContent?.trim();
+    const scoreText = card.querySelector<HTMLElement>('[data-score]')?.textContent?.trim();
+    const external = card.querySelector<HTMLAnchorElement>('.actions .action-primary, .card-foot a');
+    const reasons = card.querySelector<HTMLElement>('.reasons');
+
+    titleEl.textContent = titleLink?.textContent?.trim() ?? 'Preview';
+    if (badgeEl) {
+      badgeEl.textContent = firstBadge?.textContent?.trim() ?? (card.hasAttribute('data-study') ? 'Study' : 'Radar');
+      badgeEl.className = firstBadge ? firstBadge.className : 'badge';
+    }
+    if (subEl) {
+      subEl.textContent = card.querySelector<HTMLElement>('.card-foot > span:first-child')?.textContent?.trim() ?? '';
+    }
+    if (scoreEl) {
+      if (rate) {
+        scoreEl.hidden = false;
+        scoreEl.textContent = rateUnit ? `${rate} ${rateUnit}` : rate;
+        scoreEl.className = 'drawer-score ds-money';
+      } else if (scoreText && !card.querySelector('.score.sr-only')) {
+        scoreEl.hidden = false;
+        scoreEl.textContent = `${scoreText} / 100 match`;
+        scoreEl.className = 'drawer-score ds-match';
+      } else {
+        scoreEl.hidden = true;
+      }
+    }
+    if (summaryEl) summaryEl.textContent = summary || 'Open the official listing for the full description.';
+
+    if (factsEl) {
+      factsEl.replaceChildren();
+      for (const row of card.querySelectorAll('.facts > div')) {
+        const dt = row.querySelector('dt')?.textContent?.trim() ?? '';
+        const dd = row.querySelector('dd')?.textContent?.trim() ?? '';
+        if (!dt || !dd) continue;
+        const wrap = document.createElement('div');
+        const dtEl = document.createElement('dt');
+        dtEl.textContent = dt;
+        const ddEl = document.createElement('dd');
+        ddEl.textContent = dd;
+        wrap.append(dtEl, ddEl);
+        factsEl.appendChild(wrap);
+      }
+    }
+
+    if (reasonsEl) {
+      reasonsEl.replaceChildren();
+      if (reasons) {
+        const heading = document.createElement('p');
+        heading.className = 'drawer-section-label';
+        heading.textContent = 'Score breakdown';
+        reasonsEl.appendChild(heading);
+        reasonsEl.appendChild(reasons.cloneNode(true));
+      }
+    }
+
+    if (primaryEl) {
+      primaryEl.href = external?.href ?? titleLink?.href ?? '#';
+      primaryEl.textContent = card.hasAttribute('data-study') ? 'Official study' : 'Open source';
+    }
+    if (detailEl) detailEl.href = titleLink?.href ?? '#';
+    syncSaveLabel();
+
+    drawer.hidden = false;
+    backdrop.hidden = false;
+    requestAnimationFrame(() => {
+      drawer.classList.add('is-open');
+      backdrop.classList.add('is-open');
+    });
+    closeBtn?.focus();
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const trigger = target.closest<HTMLElement>('[data-preview]');
+    if (!trigger) return;
+    const card = trigger.closest<HTMLElement>('.card');
+    if (!card) return;
+    event.preventDefault();
+    openFromCard(card);
+  });
+
+  saveEl?.addEventListener('click', () => {
+    const realSave = activeCard?.querySelector<HTMLButtonElement>('[data-action="save"], [data-study-action="save"]');
+    realSave?.click();
+    setTimeout(syncSaveLabel, 10);
+  });
+
+  closeBtn?.addEventListener('click', closeDrawer);
+  backdrop?.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer && !drawer.hidden) closeDrawer();
+  });
+</script>

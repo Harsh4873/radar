@@ -1,32 +1,28 @@
 ---
 /**
- * Page shell: landmarks, metadata, bright frosted top navigation bar,
- * quick-jump command palette, theme switcher, and footer.
- *
- * Every internal URL is built off `import.meta.env.BASE_URL` because the site
- * is served from https://harsh.bet/radar/ - a root-relative "/" would 404.
+ * Radar 2.0 Shell:
+ *   - Desktop: centered floating frosted pill dock header
+ *   - Phone: sleek 52px top bar + fixed native-style bottom tab bar
+ *   - Default bright daylight theme (`light`), 1-tap toggle to vivid dark mode
+ *   - Global Quick-Jump palette (Cmd/Ctrl+K) + slide-over Inspector Drawer
  */
 import '@/styles/global.css';
 import '@/styles/discovery.css';
 import Icon from '@/components/Icon.astro';
+import QuickDrawer from '@/components/QuickDrawer.astro';
 import VaultControl from '@/components/VaultControl.astro';
 import { url } from '@/lib/view.ts';
 
 interface Props {
   title: string;
   description: string;
-  /** Colours the engine chip in the header. */
   engine?: 'research' | 'campus' | 'studies' | null;
-  /** ISO timestamp of the ingest that produced this page. */
   fetchedAt?: string | undefined;
-  /** Marks the current nav item. */
   current?: string | undefined;
-  /** Wider column for the studies listing and the combined home. */
   layout?: 'default' | 'wide';
 }
 
 const { title, description, engine = null, fetchedAt, current, layout = 'default' } = Astro.props;
-
 const base = import.meta.env.BASE_URL.replace(/\/*$/, '/');
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://harsh.bet').href;
 
@@ -34,8 +30,10 @@ const fetchedLabel =
   fetchedAt === undefined
     ? null
     : new Date(fetchedAt).toLocaleString('en-US', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
         timeZone: 'America/Chicago',
       });
 
@@ -48,21 +46,21 @@ const nav = [
 
 const campusLinks = [
   { label: 'All events', path: 'campus/' },
-  { label: 'Clubs & socials', path: 'campus/clubs/' },
-  { label: 'Sports & rec', path: 'campus/sports/' },
+  { label: 'Clubs', path: 'campus/clubs/' },
+  { label: 'Sports', path: 'campus/sports/' },
   { label: 'Careers', path: 'campus/companies/' },
-  { label: 'Talks & research', path: 'campus/research/' },
+  { label: 'Talks', path: 'campus/research/' },
   { label: 'Sources', path: 'campus/sources/' },
 ];
 const researchLinks = [
-  { label: 'Papers', path: 'research/' },
-  { label: 'Weekly digests', path: 'research/digests/' },
-  { label: 'Research scope', path: 'research/topics/' },
+  { label: 'Feed', path: 'research/' },
+  { label: 'Digests', path: 'research/digests/' },
+  { label: 'Scope', path: 'research/topics/' },
   { label: 'Sources', path: 'campus/sources/' },
 ];
 const studiesLinks = [
   { label: 'Live listings', path: 'studies/' },
-  { label: 'About & methodology', path: 'studies/about/' },
+  { label: 'About & rules', path: 'studies/about/' },
   { label: 'Sources', path: 'campus/sources/' },
 ];
 
@@ -77,31 +75,30 @@ const subNav =
 
 const pathname = Astro.url.pathname.replace(/\/?$/, '/');
 const paletteLinks = [
-  { label: 'Radar Home', desc: 'Combined highlights across all three engines', path: '' },
-  { label: 'Campus Events', desc: 'Texas A&M clubs, talks, sports, careers, and free food', path: 'campus/' },
+  { label: 'Radar Home', desc: 'Live highlights, radar scope, and surprise picks', path: '' },
+  { label: 'Campus Events', desc: 'Calendar strip, map, timeline, and swipe deck', path: 'campus/' },
   { label: 'Campus · Clubs & socials', desc: 'Student orgs and campus life', path: 'campus/clubs/' },
-  { label: 'Campus · Sports & recreation', desc: 'Athletics, club sports, and intramurals', path: 'campus/sports/' },
-  { label: 'Campus · Careers', desc: 'Recruiting sessions and employer panels', path: 'campus/companies/' },
+  { label: 'Campus · Sports & rec', desc: 'Athletics and intramural updates', path: 'campus/sports/' },
+  { label: 'Campus · Careers', desc: 'Employer info sessions and career fairs', path: 'campus/companies/' },
   { label: 'Campus · Talks & research', desc: 'Seminars, colloquia, and symposia', path: 'campus/research/' },
-  { label: 'Participant Studies', desc: 'Ranked by guaranteed dollars per hour', path: 'studies/' },
-  { label: 'About Studies', desc: 'Methodology, pay rules, and privacy', path: 'studies/about/' },
-  { label: 'ResearchRadar Papers', desc: 'Peer-reviewed articles, preprints, and software tools', path: 'research/' },
-  { label: 'Weekly Research Digests', desc: 'Frozen weekly reading recommendations', path: 'research/digests/' },
-  { label: 'Published Research Scope', desc: 'Every scoring rule, term weight, and hit count', path: 'research/topics/' },
-  { label: 'Sources & API Health', desc: 'Live status across every upstream feed', path: 'campus/sources/' },
-  { label: 'Your Profile', desc: 'Interests, screening answers, saved lists, and follows', path: 'profile/' },
-  { label: 'Documentation', desc: 'Full Radar reference guide', path: 'documentation/' },
+  { label: 'Participant Studies', desc: 'Bubble chart, ranked cards, table, and deck', path: 'studies/' },
+  { label: 'About Studies', desc: 'Pay parsing rules, sources, and privacy', path: 'studies/about/' },
+  { label: 'ResearchRadar', desc: 'Papers, preprints, open-source tools, and deck', path: 'research/' },
+  { label: 'Weekly Digests', desc: 'Frozen weekly reading recommendations', path: 'research/digests/' },
+  { label: 'Published Research Scope', desc: 'Scoring weights and term hit counts', path: 'research/topics/' },
+  { label: 'Sources & API Health', desc: 'Live status for every upstream API', path: 'campus/sources/' },
+  { label: 'Your Profile', desc: 'Interests, screening form, saved lists, follows', path: 'profile/' },
+  { label: 'Documentation', desc: 'Complete Radar guide', path: 'documentation/' },
 ];
 ---
 
 <!doctype html>
-<html lang="en" data-engine={engine ?? 'home'}>
+<html lang="en" data-theme="light" data-engine={engine ?? 'home'}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />
-    {/* A narrowly scoped feed plus private owner state. Nothing to index. */}
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={title} />
@@ -111,38 +108,39 @@ const paletteLinks = [
     <script is:inline>
       try {
         var t = localStorage.getItem('radar:theme:v1');
-        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {}
+        document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
     </script>
   </head>
   <body>
+    <div class="aurora-bg" aria-hidden="true"></div>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
-      <div class="wrap wrap-wide header-bar">
+      <div class="dock-shell">
         <a class="brand-mark-link" href={url(base, '')} aria-label="Radar home">
           <span class="brand-glyph" aria-hidden="true">
             <Icon name="radar" size={18} />
           </span>
-          <span class="brand-wordmark">RADAR</span>
-          {engine === 'research' && <span class="engine engine-research">Research</span>}
-          {engine === 'campus' && <span class="engine engine-campus">Campus</span>}
-          {engine === 'studies' && <span class="engine engine-studies">Studies</span>}
+          <span class="brand-wordmark">radar</span>
+          {engine === 'research' && <span class="engine engine-research">research</span>}
+          {engine === 'campus' && <span class="engine engine-campus">campus</span>}
+          {engine === 'studies' && <span class="engine engine-studies">studies</span>}
         </a>
 
-        <nav class="nav primary-nav" aria-label="Radar sections">
-          {
-            nav.map((entry) => (
-              <a
-                href={entry.href}
-                class:list={['nav-pill', `nav-tone-${entry.id}`]}
-                aria-current={entry.id === current ? 'page' : undefined}
-              >
-                <Icon name={entry.icon} size={16} />
-                <span>{entry.label}</span>
-              </a>
-            ))
-          }
+        <nav class="primary-nav" aria-label="Radar sections">
+          {nav.map((entry) => (
+            <a
+              href={entry.href}
+              class:list={['nav-pill', `nav-tone-${entry.id}`]}
+              aria-current={entry.id === current ? 'page' : undefined}
+            >
+              <Icon name={entry.icon} size={15} />
+              <span>{entry.label}</span>
+            </a>
+          ))}
         </nav>
 
         <div class="header-actions">
@@ -150,11 +148,11 @@ const paletteLinks = [
             class="icon-pill quick-jump-btn"
             type="button"
             data-palette-open
-            aria-label="Quick jump and search (Command K)"
+            aria-label="Quick jump and search"
             title="Quick jump (⌘K)"
           >
-            <Icon name="search" size={16} />
-            <span class="quick-jump-label">Jump</span>
+            <Icon name="search" size={15} />
+            <span class="quick-jump-label">Search</span>
             <kbd class="kbd-hint" aria-hidden="true">⌘K</kbd>
           </button>
 
@@ -162,38 +160,31 @@ const paletteLinks = [
             href={url(base, 'profile/')}
             class:list={['icon-pill profile-pill', current === 'profile' && 'is-active']}
             aria-current={current === 'profile' ? 'page' : undefined}
-            aria-label="Your Radar profile and saved items"
+            aria-label="Your Radar profile"
           >
-            <Icon name="bookmark" size={16} />
-            <span class="profile-pill-label">Profile</span>
+            <Icon name="bookmark" size={15} />
+            <span class="profile-pill-label">Saved</span>
             <span class="nav-count" data-live-count="nav-total" hidden>0</span>
           </a>
 
-          <button
-            class="icon-pill theme-btn"
-            type="button"
-            data-theme-toggle
-            aria-label="Toggle light and dark theme"
-          >
-            <span class="theme-icon-sun"><Icon name="sun" size={17} /></span>
-            <span class="theme-icon-moon"><Icon name="moon" size={17} /></span>
+          <button class="icon-pill theme-btn" type="button" data-theme-toggle aria-label="Toggle dark mode">
+            <span class="theme-icon-sun"><Icon name="sun" size={16} /></span>
+            <span class="theme-icon-moon"><Icon name="moon" size={16} /></span>
           </button>
         </div>
       </div>
 
       {subNav !== null && (
-        <div class="subnav-bar">
-          <nav class="wrap wrap-wide section-nav" aria-label={subNav.label}>
-            {subNav.links.map((entry) => (
-              <a
-                href={url(base, entry.path)}
-                aria-current={pathname === url(base, entry.path) ? 'page' : undefined}
-              >
-                {entry.label}
-              </a>
-            ))}
-          </nav>
-        </div>
+        <nav class="subnav-pills" aria-label={subNav.label}>
+          {subNav.links.map((entry) => (
+            <a
+              href={url(base, entry.path)}
+              aria-current={pathname === url(base, entry.path) ? 'page' : undefined}
+            >
+              {entry.label}
+            </a>
+          ))}
+        </nav>
       )}
     </header>
 
@@ -205,7 +196,7 @@ const paletteLinks = [
       </main>
 
       <details class="sync-settings wrap wrap-wide">
-        <summary>Private sync &amp; account</summary>
+        <summary>Private sync &amp; owner vault</summary>
         <VaultControl />
       </details>
 
@@ -213,12 +204,10 @@ const paletteLinks = [
         <div class="wrap wrap-wide footer-grid">
           <div class="footer-brand">
             <div class="footer-logo">
-              <span class="brand-glyph brand-glyph-sm" aria-hidden="true">
-                <Icon name="radar" size={15} />
-              </span>
-              <strong>RADAR</strong>
+              <span class="brand-glyph brand-glyph-sm" aria-hidden="true"><Icon name="radar" size={14} /></span>
+              <strong>radar</strong>
             </div>
-            <span>Campus, studies, and literature — all in one bright discovery deck.</span>
+            <span>Campus events, paid studies, and ranked literature in one interactive space.</span>
           </div>
           <div class="footer-copy">
             <p class="footer-engines">
@@ -228,61 +217,72 @@ const paletteLinks = [
               <a href={url(base, 'research/digests/')}>Digests</a>
               <a href={url(base, 'campus/sources/')}>Sources</a>
               <a href={url(base, 'profile/')}>Profile</a>
-              <a href={url(base, 'studies/about/')}>About studies</a>
+              <a href={url(base, 'studies/about/')}>About</a>
               <a href={url(base, 'documentation/')}>Docs</a>
             </p>
             <p>
-              Reads public research APIs (Europe PMC, PubMed, bioRxiv, medRxiv, OpenAlex, arXiv, DOAJ,
-              Zenodo, Crossref), Texas A&amp;M calendars, NWS weather, Aggie Research Volunteers, and
-              ClinicalTrials.gov at build time. Every listing links to its official source.
-            </p>
-            <p>
-              Saved, going, dismissed, tracked, and profile state stays private in this browser unless
-              you sign in to the owner vault. No analytics.
+              Built statically from public APIs (Europe PMC, PubMed, bioRxiv, medRxiv, OpenAlex,
+              arXiv, DOAJ, Zenodo, Crossref, TAMU Calendar, NWS Weather, ARV, ClinicalTrials.gov).
+              Personal state stays private in your browser unless synced to the owner vault.
             </p>
           </div>
-          {
-            fetchedLabel !== null && (
-              <p class="footer-freshness">
-                <span class="fresh-dot" aria-hidden="true"></span>
-                <span>Updated {fetchedLabel} CT</span>
-              </p>
-            )
-          }
+          {fetchedLabel !== null && (
+            <p class="footer-freshness">
+              <span class="fresh-dot" aria-hidden="true"></span>
+              <span>{fetchedLabel} CT</span>
+            </p>
+          )}
         </div>
       </footer>
     </div>
 
+    <!-- Native mobile bottom tab bar for instant thumb navigation -->
+    <nav class="mobile-tabbar" aria-label="Mobile navigation">
+      {nav.map((entry) => (
+        <a
+          href={entry.href}
+          class:list={['mtb-item', `mtb-${entry.id}`]}
+          aria-current={entry.id === current ? 'page' : undefined}
+        >
+          <Icon name={entry.icon} size={20} />
+          <span>{entry.label}</span>
+        </a>
+      ))}
+      <a
+        href={url(base, 'profile/')}
+        class:list={['mtb-item', 'mtb-profile']}
+        aria-current={current === 'profile' ? 'page' : undefined}
+      >
+        <Icon name="bookmark" size={20} />
+        <span>Saved</span>
+      </a>
+    </nav>
+
     <dialog id="radar-palette" class="palette-dialog" data-base={base} aria-label="Quick jump">
       <div class="palette-head">
         <Icon name="search" size={18} />
-        <input
-          type="search"
-          data-palette-input
-          placeholder="Jump to a page or search Radar…"
-          autocomplete="off"
-        />
-        <button class="action action-quiet palette-close" type="button" data-palette-close aria-label="Close quick jump">
+        <input type="search" data-palette-input placeholder="Jump anywhere or search Radar…" autocomplete="off" />
+        <button class="icon-circle" type="button" data-palette-close aria-label="Close">
           <Icon name="x" size={18} />
         </button>
       </div>
       <div class="palette-body">
-        <p class="palette-group-label">Search across</p>
+        <p class="palette-group-label">Search directly</p>
         <div class="palette-search-row">
           <a href={url(base, 'campus/')} data-palette-search="campus/" class="palette-chip">
-            <Icon name="campus" size={15} />
-            <span>Campus for <strong data-palette-query-text>all listings</strong></span>
+            <Icon name="campus" size={14} />
+            <span>Campus: <strong data-palette-query-text>all listings</strong></span>
           </a>
           <a href={url(base, 'studies/')} data-palette-search="studies/" class="palette-chip">
-            <Icon name="studies" size={15} />
-            <span>Studies for <strong data-palette-query-text>all listings</strong></span>
+            <Icon name="studies" size={14} />
+            <span>Studies: <strong data-palette-query-text>all listings</strong></span>
           </a>
           <a href={url(base, 'research/')} data-palette-search="research/" class="palette-chip">
-            <Icon name="research" size={15} />
-            <span>Research for <strong data-palette-query-text>all listings</strong></span>
+            <Icon name="research" size={14} />
+            <span>Research: <strong data-palette-query-text>all listings</strong></span>
           </a>
         </div>
-        <p class="palette-group-label">Destinations</p>
+        <p class="palette-group-label">Go to</p>
         <div class="palette-list">
           {paletteLinks.map((link) => (
             <a
@@ -299,9 +299,10 @@ const paletteLinks = [
       </div>
     </dialog>
 
+    <QuickDrawer />
+
     <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top">
       <Icon name="arrow-up" size={18} />
-      <span>Top</span>
     </button>
 
     <script>

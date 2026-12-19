@@ -1,9 +1,11 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Icon from '@/components/Icon.astro';
+import RadarScope from '@/components/RadarScope.astro';
 import WeatherStrip from '@/components/WeatherStrip.astro';
 import { campus, fetchedAt, now, research, studies, weather } from '@/lib/data.ts';
 import { CATEGORY_LABELS } from '@/campus/classify.ts';
+import { FOOD_LABELS } from '@/campus/freebies.ts';
 import { isKnownRate, sortStudies } from '@/studies/effective-rate.ts';
 import { rateIsUpTo, usd } from '@/studies/money-display.ts';
 import { stripHtml } from '@/studies/html.ts';
@@ -20,235 +22,296 @@ const upcomingEvents = [...campus.items]
     const start = item.campus?.startsAt;
     return start !== null && start !== undefined && Date.parse(start) >= nowMs - 3_600_000 && !item.campus?.isCancelled;
   })
-  .sort(byCampusDate)
-  .slice(0, 3);
+  .sort(byCampusDate);
 
-const foodCount = campus.items.filter(
+const foodEvents = campus.items.filter(
   (item) => item.campus?.food.confidence === 'confirmed' || item.campus?.food.confidence === 'provided',
-).length;
-const topPapers = forYou(research.items, 3);
+);
+const topPapers = forYou(research.items, 10);
 const freshPapers = recentlyAdded(research.items, now, 7).length;
 
 const allSources = [...research.sources, ...campus.sources, ...(studies.sourceReports ?? [])];
 const healthySources = allSources.filter((s) => s.status === 'ok').length;
-const totalChanges = research.diff.changes.length + campus.diff.changes.length;
 
-const paths = [
-  {
-    title: 'Campus events',
-    copy: 'Clubs, talks, sports, careers, and free food across Texas A&M — ordered by date so planning your week is effortless.',
-    path: 'campus/',
-    count: `${campus.items.length} events`,
-    meta: foodCount > 0 ? `${foodCount} with food evidence` : 'Updated twice daily',
-    tone: 'campus' as const,
-    icon: 'campus' as const,
-  },
-  {
-    title: 'Participant studies',
-    copy: 'Compare Aggie Research Volunteers and ClinicalTrials.gov side by side, ranked honestly by guaranteed pay per hour.',
-    path: 'studies/',
-    count: `${liveStudies.length} live studies`,
-    meta: topRate !== null ? `Up to ${usd(topRate)}/hr stated` : `${rankedStudies.length} with $/hr rate`,
-    tone: 'studies' as const,
-    icon: 'studies' as const,
-  },
-  {
-    title: 'Research papers',
-    copy: 'Literature and open-source tools across 9 public sources with transparent additive scores and every reason shown.',
-    path: 'research/',
-    count: `${research.items.length} papers`,
-    meta: `${freshPapers} new this week`,
-    tone: 'research' as const,
-    icon: 'research' as const,
-  },
+// Curated mixed feed rendered right on `/` for instant interactive discovery!
+type MixCard = {
+  id: string;
+  kind: 'campus' | 'studies' | 'research';
+  tags: string[];
+  badge: string;
+  extra?: string;
+  title: string;
+  meta: string;
+  href: string;
+  sourceHref: string;
+  highlight: string;
+};
+
+const mixed: MixCard[] = [
+  ...upcomingEvents.slice(0, 6).map((item) => ({
+    id: item.id,
+    kind: 'campus' as const,
+    tags: [
+      'campus',
+      ...(item.campus?.food.confidence === 'confirmed' || item.campus?.food.confidence === 'provided' ? ['food'] : []),
+      ...(item.status === 'new' ? ['new'] : []),
+    ],
+    badge: item.campus ? CATEGORY_LABELS[item.campus.category] : 'Campus',
+    ...(item.campus && item.campus.food.confidence !== 'none' ? { extra: FOOD_LABELS[item.campus.food.confidence] } : {}),
+    title: item.title,
+    meta: `${formatCampusWhen(item.campus?.startsAt ?? null, item.campus?.endsAt ?? null, item.campus?.isAllDay === true, now, item.campus?.seriesCount ?? 1)}${item.campus?.location ? ` · ${item.campus.location}` : ''}`,
+    href: url(base, `campus/event/${item.id}/`),
+    sourceHref: item.url,
+    highlight: 'Event',
+  })),
+  ...rankedStudies.slice(0, 6).map((s) => ({
+    id: s.id,
+    kind: 'studies' as const,
+    tags: ['studies', 'pay'],
+    badge: `${rateIsUpTo(s.compensation) ? 'up to ' : ''}${usd(s.effectiveHourly!)}/hr`,
+    ...(s.tags.includes('online') ? { extra: 'Online' } : {}),
+    title: stripHtml(s.title),
+    meta: s.tags.slice(0, 3).join(' · ') || 'Participant study',
+    href: url(base, `studies/study/${s.slug}/`),
+    sourceHref: s.url,
+    highlight: 'Guaranteed pay',
+  })),
+  ...topPapers.slice(0, 6).map((item) => ({
+    id: item.id,
+    kind: 'research' as const,
+    tags: ['research', ...(item.status === 'new' ? ['new'] : [])],
+    badge: `${item.relevance} match`,
+    ...(item.sources.some((s) => s.source === 'zenodo') ? { extra: 'Software' } : item.research?.isOpenAccess ? { extra: 'Open access' } : {}),
+    title: item.title,
+    meta: item.research?.journal ?? 'Preprint',
+    href: url(base, `research/paper/${item.id}/`),
+    sourceHref: item.url,
+    highlight: item.research?.band ?? 'paper',
+  })),
 ];
+
+// Interleave campus / studies / research so "All" feels lively and varied!
+const interleaved: MixCard[] = [];
+for (let i = 0; i < 6; i += 1) {
+  const c = mixed[i];
+  const st = mixed[i + 6];
+  const r = mixed[i + 12];
+  if (c) interleaved.push(c);
+  if (st) interleaved.push(st);
+  if (r) interleaved.push(r);
+}
+
+// Pool for the interactive "Surprise me!" spinner button.
+const surprisePool = interleaved.slice(0, 18).map((m) => ({
+  badge: m.badge,
+  kind: m.kind,
+  title: m.title,
+  meta: m.meta,
+  href: m.href,
+}));
+const surpriseJson = JSON.stringify(surprisePool).replace(/</g, '\\u003c');
 ---
 
 <Base
-  title="Radar — Discover what's worth your time"
-  description="Find Texas A&M campus events, paid participant studies, and research papers — bright, fast, and transparent."
+  title="radar — what's good right now"
+  description="Interactive discovery hub for Texas A&M campus events, paid participant studies, and ranked research literature."
   fetchedAt={fetchedAt}
   current="home"
   layout="wide"
 >
-  <section class="deck-hero">
-    <div class="deck-hero-copy">
-      <p class="hero-kicker">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span>Live discovery deck · {allSources.length} public sources</span>
-      </p>
-      <h1>Find what’s worth your time.</h1>
-      <p class="deck-hero-lede">
-        Texas A&amp;M events, guaranteed-pay studies, and ranked research literature — unified,
-        bright, and explained down to the last point.
+  <!-- Bold Asymmetric Bento Hero -->
+  <section class="home-bento-hero">
+    <div class="hero-main-tile">
+      <div class="hero-pill-row">
+        <span class="live-chip"><i aria-hidden="true"></i>{healthySources}/{allSources.length} sources live</span>
+        <span class="fresh-chip">{campus.items.length + liveStudies.length + research.items.length} active listings</span>
+      </div>
+
+      <h1>What’s good<br />right now?</h1>
+      <p class="hero-sub">
+        Events around Aggieland, guaranteed-pay studies, and fresh research — rebuilt as a fast,
+        bright, interactive playground.
       </p>
 
-      <form class="home-search" action={url(base, 'campus/')} method="get" role="search">
-        <span class="search-icon" aria-hidden="true"><Icon name="search" size={18} /></span>
-        <input
-          type="search"
-          name="q"
-          placeholder="Search campus events, or hit ⌘K to jump anywhere…"
-          aria-label="Search campus events"
-          autocomplete="off"
-        />
-        <button class="action action-primary" type="submit">
-          Explore
-          <Icon name="arrow-right" size={16} />
-        </button>
+      <form class="hero-search-bar" action={url(base, 'campus/')} method="get" role="search">
+        <Icon name="search" size={18} />
+        <input type="search" name="q" placeholder="Search events, clubs, talks, or press ⌘K…" aria-label="Search Radar" autocomplete="off" />
+        <button type="submit" class="btn-solid">Search</button>
       </form>
+
+      <div class="hero-cta-row">
+        <button type="button" class="surprise-btn" data-surprise-btn>
+          <Icon name="sparkles" size={16} />
+          <span>Surprise me</span>
+        </button>
+        <a class="ghost-cta" href={url(base, 'campus/?view=deck')}>
+          <Icon name="compass" size={16} />
+          <span>Swipe Campus Deck</span>
+        </a>
+        <a class="ghost-cta" href={url(base, 'studies/')}>
+          <Icon name="dollar" size={16} />
+          <span>Up to {topRate !== null ? `${usd(topRate)}/hr` : 'paid studies'}</span>
+        </a>
+      </div>
+
+      <div class="surprise-reveal" data-surprise-box hidden>
+        <span class="sr-badge" data-sr-badge>Pick</span>
+        <div>
+          <strong data-sr-title></strong>
+          <span data-sr-meta></span>
+        </div>
+        <a class="btn-solid btn-sm" href="#" data-sr-href>Check it out →</a>
+      </div>
     </div>
 
-    <div class="deck-hero-stats" aria-label="Snapshot summary">
-      <a class="stat-tile stat-tile-campus" href={url(base, 'campus/')}>
-        <Icon name="campus" size={18} />
-        <strong>{campus.items.length}</strong>
-        <span>campus events</span>
-      </a>
-      <a class="stat-tile stat-tile-studies" href={url(base, 'studies/')}>
-        <Icon name="studies" size={18} />
-        <strong>{liveStudies.length}</strong>
-        <span>live studies</span>
-      </a>
-      <a class="stat-tile stat-tile-research" href={url(base, 'research/')}>
-        <Icon name="research" size={18} />
-        <strong>{research.items.length}</strong>
-        <span>papers &amp; tools</span>
-      </a>
-      <a class="stat-tile stat-tile-sources" href={url(base, 'campus/sources/')}>
-        <Icon name="activity" size={18} />
-        <strong>{healthySources}/{allSources.length}</strong>
-        <span>sources healthy</span>
-      </a>
-    </div>
+    <RadarScope
+      campusItems={upcomingEvents}
+      researchItems={topPapers}
+      topStudies={rankedStudies}
+      base={base}
+    />
   </section>
 
-  {weather.length > 0 && <WeatherStrip periods={weather} tone="surface" limit={5} />}
+  <!-- Solid Vibrant Engine Portals -->
+  <section class="portal-row" aria-label="Explore engines">
+    <a class="portal-tile portal-campus" href={url(base, 'campus/')}>
+      <div class="pt-top">
+        <span class="pt-icon"><Icon name="campus" size={20} /></span>
+        <span class="pt-tag">4 views · Map · Deck</span>
+      </div>
+      <strong class="pt-num">{campus.items.length}</strong>
+      <h2>Campus events</h2>
+      <p>{foodEvents.length} with food evidence · 7-day calendar strip</p>
+      <span class="pt-go">Open Campus →</span>
+    </a>
 
-  <section class="section" aria-labelledby="engines-heading">
-    <div class="section-head-row">
-      <h2 id="engines-heading">Pick an engine</h2>
-      <a class="text-link-pill" href={url(base, 'campus/sources/')}>
-        {totalChanges > 0 ? `${totalChanges} updates since last snapshot` : 'View source health'}
-        <Icon name="arrow-right" size={14} />
-      </a>
+    <a class="portal-tile portal-studies" href={url(base, 'studies/')}>
+      <div class="pt-top">
+        <span class="pt-icon"><Icon name="studies" size={20} /></span>
+        <span class="pt-tag">Chart · Table · Deck</span>
+      </div>
+      <strong class="pt-num">{liveStudies.length}</strong>
+      <h2>Paid studies</h2>
+      <p>{rankedStudies.length} ranked by guaranteed $/hr · interactive chart</p>
+      <span class="pt-go">Open Studies →</span>
+    </a>
+
+    <a class="portal-tile portal-research" href={url(base, 'research/')}>
+      <div class="pt-top">
+        <span class="pt-icon"><Icon name="research" size={20} /></span>
+        <span class="pt-tag">9 APIs · Score rings</span>
+      </div>
+      <strong class="pt-num">{research.items.length}</strong>
+      <h2>Research &amp; tools</h2>
+      <p>{freshPapers} new this week · DOAJ + Zenodo added</p>
+      <span class="pt-go">Open Research →</span>
+    </a>
+  </section>
+
+  <!-- Personal Pulse + Live Weather Row -->
+  <section class="pulse-bento">
+    <div class="your-radar-card">
+      <div class="yr-head">
+        <h2>Your Radar</h2>
+        <a href={url(base, 'profile/')}>Manage →</a>
+      </div>
+      <div class="yr-grid">
+        <a href={url(base, 'campus/?personal=interested')}><strong data-live-count="campus-saved">0</strong><span>Interested</span></a>
+        <a href={url(base, 'campus/?personal=going')}><strong data-live-count="campus-going">0</strong><span>Going</span></a>
+        <a href={url(base, 'studies/?tab=saved')}><strong data-live-count="studies-saved">0</strong><span>Studies</span></a>
+        <a href={url(base, 'profile/#research')}><strong data-live-count="research-saved">0</strong><span>Papers</span></a>
+      </div>
     </div>
-    <div class="discovery-paths">
-      {paths.map((entry) => (
-        <a class:list={['discovery-path', `path-${entry.tone}`]} href={url(base, entry.path)}>
-          <div class="path-top">
-            <span class:list={['path-icon', `engine-${entry.tone}`]}>
-              <Icon name={entry.icon} size={20} />
-            </span>
-            <span class:list={['engine', `engine-${entry.tone}`]}>{entry.count}</span>
+
+    {weather.length > 0 && <WeatherStrip periods={weather} tone="surface" limit={4} />}
+  </section>
+
+  <!-- Interactive Live Cross-Engine Discovery Grid -->
+  <section class="section mix-section" aria-labelledby="mix-heading">
+    <div class="mix-head">
+      <div>
+        <h2 id="mix-heading">Fresh across everything</h2>
+        <p>Filter live highlights right here — no page reload.</p>
+      </div>
+      <div class="mix-pills" role="group" aria-label="Filter highlights">
+        <button type="button" class="mix-pill is-active" data-mix-filter="all">All</button>
+        <button type="button" class="mix-pill" data-mix-filter="campus">Campus</button>
+        <button type="button" class="mix-pill" data-mix-filter="studies">Top Pay</button>
+        <button type="button" class="mix-pill" data-mix-filter="research">Research</button>
+        <button type="button" class="mix-pill" data-mix-filter="food">Food</button>
+        <button type="button" class="mix-pill" data-mix-filter="new">New</button>
+      </div>
+    </div>
+
+    <div class="mix-grid" data-mix-grid>
+      {interleaved.map((m) => (
+        <article class:list={['mix-card', `mc-${m.kind}`]} data-mix-card data-tags={m.tags.join(',')}>
+          <div class="mc-top">
+            <span class:list={['mc-badge', `mcb-${m.kind}`]}>{m.badge}</span>
+            {m.extra && <span class="mc-extra">{m.extra}</span>}
           </div>
-          <h3>{entry.title}</h3>
-          <p>{entry.copy}</p>
-          <div class="path-foot">
-            <span class="path-meta">{entry.meta}</span>
-            <span class="path-action">Explore <Icon name="arrow-right" size={15} /></span>
+          <h3><a href={m.href}>{m.title}</a></h3>
+          <p class="mc-meta">{m.meta}</p>
+          <div class="mc-foot">
+            <span>{m.highlight}</span>
+            <div class="mc-actions">
+              <a href={m.href}>Details →</a>
+            </div>
           </div>
-        </a>
+        </article>
       ))}
     </div>
   </section>
 
-  <section class="section" aria-labelledby="quick-heading">
-    <div class="section-head-row">
-      <h2 id="quick-heading">Pick up where you left off</h2>
-      <a class="text-link-pill" href={url(base, 'profile/')}>
-        Open profile <Icon name="arrow-right" size={14} />
-      </a>
-    </div>
-    <div class="quick-grid">
-      <a class="quick-card quick-campus" href={url(base, 'campus/?personal=interested')}>
-        <strong data-live-count="campus-saved">0</strong>
-        <span>Interested events</span>
-      </a>
-      <a class="quick-card quick-going" href={url(base, 'campus/?personal=going')}>
-        <strong data-live-count="campus-going">0</strong>
-        <span>Going</span>
-      </a>
-      <a class="quick-card quick-studies" href={url(base, 'studies/?tab=saved')}>
-        <strong data-live-count="studies-saved">0</strong>
-        <span>Saved studies</span>
-      </a>
-      <a class="quick-card quick-research" href={url(base, 'profile/#research')}>
-        <strong data-live-count="research-saved">0</strong>
-        <span>Saved &amp; tracked</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="section highlights-section" aria-labelledby="highlights-heading">
-    <h2 id="highlights-heading">Right now across Radar</h2>
-    <div class="highlights-grid">
-      <div class="highlight-col highlight-campus">
-        <div class="highlight-head">
-          <h3><Icon name="campus" size={16} /> Next on campus</h3>
-          <a href={url(base, 'campus/')}>All →</a>
-        </div>
-        <ul class="highlight-list">
-          {upcomingEvents.map((item) => (
-            <li>
-              <a href={url(base, `campus/event/${item.id}/`)}>
-                <span class="hl-kicker">
-                  {item.campus !== undefined ? CATEGORY_LABELS[item.campus.category] : 'Campus'}
-                </span>
-                <strong>{item.title}</strong>
-                <span class="hl-meta">
-                  {formatCampusWhen(item.campus?.startsAt ?? null, item.campus?.endsAt ?? null, item.campus?.isAllDay === true, now, item.campus?.seriesCount ?? 1)}
-                  {item.campus?.location ? ` · ${item.campus.location}` : ''}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div class="highlight-col highlight-studies">
-        <div class="highlight-head">
-          <h3><Icon name="studies" size={16} /> Top-paying studies</h3>
-          <a href={url(base, 'studies/')}>All →</a>
-        </div>
-        <ul class="highlight-list">
-          {rankedStudies.slice(0, 3).map((study) => (
-            <li>
-              <a href={url(base, `studies/study/${study.slug}/`)}>
-                <span class="hl-kicker hl-money">
-                  {rateIsUpTo(study.compensation) ? 'up to ' : ''}{usd(study.effectiveHourly as number)}/hr
-                </span>
-                <strong>{stripHtml(study.title)}</strong>
-                <span class="hl-meta">
-                  {study.tags.slice(0, 2).join(' · ') || 'Official study listing'}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div class="highlight-col highlight-research">
-        <div class="highlight-head">
-          <h3><Icon name="research" size={16} /> Top reads this week</h3>
-          <a href={url(base, 'research/')}>All →</a>
-        </div>
-        <ul class="highlight-list">
-          {topPapers.map((item) => (
-            <li>
-              <a href={url(base, `research/paper/${item.id}/`)}>
-                <span class="hl-kicker hl-research">
-                  {item.relevance} match · {item.research?.band ?? 'paper'}
-                </span>
-                <strong>{item.title}</strong>
-                <span class="hl-meta">
-                  {item.research?.journal ?? 'Preprint'}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  </section>
+  <script type="application/json" id="surprise-data" is:inline set:html={surpriseJson} />
 </Base>
+
+<script>
+  // Cross-engine live filter on Home
+  const grid = document.querySelector('[data-mix-grid]');
+  const pills = [...document.querySelectorAll<HTMLButtonElement>('[data-mix-filter]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-mix-card]')];
+  for (const pill of pills) {
+    pill.addEventListener('click', () => {
+      const f = pill.dataset.mixFilter ?? 'all';
+      for (const other of pills) other.classList.toggle('is-active', other === pill);
+      for (const card of cards) {
+        const tags = (card.dataset.tags ?? '').split(',');
+        card.hidden = f !== 'all' && !tags.includes(f);
+      }
+      grid?.classList.remove('mix-pop');
+      requestAnimationFrame(() => grid?.classList.add('mix-pop'));
+    });
+  }
+
+  // "Surprise me!" randomizer
+  const sBtn = document.querySelector<HTMLButtonElement>('[data-surprise-btn]');
+  const sBox = document.querySelector<HTMLElement>('[data-surprise-box]');
+  const sBadge = document.querySelector<HTMLElement>('[data-sr-badge]');
+  const sTitle = document.querySelector<HTMLElement>('[data-sr-title]');
+  const sMeta = document.querySelector<HTMLElement>('[data-sr-meta]');
+  const sHref = document.querySelector<HTMLAnchorElement>('[data-sr-href]');
+  let lastIdx = -1;
+  try {
+    const pool = JSON.parse(document.getElementById('surprise-data')?.textContent ?? '[]') as {
+      badge: string; kind: string; title: string; meta: string; href: string;
+    }[];
+    sBtn?.addEventListener('click', () => {
+      if (pool.length === 0 || !sBox || !sBadge || !sTitle || !sMeta || !sHref) return;
+      let idx = Math.floor(Math.random() * pool.length);
+      if (pool.length > 1 && idx === lastIdx) idx = (idx + 1) % pool.length;
+      lastIdx = idx;
+      const pick = pool[idx]!;
+      sBadge.className = `sr-badge srb-${pick.kind}`;
+      sBadge.textContent = pick.badge;
+      sTitle.textContent = pick.title;
+      sMeta.textContent = pick.meta;
+      sHref.href = pick.href;
+      sBox.hidden = false;
+      sBox.classList.remove('sr-pop');
+      requestAnimationFrame(() => sBox.classList.add('sr-pop'));
+    });
+  } catch {
+    /* ignore */
+  }
+</script>

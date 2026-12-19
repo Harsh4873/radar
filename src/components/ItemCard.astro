@@ -1,15 +1,9 @@
 ---
 /**
- * One feed card. The product's smallest complete unit.
- *
- * Same large-card layout as StudyCard: title + score, fact rows, chips, then
- * actions. Carries ranking metadata in data attributes so `src/client/feed.ts`
- * can filter and re-rank from local feedback without a round trip.
- *
- * The evidence rules this component is responsible for enforcing:
- *   - food tiers render differently and `mentioned` never says "free"
- *   - a raffle never renders as an amount of money
- *   - cancelled is struck through AND badged, never colour alone
+ * Radar 2.0 Feed Card:
+ *   - Campus: ticket-style date stamp square + category pill + concise facts
+ *   - Research: circular SVG score ring + visible stacked reason bar
+ * Preserves every data-* attribute and evidence-tier invariant.
  */
 import type { RadarItem } from '@/types.ts';
 import Icon from '@/components/Icon.astro';
@@ -30,21 +24,10 @@ import {
 interface Props {
   item: RadarItem;
   now: string;
-  /** Show the full reason list rather than the top few. */
   detailed?: boolean;
-  /**
-   * Whether this item is in the page's For You cut. Decided by the page,
-   * which knows the ranked order and the limit; see `tabsFor`.
-   */
   inForYou?: boolean;
-  /** Frozen digest line. Empty on ordinary feeds. */
   note?: string;
-  /** Digest pages list real links only. Save and Going need a live feed. */
   interactive?: boolean;
-  /**
-   * Hide this card in the server HTML. Research uses it so the pressed Top
-   * tab matches what is visible before JavaScript runs.
-   */
   concealed?: boolean;
 }
 
@@ -62,7 +45,9 @@ const detailHref =
 const scoreClass =
   research !== undefined ? `score-${research.band}` : campus?.category === 'companies' ? 'score-core' : 'score-methods';
 
-const reasons = detailed ? item.reasons : item.reasons.slice(0, 4);
+const reasons = detailed ? item.reasons : item.reasons.slice(0, 5);
+const positiveReasons = reasons.filter((r) => r.points > 0);
+const posTotal = Math.max(1, positiveReasons.reduce((sum, r) => sum + r.points, 0));
 
 const whenLabel =
   campus !== undefined
@@ -70,6 +55,27 @@ const whenLabel =
     : research?.publishedDate == null
       ? 'Date unknown'
       : `${formatDateTime(research.publishedDate)} · ${relative(research.publishedDate, now)}`;
+
+// Ticket date square for campus cards.
+let ticketDow = 'TBD';
+let ticketMon = '';
+let ticketDay = '—';
+let ticketTime = 'Open';
+if (campus?.startsAt) {
+  const d = new Date(campus.startsAt);
+  if (!Number.isNaN(d.getTime())) {
+    ticketDow = d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Chicago' });
+    ticketMon = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'America/Chicago' });
+    ticketDay = d.toLocaleDateString('en-US', { day: 'numeric', timeZone: 'America/Chicago' });
+    ticketTime = campus.isAllDay
+      ? 'All day'
+      : d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' });
+  }
+}
+
+// SVG ring geometry for research relevance score.
+const CIRC = 2 * Math.PI * 20;
+const ringOffset = CIRC - (Math.min(100, Math.max(0, item.relevance)) / 100) * CIRC;
 
 const distinctSources = [...new Set(item.sources.map((source) => source.source))];
 const intramural = campus !== undefined
@@ -94,13 +100,6 @@ const searchIndex = [
   ...(research?.authors.slice(0, 8).map((author) => author.name) ?? []),
 ].join(' ').toLocaleLowerCase();
 
-const where = campus?.location ?? null;
-const who = campus?.organizer ?? null;
-const journal = research?.journal ?? null;
-const authors = research === undefined || research.authors.length === 0
-  ? null
-  : research.authors.slice(0, 8).map((author) => author.name).join(', ')
-    + (research.authors.length > 8 ? ` +${research.authors.length - 8}` : '');
 const SOURCE_LABELS: Record<string, string> = {
   europepmc: 'Europe PMC',
   pubmed: 'PubMed',
@@ -121,13 +120,20 @@ const accentClass = campus !== undefined
   : research !== undefined
     ? `card-band-${research.band}`
     : '';
+const where = campus?.location ?? null;
+const who = campus?.organizer ?? null;
+const journal = research?.journal ?? null;
+const authors = research === undefined || research.authors.length === 0
+  ? null
+  : research.authors.slice(0, 5).map((author) => author.name).join(', ')
+    + (research.authors.length > 5 ? ` +${research.authors.length - 5}` : '');
 ---
 
 <li
   class:list={[
     'card',
     accentClass,
-    { 'event-card': campus !== undefined, 'is-cancelled': campus?.isCancelled === true },
+    { 'event-card': campus !== undefined, 'research-card': research !== undefined, 'is-cancelled': campus?.isCancelled === true },
   ]}
   data-item-id={item.id}
   data-relevance={item.relevance}
@@ -135,6 +141,7 @@ const accentClass = campus !== undefined
   data-tabs={tabsFor(item, inForYou, now).join(',')}
   data-first-seen={item.firstSeen}
   data-starts-at={campus?.startsAt ?? ''}
+  data-day-key={campus !== undefined ? campusDayKey(campus.startsAt) : ''}
   data-category={campus?.category ?? ''}
   data-organizer={(campus?.organizer ?? '').toLocaleLowerCase()}
   data-interests={interestIds.join(',')}
@@ -142,182 +149,176 @@ const accentClass = campus !== undefined
   hidden={concealed ? true : undefined}
 >
   <div class="card-top">
-    <div>
+    {campus !== undefined && (
+      <div class:list={['ticket-date', `td-${campus.category}`]} aria-hidden="true">
+        <span class="td-dow">{ticketDow}</span>
+        <strong class="td-day">{ticketDay}</strong>
+        <span class="td-mon">{ticketMon || 'TBD'}</span>
+      </div>
+    )}
+
+    <div class="card-title-col">
       <p class="card-kicker">
-        {campus !== undefined && <span class="badge badge-category">{CATEGORY_LABELS[campus.category]}</span>}
+        {campus !== undefined && <span class:list={['badge', `cat-pill-${campus.category}`]}>{CATEGORY_LABELS[campus.category]}</span>}
         {intramural && <span class="badge badge-intramural">Intramural</span>}
         {item.status === 'new' && <span class="badge badge-new">New</span>}
         {item.status === 'updated' && <span class="badge badge-updated">Updated</span>}
         {campus?.isCancelled === true && <span class="badge badge-cancelled">Cancelled</span>}
         {research !== undefined && <span class:list={['badge', `badge-${research.band}`]}>{research.band}</span>}
         {research?.kind === 'preprint' && <span class="badge badge-adjacent">Preprint</span>}
-        {isZenodoTool && <span class="badge badge-tool">Software tool</span>}
-        {research?.lifecycle.publishedDoi != null && <span class="badge badge-methods">Now published</span>}
-        {research?.isOpenAccess === true && <span class="badge badge-methods">Open access</span>}
+        {isZenodoTool && <span class="badge badge-tool">Software</span>}
+        {research?.lifecycle.publishedDoi != null && <span class="badge badge-methods">Published</span>}
+        {research?.isOpenAccess === true && <span class="badge badge-methods">OA</span>}
         {campus?.isOnline === true && <span class="badge">Online</span>}
         <span class="badge badge-tracked">Tracked</span>
-        <span class="badge badge-new-visit">New since visit</span>
-        {
-          campus !== undefined && campus.food.confidence !== 'none' && (
-            <span class:list={['food', `food-${campus.food.confidence}`]} title={campus.food.evidence ?? undefined}>
-              {FOOD_LABELS[campus.food.confidence]}
-              {campus.food.items.length > 0 && <>: {campus.food.items.slice(0, 3).join(', ')}</>}
-            </span>
-          )
-        }
-        {
-          campus?.compensationUsd != null && campus.compensationUsd > 0 && (
-            <span class="badge pay">${campus.compensationUsd}</span>
-          )
-        }
-        {
-          campus?.compensation != null && campus.compensationUsd === null && (
-            <span class="badge chance">{campus.compensation.slice(0, 40)}</span>
-          )
-        }
+        <span class="badge badge-new-visit">New visit</span>
+        {campus !== undefined && campus.food.confidence !== 'none' && (
+          <span class:list={['food', `food-${campus.food.confidence}`]} title={campus.food.evidence ?? undefined}>
+            {FOOD_LABELS[campus.food.confidence]}
+            {campus.food.items.length > 0 && <>: {campus.food.items.slice(0, 2).join(', ')}</>}
+          </span>
+        )}
       </p>
       <h3 class="card-title">
         <a href={detailHref}>{item.title}</a>
       </h3>
     </div>
-    <div class:list={['score', scoreClass, campus !== undefined && !detailed && 'sr-only']}>
-      <b data-score>{item.relevance}</b>
-      <span>match</span>
-      <span class="score-bar" aria-hidden="true"><i style={`width:${Math.min(100, Math.max(8, item.relevance))}%`}></i></span>
+
+    <div class:list={['score', 'score-ring-wrap', scoreClass, campus !== undefined && !detailed && 'sr-only']}>
+      {research !== undefined || detailed ? (
+        <>
+          <svg viewBox="0 0 48 48" class="score-ring-svg" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" class="ring-track" />
+            <circle
+              cx="24"
+              cy="24"
+              r="20"
+              class="ring-fill"
+              stroke-dasharray={CIRC.toFixed(1)}
+              stroke-dashoffset={ringOffset.toFixed(1)}
+            />
+          </svg>
+          <b data-score>{item.relevance}</b>
+        </>
+      ) : (
+        <>
+          <b data-score>{item.relevance}</b>
+          <span>match</span>
+        </>
+      )}
     </div>
   </div>
 
   {note.length > 0 && <p class="card-meta">That week: {note}</p>}
-
   {item.summary.length > 0 && <p class="card-summary">{item.summary}</p>}
 
   <dl class="facts">
     <div>
-      <dt><Icon name="calendar" size={14} /><span>When</span></dt>
-      <dd>{whenLabel}</dd>
+      <dt><Icon name="clock" size={14} /><span>When</span></dt>
+      <dd>{campus !== undefined ? `${ticketTime} · ${whenLabel}` : whenLabel}</dd>
     </div>
-    {
-      where !== null && (
-        <div>
-          <dt><Icon name="map-pin" size={14} /><span>Where</span></dt>
-          <dd>{where}</dd>
-        </div>
-      )
-    }
-    {
-      who !== null && (
-        <div>
-          <dt><Icon name="users" size={14} /><span>Who</span></dt>
-          <dd>{who}</dd>
-        </div>
-      )
-    }
-    {
-      journal !== null && (
-        <div>
-          <dt><Icon name="book" size={14} /><span>{isZenodoTool ? 'Repo' : 'Journal'}</span></dt>
-          <dd>{journal}</dd>
-        </div>
-      )
-    }
-    {
-      authors !== null && (
-        <div>
-          <dt><Icon name="users" size={14} /><span>Authors</span></dt>
-          <dd>{authors}</dd>
-        </div>
-      )
-    }
-    {
-      campus !== undefined && campus.seriesCount > 1 && (
-        <div>
-          <dt><Icon name="clock" size={14} /><span>Sessions</span></dt>
-          <dd>{campus.seriesCount}</dd>
-        </div>
-      )
-    }
+    {where !== null && (
+      <div>
+        <dt><Icon name="map-pin" size={14} /><span>Where</span></dt>
+        <dd>{where}</dd>
+      </div>
+    )}
+    {who !== null && (
+      <div>
+        <dt><Icon name="users" size={14} /><span>Host</span></dt>
+        <dd>{who}</dd>
+      </div>
+    )}
+    {journal !== null && (
+      <div>
+        <dt><Icon name="book" size={14} /><span>{isZenodoTool ? 'Repo' : 'Journal'}</span></dt>
+        <dd>{journal}</dd>
+      </div>
+    )}
+    {authors !== null && (
+      <div>
+        <dt><Icon name="users" size={14} /><span>Authors</span></dt>
+        <dd>{authors}</dd>
+      </div>
+    )}
   </dl>
 
-  {
-    reasons.length > 0 && (
-      <details class="ranking-details" open={detailed}>
-        <summary>Why this is on Radar</summary>
-        <ul class="reasons">
-          {reasons.map((entry) => (
-            <li class:list={['reason', { 'is-negative': entry.points < 0 }]}>
-              <b>
-                {entry.points > 0 ? '+' : ''}
-                {entry.points}
-              </b>
-              {entry.label}
-            </li>
-          ))}
-        </ul>
-      </details>
-    )
-  }
+  {research !== undefined && positiveReasons.length > 0 && (
+    <div class="reason-stack-bar" aria-hidden="true">
+      {positiveReasons.map((entry) => (
+        <i
+          class={`rsb-${entry.signal}`}
+          style={`flex:${entry.points / posTotal}`}
+          title={`+${entry.points} ${entry.label}`}
+        ></i>
+      ))}
+    </div>
+  )}
 
-  {
-    distinctSources.length > 1 && (
-      <details class="sources">
-        <summary>{distinctSources.length} sources confirm this</summary>
-        <ul>
-          {item.sources.map((source) => (
-            <li>
-              <a href={source.url} rel="noopener external">
-                {SOURCE_LABELS[source.source] ?? source.source}
-              </a>
-              {source.channel != null && <> · {source.channel}</>}
-            </li>
-          ))}
-        </ul>
-      </details>
-    )
-  }
+  {reasons.length > 0 && (
+    <details class="ranking-details" open={detailed || (research !== undefined && !concealed)}>
+      <summary>{research !== undefined ? 'Why Radar ranked this' : 'Why this is on Radar'}</summary>
+      <ul class="reasons">
+        {reasons.map((entry) => (
+          <li class:list={['reason', { 'is-negative': entry.points < 0 }]}>
+            <b>{entry.points > 0 ? '+' : ''}{entry.points}</b>
+            {entry.label}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
+
+  {distinctSources.length > 1 && (
+    <details class="sources">
+      <summary>{distinctSources.length} sources confirm</summary>
+      <ul>
+        {item.sources.map((source) => (
+          <li>
+            <a href={source.url} rel="noopener external">{SOURCE_LABELS[source.source] ?? source.source}</a>
+            {source.channel != null && <> · {source.channel}</>}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
 
   <div class="actions">
     <a class="action action-primary" href={item.url} rel="noopener external">
-      {campus !== undefined ? 'View event' : 'Open paper'}
+      {campus !== undefined ? 'Open' : 'Read'}
+      <Icon name="external" size={14} />
     </a>
-    {
-      research?.openAccessUrl != null && (
-        <a class="action" href={research.openAccessUrl} rel="noopener external">
-          Full text
-        </a>
-      )
-    }
-    {
-      interactive && (
-        <button
-          class="action"
-          type="button"
-          data-action="save"
-          aria-pressed="false"
-          aria-label={campus !== undefined ? `Interested in ${item.title}` : `Save ${item.title}`}
-        >
-          {campus !== undefined ? 'Interested' : 'Save'}
-        </button>
-      )
-    }
-    {
-      interactive && campus !== undefined && (
-        <button class="action" type="button" data-action="attend" aria-pressed="false" aria-label={`Going to ${item.title}`}>Going</button>
-      )
-    }
-    <a class="action action-quiet" href={detailHref} aria-label={`Details for ${item.title}`}>Details</a>
-    {
-      interactive && (
-        <details class="card-menu">
-          <summary class="action action-quiet" aria-label={`More actions for ${item.title}`}>More</summary>
-          <div class="card-menu-popover">
-            <button class="action" type="button" data-action="track" aria-pressed="false">Track changes</button>
-            <button class="action" type="button" data-action="more">More like this</button>
-            <button class="action" type="button" data-action="less">Not for me</button>
-            <button class="action" type="button" data-action="copy-link">Copy link</button>
-            <button class="action" type="button" data-action="dismiss" aria-pressed="false">Dismiss</button>
-          </div>
-        </details>
-      )
-    }
+    {interactive && (
+      <button
+        class="action"
+        type="button"
+        data-action="save"
+        aria-pressed="false"
+        aria-label={campus !== undefined ? `Interested in ${item.title}` : `Save ${item.title}`}
+      >
+        <Icon name="bookmark" size={14} />
+        <span>{campus !== undefined ? 'Interested' : 'Save'}</span>
+      </button>
+    )}
+    {interactive && campus !== undefined && (
+      <button class="action" type="button" data-action="attend" aria-pressed="false" aria-label={`Going to ${item.title}`}>
+        <Icon name="check" size={14} />
+        <span>Going</span>
+      </button>
+    )}
+    <button class="action action-quiet" type="button" data-preview aria-label={`Preview ${item.title}`}>Preview</button>
+    {interactive && (
+      <details class="card-menu">
+        <summary class="action action-quiet" aria-label={`More actions for ${item.title}`}>•••</summary>
+        <div class="card-menu-popover">
+          <a class="action" href={detailHref}>Full details</a>
+          <button class="action" type="button" data-action="track" aria-pressed="false">Track changes</button>
+          <button class="action" type="button" data-action="more">More like this</button>
+          <button class="action" type="button" data-action="less">Not for me</button>
+          <button class="action" type="button" data-action="copy-link">Copy link</button>
+          <button class="action" type="button" data-action="dismiss" aria-pressed="false">Dismiss</button>
+        </div>
+      </details>
+    )}
   </div>
 </li>

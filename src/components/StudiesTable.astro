@@ -1,0 +1,118 @@
+---
+/**
+ * Compact sortable comparison table view for Studies.
+ * Complements Cards and Deck mode so comparing 20+ studies takes 2 seconds.
+ */
+import { rateIsUpTo, scaledStudyTotal, usd } from '@/studies/money-display.ts';
+import { stripHtml } from '@/studies/html.ts';
+import type { StudyRecord } from '@/studies/types.ts';
+
+interface Props {
+  studies: readonly StudyRecord[];
+  base: string;
+}
+
+const { studies, base } = Astro.props;
+---
+
+<section class="studies-table-wrap" data-studies-table hidden>
+  <div class="table-scroll">
+    <table class="compare-table" data-sortable-table>
+      <thead>
+        <tr>
+          <th scope="col"><button type="button" data-sort-col="title">Study ↕</button></th>
+          <th scope="col"><button type="button" data-sort-col="rate">$/hr ↕</button></th>
+          <th scope="col"><button type="button" data-sort-col="total">Total ↕</button></th>
+          <th scope="col"><button type="button" data-sort-col="hours">Time ↕</button></th>
+          <th scope="col">Format</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {studies.map((s) => {
+          const scaled = scaledStudyTotal(s.compensation, s.duration);
+          const total = scaled ?? s.compensation.guaranteedMax ?? s.compensation.guaranteedMin;
+          const hrs = s.duration.totalHoursMax ?? s.duration.totalHoursMin;
+          const hasRate = typeof s.effectiveHourly === 'number' && s.effectiveHourly > 0;
+          const online = s.tags.includes('online');
+          const inperson = s.tags.includes('in-person');
+          const fmt = online && inperson ? 'Hybrid' : online ? 'Online' : inperson ? 'In person' : '—';
+          return (
+            <tr
+              data-study-row
+              data-study-id={s.id}
+              data-title={stripHtml(s.title).toLowerCase()}
+              data-rate={s.effectiveHourly ?? -1}
+              data-total={total ?? -1}
+              data-hours={hrs ?? 9999}
+            >
+              <td>
+                <a class="tbl-title" href={`${base}studies/study/${s.slug}/`}>{stripHtml(s.title)}</a>
+              </td>
+              <td>
+                {hasRate ? (
+                  <span class="tbl-rate">{rateIsUpTo(s.compensation) ? '≤ ' : ''}{usd(s.effectiveHourly!)}/hr</span>
+                ) : s.compensation.raffleOnly ? (
+                  <span class="badge chance">Drawing</span>
+                ) : s.effectiveHourly === 0 ? (
+                  <span class="tbl-muted">Unpaid</span>
+                ) : (
+                  <span class="tbl-muted">Unknown</span>
+                )}
+              </td>
+              <td class="tbl-num">{total !== null && total > 0 ? `${!scaled && s.compensation.guaranteedMin === null ? '≤ ' : ''}${usd(total)}` : '—'}</td>
+              <td class="tbl-num">{hrs !== null && hrs > 0 ? (hrs < 1 ? `${Math.round(hrs * 60)}m` : `${Math.round(hrs * 10) / 10}h`) : '—'}</td>
+              <td>{fmt}</td>
+              <td><span class:list={['badge', `badge-${s.staleness}`]}>{s.staleness}</span></td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  for (const table of document.querySelectorAll<HTMLTableElement>('[data-sortable-table]')) {
+    const tbody = table.querySelector('tbody');
+    if (!tbody) continue;
+    let activeCol = 'rate';
+    let desc = true;
+    for (const btn of table.querySelectorAll<HTMLButtonElement>('[data-sort-col]')) {
+      btn.addEventListener('click', () => {
+        const col = btn.dataset.sortCol ?? 'rate';
+        if (activeCol === col) desc = !desc;
+        else { activeCol = col; desc = col !== 'title' && col !== 'hours'; }
+        const rows = [...tbody.querySelectorAll<HTMLTableRowElement>('tr')];
+        rows.sort((a, b) => {
+          if (col === 'title') {
+            return (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '') * (desc ? -1 : 1);
+          }
+          const av = Number(a.dataset[col] ?? 0);
+          const bv = Number(b.dataset[col] ?? 0);
+          return (av - bv) * (desc ? -1 : 1);
+        });
+        for (const r of rows) tbody.appendChild(r);
+      });
+    }
+
+    const syncTableRows = (): void => {
+      const visibleIds = new Set(
+        [...document.querySelectorAll<HTMLElement>('#section-ranked [data-study]:not([hidden]), #section-unrated [data-study]:not([hidden])')]
+          .map((el) => el.dataset.id ?? ''),
+      );
+      for (const row of tbody.querySelectorAll<HTMLTableRowElement>('tr[data-study-row]')) {
+        row.hidden = !visibleIds.has(row.dataset.studyId ?? '');
+      }
+    };
+    const resultsRoot = document.getElementById('results');
+    if (resultsRoot) {
+      new MutationObserver(syncTableRows).observe(resultsRoot, {
+        attributes: true,
+        attributeFilter: ['hidden'],
+        subtree: true,
+      });
+    }
+    syncTableRows();
+  }
+</script>

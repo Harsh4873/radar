@@ -1,0 +1,257 @@
+---
+/**
+ * Tactile swipe-card Discovery Deck mode shared by Campus, Studies, & Research.
+ * Reads the currently visible feed cards so every active filter carries over.
+ */
+import Icon from '@/components/Icon.astro';
+
+interface Props {
+  kind: 'campus' | 'studies' | 'research';
+}
+
+const { kind } = Astro.props;
+const rightLabel = kind === 'campus' ? 'Going' : kind === 'research' ? 'Track' : 'Save';
+---
+
+<section class="deck-stage" data-deck-stage data-deck-kind={kind} hidden>
+  <div class="deck-topbar">
+    <span class="deck-counter" data-deck-counter>1 / 1</span>
+    <span class="deck-hint">Swipe or use ← / ↓ / → keys</span>
+    <button type="button" class="action action-quiet" data-deck-undo disabled>Undo</button>
+  </div>
+
+  <div class="deck-progress" aria-hidden="true"><i data-deck-bar style="width:0%"></i></div>
+
+  <div class="deck-viewport">
+    <article class="deck-card" data-deck-card>
+      <div class="deck-stamp stamp-left" data-stamp-left>Skip</div>
+      <div class="deck-stamp stamp-right" data-stamp-right>{rightLabel}</div>
+      <div class="deck-card-inner" data-deck-content></div>
+    </article>
+
+    <div class="deck-done" data-deck-done hidden>
+      <p class="deck-done-badge">All caught up</p>
+      <h3>You flipped through this whole view.</h3>
+      <p>Switch back to Cards or change a filter to explore more listings.</p>
+      <button type="button" class="action action-primary" data-deck-restart>Start over</button>
+    </div>
+  </div>
+
+  <div class="deck-controls" role="group" aria-label="Deck actions">
+    <button type="button" class="deck-btn deck-skip" data-deck-skip aria-label="Skip">
+      <Icon name="x" size={22} />
+      <span>Skip</span>
+    </button>
+    <button type="button" class="deck-btn deck-save" data-deck-save aria-label="Save for later">
+      <Icon name="bookmark" size={20} />
+      <span>Save</span>
+    </button>
+    <button type="button" class="deck-btn deck-go" data-deck-go aria-label={rightLabel}>
+      <Icon name="check" size={22} />
+      <span>{rightLabel}</span>
+    </button>
+  </div>
+</section>
+
+<script>
+  for (const stage of document.querySelectorAll<HTMLElement>('[data-deck-stage]')) {
+    const kind = stage.dataset.deckKind ?? 'campus';
+    const cardEl = stage.querySelector<HTMLElement>('[data-deck-card]');
+    const contentEl = stage.querySelector<HTMLElement>('[data-deck-content]');
+    const doneEl = stage.querySelector<HTMLElement>('[data-deck-done]');
+    const counterEl = stage.querySelector<HTMLElement>('[data-deck-counter]');
+    const barEl = stage.querySelector<HTMLElement>('[data-deck-bar]');
+    const undoBtn = stage.querySelector<HTMLButtonElement>('[data-deck-undo]');
+    const skipBtn = stage.querySelector<HTMLButtonElement>('[data-deck-skip]');
+    const saveBtn = stage.querySelector<HTMLButtonElement>('[data-deck-save]');
+    const goBtn = stage.querySelector<HTMLButtonElement>('[data-deck-go]');
+    const restartBtn = stage.querySelector<HTMLButtonElement>('[data-deck-restart]');
+
+    let deck: HTMLElement[] = [];
+    let index = 0;
+    const history: number[] = [];
+
+    function collectCards(): HTMLElement[] {
+      const selector = kind === 'studies'
+        ? '#section-ranked [data-study]:not([hidden]), #section-unrated [data-study]:not([hidden])'
+        : '[data-feed] [data-item-id]:not([hidden])';
+      return [...document.querySelectorAll<HTMLElement>(selector)].slice(0, 60);
+    }
+
+    function render(): void {
+      if (!cardEl || !contentEl || !doneEl || !counterEl || !barEl) return;
+      if (index >= deck.length) {
+        cardEl.hidden = true;
+        doneEl.hidden = false;
+        counterEl.textContent = `${deck.length} / ${deck.length}`;
+        barEl.style.width = '100%';
+        return;
+      }
+      doneEl.hidden = true;
+      cardEl.hidden = false;
+      cardEl.style.transform = '';
+      cardEl.classList.remove('is-drag-left', 'is-drag-right');
+
+      const src = deck[index]!;
+      const titleLink = src.querySelector<HTMLAnchorElement>('.card-title a');
+      const badges = [...src.querySelectorAll<HTMLElement>('.card-kicker .badge, .card-kicker .food')]
+        .filter((b) => getComputedStyle(b).display !== 'none')
+        .slice(0, 4);
+      const summary = src.querySelector<HTMLElement>('.card-summary')?.textContent?.trim() ?? '';
+      const rateVal = src.querySelector<HTMLElement>('.rate-value')?.textContent?.trim();
+      const rateUnit = src.querySelector<HTMLElement>('.rate-unit')?.textContent?.trim();
+      const scoreText = src.querySelector<HTMLElement>('[data-score]')?.textContent?.trim();
+      const facts = [...src.querySelectorAll('.facts > div')].slice(0, 4);
+
+      contentEl.replaceChildren();
+      const top = document.createElement('div');
+      top.className = 'dc-top';
+      const badgeRow = document.createElement('div');
+      badgeRow.className = 'dc-badges';
+      for (const b of badges) {
+        const clone = document.createElement('span');
+        clone.className = b.className;
+        clone.textContent = b.textContent?.trim() ?? '';
+        badgeRow.appendChild(clone);
+      }
+      top.appendChild(badgeRow);
+      if (rateVal) {
+        const pill = document.createElement('span');
+        pill.className = 'dc-hero-num dc-num-money';
+        pill.textContent = rateUnit ? `${rateVal} ${rateUnit}` : rateVal;
+        top.appendChild(pill);
+      } else if (scoreText && !src.querySelector('.score.sr-only')) {
+        const pill = document.createElement('span');
+        pill.className = 'dc-hero-num dc-num-research';
+        pill.textContent = `${scoreText} match`;
+        top.appendChild(pill);
+      }
+      contentEl.appendChild(top);
+
+      const h3 = document.createElement('h3');
+      h3.className = 'dc-title';
+      const a = document.createElement('a');
+      a.href = titleLink?.href ?? '#';
+      a.textContent = titleLink?.textContent?.trim() ?? '';
+      h3.appendChild(a);
+      contentEl.appendChild(h3);
+
+      if (summary) {
+        const p = document.createElement('p');
+        p.className = 'dc-summary';
+        p.textContent = summary;
+        contentEl.appendChild(p);
+      }
+
+      if (facts.length > 0) {
+        const dl = document.createElement('dl');
+        dl.className = 'dc-facts';
+        for (const f of facts) {
+          const dt = f.querySelector('dt')?.textContent?.trim() ?? '';
+          const dd = f.querySelector('dd')?.textContent?.trim() ?? '';
+          if (!dt || !dd) continue;
+          const row = document.createElement('div');
+          const dtEl = document.createElement('dt');
+          dtEl.textContent = dt;
+          const ddEl = document.createElement('dd');
+          ddEl.textContent = dd;
+          row.append(dtEl, ddEl);
+          dl.appendChild(row);
+        }
+        contentEl.appendChild(dl);
+      }
+
+      counterEl.textContent = `${index + 1} / ${deck.length}`;
+      barEl.style.width = `${Math.round(((index + 1) / Math.max(1, deck.length)) * 100)}%`;
+      if (undoBtn) undoBtn.disabled = history.length === 0;
+    }
+
+    function advance(action: 'skip' | 'save' | 'go'): void {
+      const src = deck[index];
+      if (!src) return;
+      if (action === 'save') {
+        src.querySelector<HTMLButtonElement>('[data-action="save"], [data-study-action="save"]')?.click();
+      } else if (action === 'go') {
+        const sel = kind === 'campus'
+          ? '[data-action="attend"]'
+          : kind === 'research'
+            ? '[data-action="track"]'
+            : '[data-study-action="save"]';
+        src.querySelector<HTMLButtonElement>(sel)?.click();
+      }
+      history.push(index);
+      index += 1;
+      if (cardEl) {
+        cardEl.style.transform = action === 'skip'
+          ? 'translateX(-110%) rotate(-12deg)'
+          : 'translateX(110%) rotate(12deg)';
+        cardEl.style.opacity = '0';
+        setTimeout(() => {
+          cardEl.style.opacity = '';
+          render();
+        }, 180);
+      } else {
+        render();
+      }
+    }
+
+    const rebuild = (): void => {
+      deck = collectCards();
+      index = 0;
+      history.length = 0;
+      render();
+    };
+
+    stage.addEventListener('radar:deck-open', rebuild);
+    skipBtn?.addEventListener('click', () => advance('skip'));
+    saveBtn?.addEventListener('click', () => advance('save'));
+    goBtn?.addEventListener('click', () => advance('go'));
+    undoBtn?.addEventListener('click', () => {
+      const prev = history.pop();
+      if (prev !== undefined) {
+        index = prev;
+        render();
+      }
+    });
+    restartBtn?.addEventListener('click', rebuild);
+
+    // Real pointer swipe physics!
+    let startX = 0;
+    let dragging = false;
+    cardEl?.addEventListener('pointerdown', (e) => {
+      if ((e.target as Element).closest('a, button')) return;
+      startX = e.clientX;
+      dragging = true;
+      cardEl.setPointerCapture(e.pointerId);
+    });
+    cardEl?.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      cardEl.style.transform = `translateX(${dx}px) rotate(${dx * 0.04}deg)`;
+      cardEl.classList.toggle('is-drag-left', dx < -45);
+      cardEl.classList.toggle('is-drag-right', dx > 45);
+    });
+    const endDrag = (e: PointerEvent): void => {
+      if (!dragging) return;
+      dragging = false;
+      const dx = e.clientX - startX;
+      if (dx < -90) advance('skip');
+      else if (dx > 90) advance('go');
+      else if (cardEl) {
+        cardEl.style.transform = '';
+        cardEl.classList.remove('is-drag-left', 'is-drag-right');
+      }
+    };
+    cardEl?.addEventListener('pointerup', endDrag);
+    cardEl?.addEventListener('pointercancel', endDrag);
+
+    document.addEventListener('keydown', (e) => {
+      if (stage.hidden) return;
+      const active = document.activeElement;
+      if (active instanceof HTMLInputElement || active instanceof HTMLSelectElement || active instanceof HTMLTextAreaElement) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); advance('skip'); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); advance('save'); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); advance('go'); }
+    });
+  }
+</script>

@@ -1,0 +1,161 @@
+---
+/**
+ * Signature animated Radar Scope for the Home hero.
+ * Plots real live Campus events, Studies, and Research papers as interactive
+ * blips; hovering or tapping any blip previews the real listing below.
+ */
+import type { RadarItem } from '@/types.ts';
+import type { StudyRecord } from '@/studies/types.ts';
+import { usd } from '@/studies/money-display.ts';
+import { stripHtml } from '@/studies/html.ts';
+import { url } from '@/lib/view.ts';
+
+interface Props {
+  campusItems: readonly RadarItem[];
+  researchItems: readonly RadarItem[];
+  topStudies: readonly StudyRecord[];
+  base: string;
+}
+
+interface Blip {
+  x: number;
+  y: number;
+  kind: 'campus' | 'studies' | 'research';
+  badge: string;
+  title: string;
+  meta: string;
+  href: string;
+}
+
+const { campusItems, researchItems, topStudies, base } = Astro.props;
+
+// Deterministic ring placement so builds never churn and blips stay balanced.
+function polar(angleDeg: number, radius: number): { x: number; y: number } {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return {
+    x: Math.round((150 + Math.cos(rad) * radius) * 10) / 10,
+    y: Math.round((150 + Math.sin(rad) * radius) * 10) / 10,
+  };
+}
+
+const blips: Blip[] = [
+  ...campusItems.slice(0, 4).map((item, idx) => ({
+    ...polar(28 + idx * 78, 44 + (idx % 2) * 38),
+    kind: 'campus' as const,
+    badge: 'Campus',
+    title: item.title,
+    meta: item.campus?.location ?? 'Texas A&M',
+    href: url(base, `campus/event/${item.id}/`),
+  })),
+  ...topStudies.slice(0, 4).map((study, idx) => ({
+    ...polar(65 + idx * 82, 56 + ((idx + 1) % 2) * 44),
+    kind: 'studies' as const,
+    badge: study.effectiveHourly !== null ? `${usd(study.effectiveHourly)}/hr` : 'Study',
+    title: stripHtml(study.title),
+    meta: study.tags.includes('online') ? 'Online study' : 'In-person study',
+    href: url(base, `studies/study/${study.slug}/`),
+  })),
+  ...researchItems.slice(0, 4).map((item, idx) => ({
+    ...polar(12 + idx * 88, 72 + (idx % 2) * 42),
+    kind: 'research' as const,
+    badge: `${item.relevance} match`,
+    title: item.title,
+    meta: item.research?.journal ?? 'Preprint',
+    href: url(base, `research/paper/${item.id}/`),
+  })),
+];
+
+const featured = blips[0];
+---
+
+<div class="radar-scope-card" data-radar-scope>
+  <div class="radar-scope-top">
+    <span class="scope-live-label"><i aria-hidden="true"></i> Live signal scan</span>
+    <div class="scope-legend" aria-hidden="true">
+      <span class="leg-campus">Campus</span>
+      <span class="leg-studies">Studies</span>
+      <span class="leg-research">Research</span>
+    </div>
+  </div>
+
+  <div class="radar-scope-wrap">
+    <svg class="radar-svg" viewBox="0 0 300 300" role="img" aria-label="Interactive Radar signal map of top items">
+      <defs>
+        <linearGradient id="sweep-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff5e3a" stop-opacity="0.32" />
+          <stop offset="50%" stop-color="#7c3aed" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#00b87c" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <circle cx="150" cy="150" r="126" class="scope-ring" />
+      <circle cx="150" cy="150" r="90" class="scope-ring" />
+      <circle cx="150" cy="150" r="54" class="scope-ring" />
+      <line x1="24" y1="150" x2="276" y2="150" class="scope-axis" />
+      <line x1="150" y1="24" x2="150" y2="276" class="scope-axis" />
+      <g class="scope-sweep">
+        <path d="M150,150 L150,24 A126,126 0 0,1 262,92 Z" fill="url(#sweep-grad)" />
+      </g>
+      <circle cx="150" cy="150" r="6" class="scope-core" />
+      {blips.map((blip, index) => (
+        <g
+          class:list={['scope-blip', `blip-${blip.kind}`, index === 0 && 'is-active']}
+          transform={`translate(${blip.x}, ${blip.y})`}
+          tabindex="0"
+          role="button"
+          aria-label={`${blip.badge}: ${blip.title}`}
+          data-scope-blip
+          data-badge={blip.badge}
+          data-kind={blip.kind}
+          data-title={blip.title}
+          data-meta={blip.meta}
+          data-href={blip.href}
+        >
+          <circle r="13" class="blip-halo" />
+          <circle r="6" class="blip-dot" />
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  {featured !== undefined && (
+    <a class="scope-spotlight" href={featured.href} data-scope-spotlight>
+      <span class:list={['scope-badge', `sb-${featured.kind}`]} data-scope-badge>{featured.badge}</span>
+      <strong data-scope-title>{featured.title}</strong>
+      <span class="scope-meta" data-scope-meta>{featured.meta} · Tap any dot to preview →</span>
+    </a>
+  )}
+</div>
+
+<script>
+  for (const scope of document.querySelectorAll<HTMLElement>('[data-radar-scope]')) {
+    const blips = [...scope.querySelectorAll<SVGGElement>('[data-scope-blip]')];
+    const spot = scope.querySelector<HTMLAnchorElement>('[data-scope-spotlight]');
+    const badgeEl = scope.querySelector<HTMLElement>('[data-scope-badge]');
+    const titleEl = scope.querySelector<HTMLElement>('[data-scope-title]');
+    const metaEl = scope.querySelector<HTMLElement>('[data-scope-meta]');
+    if (!spot || !badgeEl || !titleEl || !metaEl) continue;
+
+    const activate = (blip: SVGGElement): void => {
+      for (const other of blips) other.classList.remove('is-active');
+      blip.classList.add('is-active');
+      const kind = blip.dataset.kind ?? 'campus';
+      badgeEl.className = `scope-badge sb-${kind}`;
+      badgeEl.textContent = blip.dataset.badge ?? '';
+      titleEl.textContent = blip.dataset.title ?? '';
+      metaEl.textContent = `${blip.dataset.meta ?? ''} · Open listing →`;
+      spot.href = blip.dataset.href ?? '#';
+    };
+
+    for (const blip of blips) {
+      blip.addEventListener('pointerenter', () => activate(blip));
+      blip.addEventListener('focus', () => activate(blip));
+      blip.addEventListener('click', () => activate(blip));
+      blip.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate(blip);
+        }
+      });
+    }
+  }
+</script>

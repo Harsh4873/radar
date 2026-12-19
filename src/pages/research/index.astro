@@ -1,18 +1,16 @@
 ---
 /**
- * /radar/research - the ResearchRadar feed.
- *
- * Opens with the tally, proportional funnel bar, and transparent counts.
- * Every item is rendered once; tabs and search filter client-side.
+ * /radar/research - Literature Lab with band tiles, score rings, compact mode, & deck.
  */
 import Base from '@/layouts/Base.astro';
+import DeckExplorer from '@/components/DeckExplorer.astro';
 import DiscoveryControls from '@/components/DiscoveryControls.astro';
+import Icon from '@/components/Icon.astro';
 import ItemCard from '@/components/ItemCard.astro';
 import { fetchedAt, now, research } from '@/lib/data.ts';
 import { RESEARCH_TABS, byBand, forYou, recentlyAdded, totalReadingMinutes, url } from '@/lib/view.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/*$/, '/');
-
 const items = research.items;
 const core = byBand(items, 'core');
 const adjacent = byBand(items, 'adjacent');
@@ -21,87 +19,91 @@ const top = forYou(items);
 const forYouIds = new Set(top.map((item) => item.id));
 const fresh = recentlyAdded(items, now, 7);
 const toolsCount = items.filter((item) => item.sources.some((s) => s.source === 'zenodo')).length;
+const preprintCount = items.filter((item) => item.research?.kind === 'preprint').length;
 
 const preprintChanges = research.diff.changes.filter(
   (change) => change.kind === 'preprint-revised' || change.kind === 'preprint-published',
 );
-
 const matchedPct = research.scanned > 0 ? Math.max(4, Math.round((items.length / research.scanned) * 100)) : 0;
 const topPct = items.length > 0 ? Math.max(4, Math.round((top.length / items.length) * 100)) : 0;
 ---
 
 <Base
-  title="ResearchRadar"
-  description="Papers and bioinformatics tools ranked against a transparent, published research scope with every reason shown."
+  title="Research — radar"
+  description="Papers and open-source tools ranked transparently with score rings and stacked signal bars."
   engine="research"
   fetchedAt={fetchedAt}
   current="research"
   layout="wide"
 >
-  <section class="home-hero research-hero">
-    <div>
-      <p class="eyebrow">ResearchRadar · 9 public sources</p>
-      <h1>Papers that match the published scope.</h1>
-      <p class="home-hero-lede">
-        {research.scanned} candidates scanned across Europe PMC, PubMed, bioRxiv, medRxiv, OpenAlex,
-        arXiv, DOAJ, and Zenodo. {items.length} matched; {top.length} cleared the Top bar
-        (~{totalReadingMinutes(top)} min to read all).
+  <section class="page-hero ph-research">
+    <div class="ph-copy">
+      <p class="ph-eyebrow">ResearchRadar · 9 public sources incl. DOAJ &amp; Zenodo</p>
+      <h1>Signal over noise in literature.</h1>
+      <p class="ph-lede">
+        {research.scanned} scanned → {items.length} matched ({matchedPct}%) → {top.length} Top picks
+        ({topPct}%, ~{totalReadingMinutes(top)} min total read). Every point is shown on the card.
       </p>
-      <div class="funnel-strip" aria-label="Filtering funnel">
-        <div class="funnel-step">
-          <span class="funnel-meta"><strong>{research.scanned}</strong> scanned</span>
-          <span class="funnel-bar"><i style="width:100%"></i></span>
-        </div>
-        <div class="funnel-step">
-          <span class="funnel-meta"><strong>{items.length}</strong> matched ({matchedPct}%)</span>
-          <span class="funnel-bar"><i style={`width:${matchedPct}%`}></i></span>
-        </div>
-        <div class="funnel-step">
-          <span class="funnel-meta"><strong>{top.length}</strong> top picks ({topPct}% of matched)</span>
-          <span class="funnel-bar"><i style={`width:${topPct}%`}></i></span>
-        </div>
-      </div>
-      <div class="hero-actions">
-        <a class="action action-on-dark" href={url(base, 'research/digests/')}>Weekly digests</a>
-        <a class="action action-on-dark" href={url(base, 'research/topics/')}>Published scope</a>
-        <a class="action action-on-dark" href={url(base, 'profile/#research')}>Your saved papers</a>
-      </div>
     </div>
-    <ul class="home-metrics" aria-label="Research summary">
-      <li><strong>{core.length}</strong><span>highly relevant</span></li>
-      <li><strong>{adjacent.length}</strong><span>adjacent</span></li>
-      <li><strong>{methods.length}</strong><span>methods / tools</span></li>
-      <li><strong>{fresh.length}</strong><span>new this week{toolsCount > 0 ? ` · ${toolsCount} software` : ''}</span></li>
-    </ul>
+    <div class="view-switcher" role="group" aria-label="Research view mode" data-view-switcher="research">
+      <button type="button" class="vs-btn is-active" data-set-view="cards">
+        <Icon name="compass" size={15} /><span>Cards</span>
+      </button>
+      <button type="button" class="vs-btn" data-set-view="compact">
+        <Icon name="book" size={15} /><span>Compact</span>
+      </button>
+      <button type="button" class="vs-btn" data-set-view="deck">
+        <Icon name="sparkles" size={15} /><span>Deck</span>
+      </button>
+    </div>
   </section>
 
-  {
-    preprintChanges.length > 0 && (
-      <details class="changes-drawer changes-research">
-        <summary>
-          <span class="changes-pill">{preprintChanges.length} preprint update{preprintChanges.length === 1 ? '' : 's'}</span>
-          <span>Revised preprints or newly published journal versions</span>
-        </summary>
-        <ul class="changes-list">
-          {preprintChanges.slice(0, 10).map((change) => (
-            <li>
-              <a href={url(base, `research/paper/${change.itemId}/`)}>
-                {items.find((item) => item.id === change.itemId)?.title ?? change.itemId}
-              </a>
-              {': '}
-              <strong>{change.field}:</strong> {change.before ?? 'none'} → {change.after ?? 'none'}
-            </li>
-          ))}
-        </ul>
-      </details>
-    )
-  }
+  <!-- Clickable Band Tiles -->
+  <div class="band-tiles" role="group" aria-label="Jump to paper category">
+    <button type="button" class="bt-card bt-core" data-jump-tab="for-you">
+      <strong>{top.length}</strong><span>Top picks</span>
+    </button>
+    <button type="button" class="bt-card bt-all" data-jump-tab="new">
+      <strong>{items.length}</strong><span>All matched</span>
+    </button>
+    <button type="button" class="bt-card bt-methods" data-jump-tab="methods">
+      <strong>{methods.length}</strong><span>Methods / tools</span>
+    </button>
+    <button type="button" class="bt-card bt-preprints" data-jump-tab="preprints">
+      <strong>{preprintCount}</strong><span>Preprints</span>
+    </button>
+    <div class="bt-card bt-stat">
+      <strong>{core.length}/{adjacent.length}</strong><span>Core / adjacent</span>
+    </div>
+    <div class="bt-card bt-stat">
+      <strong>{toolsCount}/{fresh.length}</strong><span>Software / 7d new</span>
+    </div>
+  </div>
+
+  {preprintChanges.length > 0 && (
+    <details class="changes-drawer changes-research">
+      <summary>
+        <span class="changes-pill">{preprintChanges.length} updated</span>
+        <span>Preprints revised or published in peer-reviewed journals</span>
+      </summary>
+      <ul class="changes-list">
+        {preprintChanges.slice(0, 10).map((change) => (
+          <li>
+            <a href={url(base, `research/paper/${change.itemId}/`)}>
+              {items.find((item) => item.id === change.itemId)?.title ?? change.itemId}
+            </a>
+            {': '}<strong>{change.field}:</strong> {change.before ?? 'none'} → {change.after ?? 'none'}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
 
   <section class="campus-discovery" aria-labelledby="papers-heading">
     <DiscoveryControls
       searchId="paper-search"
       searchLabel="Search papers"
-      searchPlaceholder="Search a title, journal, author, or method"
+      searchPlaceholder="Search a title, journal, author, tool, or method…"
       heading="Papers & tools"
       headingId="papers-heading"
       total={items.length}
@@ -112,17 +114,21 @@ const topPct = items.length > 0 ? Math.max(4, Math.round((top.length / items.len
       scriptNote="Tabs need JavaScript. Without it, this list is the Top cut. Every matching paper is still in the page."
     />
 
-    <ul class="feed card-list" data-feed data-default-tab="for-you">
-      {items.map((item) => (
-        <ItemCard item={item} now={now} inForYou={forYouIds.has(item.id)} concealed={!forYouIds.has(item.id)} />
-      ))}
-    </ul>
+    <DeckExplorer kind="research" />
+
+    <div data-research-wrap>
+      <ul class="feed card-list" data-feed data-default-tab="for-you">
+        {items.map((item) => (
+          <ItemCard item={item} now={now} inForYou={forYouIds.has(item.id)} concealed={!forYouIds.has(item.id)} />
+        ))}
+      </ul>
+    </div>
 
     <div class="empty empty-search" data-empty-state hidden={top.length > 0 ? true : undefined}>
       <h2>Nothing in this view.</h2>
       <p>
         Try another filter, or <a href={url(base, 'research/topics/')}>review the published scope</a>
-        that decides what Radar looks for.
+        that decides what Radar scores.
       </p>
       <button class="action action-primary" type="button" data-reset-filters>Reset filters</button>
     </div>
@@ -131,4 +137,35 @@ const topPct = items.length > 0 ? Math.max(4, Math.round((top.length / items.len
 
 <script>
   import '@/client/feed.ts';
+
+  const switcher = document.querySelector<HTMLElement>('[data-view-switcher="research"]');
+  const wrap = document.querySelector<HTMLElement>('[data-research-wrap]');
+  const deck = document.querySelector<HTMLElement>('[data-deck-stage]');
+
+  function setView(view: string): void {
+    if (!switcher) return;
+    for (const btn of switcher.querySelectorAll<HTMLButtonElement>('[data-set-view]')) {
+      btn.classList.toggle('is-active', btn.dataset.setView === view);
+    }
+    if (wrap) {
+      wrap.hidden = view === 'deck';
+      wrap.classList.toggle('mode-compact', view === 'compact');
+    }
+    if (deck) {
+      deck.hidden = view !== 'deck';
+      if (view === 'deck') deck.dispatchEvent(new CustomEvent('radar:deck-open'));
+    }
+  }
+  for (const btn of switcher?.querySelectorAll<HTMLButtonElement>('[data-set-view]') ?? []) {
+    btn.addEventListener('click', () => setView(btn.dataset.setView ?? 'cards'));
+  }
+
+  for (const tile of document.querySelectorAll<HTMLButtonElement>('[data-jump-tab]')) {
+    tile.addEventListener('click', () => {
+      const targetTab = tile.dataset.jumpTab;
+      const tabBtn = targetTab ? document.querySelector<HTMLButtonElement>(`[data-tab="${targetTab}"]`) : null;
+      tabBtn?.click();
+      document.getElementById('papers-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
 </script>

@@ -1,10 +1,12 @@
 ---
 /**
- * The participant studies listing page.
- * Keeps every honesty invariant: ranked by guaranteed $/hr first, unknown
- * rates cleanly separated, expired postings collapsed in <details>.
+ * /radar/studies - Interactive Pay-vs-Time Explorer, Ranked Cards, Table & Deck.
  */
+import DeckExplorer from '@/components/DeckExplorer.astro';
 import DiscoveryControls from '@/components/DiscoveryControls.astro';
+import Icon from '@/components/Icon.astro';
+import StudiesExplorer from '@/components/StudiesExplorer.astro';
+import StudiesTable from '@/components/StudiesTable.astro';
 import FilterBar from '@/components/studies/FilterBar.astro';
 import ScreeningStatus from '@/components/studies/ScreeningStatus.astro';
 import StudyCard from '@/components/studies/StudyCard.astro';
@@ -23,32 +25,21 @@ const snapshot = hydrateStudiesSnapshot(snapshotJson as unknown as Snapshot);
 
 type TaxonomyFile = Record<string, Record<string, TaxonomyTerm> | TaxonomyTerm[]>;
 const taxonomies = taxonomiesJson as unknown as TaxonomyFile;
-
 function termMap(key: string): Map<number, string> {
   const raw = taxonomies[key];
-  const terms: TaxonomyTerm[] = Array.isArray(raw)
-    ? raw
-    : raw === undefined
-      ? []
-      : Object.values(raw);
+  const terms: TaxonomyTerm[] = Array.isArray(raw) ? raw : raw === undefined ? [] : Object.values(raw);
   return new Map(terms.filter((t) => t && typeof t.id === 'number').map((t) => [t.id, t.name]));
 }
-
 const locationNames = termMap('location');
 const sessionTypeNames = termMap('sessionType');
-
-function namesFor(ids: number[], lookup: Map<number, string>): string[] {
-  return ids.map((id) => lookup.get(id)).filter((n): n is string => typeof n === 'string');
-}
-
-function locationsFor(study: StudyRecord): string[] {
-  return combinedStudyLocations(study, namesFor(study.locationIds, locationNames));
-}
+const namesFor = (ids: number[], lookup: Map<number, string>) =>
+  ids.map((id) => lookup.get(id)).filter((n): n is string => typeof n === 'string');
+const locationsFor = (study: StudyRecord) =>
+  combinedStudyLocations(study, namesFor(study.locationIds, locationNames));
 
 const all: StudyRecord[] = snapshot.studies;
 const live = all.filter((s) => !s.isExpired);
 const dead = all.filter((s) => s.isExpired);
-
 const ranked = sortStudies(live.filter((s) => isKnownRate(s.effectiveHourly)));
 const unrated = sortUnrated(live.filter((s) => !isKnownRate(s.effectiveHourly)));
 const expired = sortStudies(dead);
@@ -56,24 +47,6 @@ const expired = sortStudies(dead);
 const paidRanked = ranked.filter((s) => (s.effectiveHourly ?? 0) > 0);
 const topRate = paidRanked[0]?.effectiveHourly ?? null;
 const onlineCount = live.filter((s) => s.tags.includes('online')).length;
-
-// Mini distribution histogram of guaranteed $/hr across live studies.
-const rateBuckets = [
-  { label: '$1–14', min: 0.01, max: 14.99, count: 0 },
-  { label: '$15–24', min: 15, max: 24.99, count: 0 },
-  { label: '$25–39', min: 25, max: 39.99, count: 0 },
-  { label: '$40+', min: 40, max: Infinity, count: 0 },
-];
-for (const s of paidRanked) {
-  const r = s.effectiveHourly ?? 0;
-  for (const b of rateBuckets) {
-    if (r >= b.min && r <= b.max) {
-      b.count += 1;
-      break;
-    }
-  }
-}
-const maxBucket = Math.max(1, ...rateBuckets.map((b) => b.count));
 
 const TAG_LABEL: Record<string, string> = {
   online: 'Online',
@@ -87,7 +60,6 @@ const TAG_LABEL: Record<string, string> = {
   clinical: 'Clinical',
   hci: 'Computing / HCI',
 };
-
 const tagCounts = new Map<string, number>();
 for (const s of live) for (const t of s.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
 const tagFacets = [...tagCounts.entries()]
@@ -97,54 +69,34 @@ const tagFacets = [...tagCounts.entries()]
 
 const eligibilityById = Object.fromEntries(all.map((s) => [s.id, s.eligibility]));
 const eligibilityJson = JSON.stringify(eligibilityById).replace(/</g, '\\u003c');
-
 const description = `${live.length} current participant-study opportunities connected to Texas A&M, with stated pay ranked by guaranteed dollars per hour.`;
 ---
 
-<Base
-  title="Studies — Radar"
-  description={description}
-  engine="studies"
-  fetchedAt={snapshot.fetchedAt}
-  current="studies"
-  layout="wide"
->
+<Base title="Studies — radar" description={description} engine="studies" fetchedAt={snapshot.fetchedAt} current="studies" layout="wide">
   <div class="studies-app">
-    <section class="home-hero studies-hero">
-      <div>
-        <p class="eyebrow">Participant studies · ARV &amp; ClinicalTrials.gov</p>
-        <h1>Find a study that fits.</h1>
-        <p class="home-hero-lede studies-hero-lede">
-          Compare stated pay, time commitment, and eligibility side by side. Guaranteed money only —
-          prize drawings are always separated and labeled as chance.
+    <section class="page-hero ph-studies">
+      <div class="ph-copy">
+        <p class="ph-eyebrow">Aggie Research Volunteers · ClinicalTrials.gov</p>
+        <h1>Find the best study for your hour.</h1>
+        <p class="ph-lede">
+          {live.length} live studies · {paidRanked.length} with guaranteed $/hr
+          {topRate !== null && <> · up to {usd(topRate)}/hr</>} · {onlineCount} online. Raffles are never counted as pay.
         </p>
-        <div class="hero-actions">
-          <a class="action action-on-dark" href={url(base, 'profile/#studies')}>Screening profile</a>
-          <a class="action action-on-dark" href={url(base, 'studies/about/')}>How pay is parsed</a>
-        </div>
       </div>
-      <div class="studies-hero-right">
-        <ul class="home-metrics" aria-label="Studies summary">
-          <li><strong>{live.length}</strong><span>live studies</span></li>
-          <li><strong>{paidRanked.length}</strong><span>with $/hr rate</span></li>
-          <li><strong>{topRate !== null ? usd(topRate) : '—'}</strong><span>top $/hr stated</span></li>
-          <li><strong>{onlineCount}</strong><span>online options</span></li>
-        </ul>
-        {paidRanked.length > 0 && (
-          <div class="rate-histogram" aria-label="Hourly rate distribution">
-            {rateBuckets.map((b) => (
-              <div class="hist-col">
-                <span class="hist-count">{b.count}</span>
-                <span class="hist-bar-track">
-                  <i style={`height:${Math.max(10, Math.round((b.count / maxBucket) * 100))}%`}></i>
-                </span>
-                <span class="hist-label">{b.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
+      <div class="view-switcher" role="group" aria-label="Studies view mode" data-view-switcher="studies">
+        <button type="button" class="vs-btn is-active" data-set-view="cards">
+          <Icon name="compass" size={15} /><span>Cards</span>
+        </button>
+        <button type="button" class="vs-btn" data-set-view="table">
+          <Icon name="sliders" size={15} /><span>Table</span>
+        </button>
+        <button type="button" class="vs-btn" data-set-view="deck">
+          <Icon name="sparkles" size={15} /><span>Deck</span>
+        </button>
       </div>
     </section>
+
+    <StudiesExplorer studies={live} base={base} />
 
     <ScreeningStatus />
 
@@ -180,84 +132,61 @@ const description = `${live.length} current participant-study opportunities conn
       </DiscoveryControls>
       <FilterBar tagFacets={tagFacets} />
 
-      <div class="app-main" id="results">
+      <StudiesTable studies={[...ranked, ...unrated]} base={base} />
+      <DeckExplorer kind="studies" />
+
+      <div class="app-main" id="results" data-studies-cards>
         <p class="note" id="unknown-note" hidden></p>
         <section class="section" id="section-ranked" aria-labelledby="h-ranked">
           <h2 class="section-head" id="h-ranked">Ranked by hourly rate</h2>
           <p class="section-note">
-            Guaranteed pay divided by the time the listing says it takes. Studies that list no
-            compensation explicitly appear here as unpaid, at the bottom.
+            Guaranteed pay divided by the time the listing says it takes. Unpaid listings appear at the bottom.
           </p>
           <ol class="card-list studies-grid" id="list-ranked">
-            {
-              ranked.map((s) => (
-                <StudyCard
-                  study={s}
-                  locations={locationsFor(s)}
-                  sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)}
-                />
-              ))
-            }
+            {ranked.map((s) => (
+              <StudyCard study={s} locations={locationsFor(s)} sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)} />
+            ))}
           </ol>
         </section>
 
-        {
-          unrated.length > 0 && (
-            <section class="section" id="section-unrated" aria-labelledby="h-unrated">
-              <h2 class="section-head" id="h-unrated">Rate could not be calculated</h2>
-              <p class="section-note">
-                These {unrated.length} studies are not ranked and never mixed into the list above.
-                Either the pay, the time commitment, or both were missing from the official record,
-                or the only compensation is a prize drawing. ClinicalTrials.gov does not publish
-                participant compensation, so its registry-only studies stay here as unknown rather
-                than being mislabeled unpaid.
-              </p>
-              <ol class="card-list studies-grid" id="list-unrated">
-                {unrated.map((s) => (
-                  <StudyCard
-                    study={s}
-                    locations={locationsFor(s)}
-                    sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)}
-                  />
-                ))}
-              </ol>
-            </section>
-          )
-        }
+        {unrated.length > 0 && (
+          <section class="section" id="section-unrated" aria-labelledby="h-unrated">
+            <h2 class="section-head" id="h-unrated">Rate could not be calculated</h2>
+            <p class="section-note">
+              These {unrated.length} studies stay separate because pay, time, or both were missing from the
+              official record, or compensation is a prize drawing only.
+            </p>
+            <ol class="card-list studies-grid" id="list-unrated">
+              {unrated.map((s) => (
+                <StudyCard study={s} locations={locationsFor(s)} sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)} />
+              ))}
+            </ol>
+          </section>
+        )}
 
         <div class="empty" id="empty-state" hidden>
           <h2>No studies match those filters</h2>
-          <p>
-            Nothing here is hidden for any other reason &mdash; this is the whole set of
-            {live.length} live postings filtered down to zero. Try clearing the pay or time limits first;
-            they are the two that also exclude studies whose figures could not be parsed.
-          </p>
+          <p>Try clearing the pay or time limits first; they exclude unparsed listings.</p>
           <button class="btn" type="button" data-reset>Reset filters</button>
         </div>
 
-        {
-          expired.length > 0 && (
-            <details class="expired-block" id="expired-block">
-              <summary>Show {expired.length} expired postings</summary>
-              <p class="section-note">
-                The ARV listing&rsquo;s own expiration date has passed and no current official registry
-                record confirms that it is recruiting. Radar keeps these visible for transparency,
-                but treat them as closed unless the study team says otherwise.
-              </p>
-              <ol class="card-list studies-grid" id="list-expired">
-                {expired.map((s) => (
-                  <StudyCard
-                    study={s}
-                    locations={locationsFor(s)}
-                    sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)}
-                  />
-                ))}
-              </ol>
-            </details>
-          )
-        }
+        {expired.length > 0 && (
+          <details class="expired-block" id="expired-block">
+            <summary>Show {expired.length} expired postings</summary>
+            <p class="section-note">
+              Expiration date has passed with no current registry confirmation. Treat as closed unless confirmed.
+            </p>
+            <ol class="card-list studies-grid" id="list-expired">
+              {expired.map((s) => (
+                <StudyCard study={s} locations={locationsFor(s)} sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)} />
+              ))}
+            </ol>
+          </details>
+        )}
       </div>
     </section>
+
+    <p class="sub-footer-link"><a href={url(base, 'studies/about/')}>How pay parsing &amp; privacy work →</a></p>
   </div>
 
   <script type="application/json" id="elig-data" is:inline set:html={eligibilityJson} />
@@ -265,4 +194,25 @@ const description = `${live.length} current participant-study opportunities conn
 
 <script>
   import '@/client/studies-feed.ts';
+
+  const switcher = document.querySelector<HTMLElement>('[data-view-switcher="studies"]');
+  const cardsWrap = document.querySelector<HTMLElement>('[data-studies-cards]');
+  const tableWrap = document.querySelector<HTMLElement>('[data-studies-table]');
+  const deckWrap = document.querySelector<HTMLElement>('[data-deck-stage]');
+
+  function setView(view: string): void {
+    if (!switcher) return;
+    for (const btn of switcher.querySelectorAll<HTMLButtonElement>('[data-set-view]')) {
+      btn.classList.toggle('is-active', btn.dataset.setView === view);
+    }
+    if (cardsWrap) cardsWrap.hidden = view !== 'cards';
+    if (tableWrap) tableWrap.hidden = view !== 'table';
+    if (deckWrap) {
+      deckWrap.hidden = view !== 'deck';
+      if (view === 'deck') deckWrap.dispatchEvent(new CustomEvent('radar:deck-open'));
+    }
+  }
+  for (const btn of switcher?.querySelectorAll<HTMLButtonElement>('[data-set-view]') ?? []) {
+    btn.addEventListener('click', () => setView(btn.dataset.setView ?? 'cards'));
+  }
 </script>
