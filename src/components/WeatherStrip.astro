@@ -1,0 +1,45 @@
+---
+/**
+ * Compact College Station forecast strip fed by the National Weather Service
+ * snapshot in `src/data/radar.json`. Silently renders nothing if unavailable.
+ */
+import Icon from '@/components/Icon.astro';
+import type { WeatherPeriod } from '@/types.ts';
+
+interface Props {
+  periods: readonly WeatherPeriod[];
+  tone?: 'hero' | 'surface';
+  limit?: number;
+}
+
+const { periods, tone = 'surface', limit = 4 } = Astro.props;
+const shown = periods.slice(0, limit);
+
+function weatherIcon(forecast: string, isDaytime: boolean): 'sun' | 'moon' | 'cloud-sun' | 'cloud' | 'rain' | 'wind' {
+  const f = forecast.toLowerCase();
+  if (/rain|shower|storm|drizzle|thunder/.test(f)) return 'rain';
+  if (/wind|breez/.test(f)) return 'wind';
+  if (/sunny|clear/.test(f)) return isDaytime ? 'sun' : 'moon';
+  if (/partly/.test(f)) return isDaytime ? 'cloud-sun' : 'cloud';
+  return 'cloud';
+}
+---
+
+{shown.length > 0 && (
+  <div class:list={['weather-strip', `weather-${tone}`]} aria-label="College Station forecast">
+    <p class="weather-label">College Station weather · NWS</p>
+    <ul class="weather-periods">
+      {shown.map((period) => (
+        <li class="weather-pill" title={period.shortForecast}>
+          <Icon name={weatherIcon(period.shortForecast, period.isDaytime)} size={16} />
+          <span class="weather-name">{period.name.replace(' Night', ' eve')}</span>
+          <strong class="weather-temp">{period.temperature}°{period.temperatureUnit}</strong>
+          <span class="weather-desc">{period.shortForecast}</span>
+          {period.precipChance !== null && period.precipChance >= 15 && (
+            <span class="weather-rain">{period.precipChance}%</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+)}

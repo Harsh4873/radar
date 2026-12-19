@@ -320,6 +320,16 @@ describe('Get Involved connector', () => {
     expect(result.records).toHaveLength(250);
     expect(result.failedRequests).toBe(1);
   });
+
+  it('flags a Cloudflare browser challenge clearly without attempting to bypass it', async () => {
+    const result = await fetchGetInvolved({
+      now: NOW,
+      attempts: 1,
+      fetchImpl: async () => new Response('<title>Just a moment...</title><script src="https://challenges.cloudflare.com/turnstile"></script>', { status: 200 }),
+    });
+    expect(result.records).toHaveLength(0);
+    expect(result.error).toContain('Cloudflare browser challenge');
+  });
 });
 
 describe('Studies/Radar product boundary', () => {

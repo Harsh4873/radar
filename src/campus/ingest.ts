@@ -34,31 +34,46 @@ const DOCS: Record<string, string> = {
   getinvolved: 'https://getinvolved.tamu.edu/events',
 };
 
+function isBotGateError(message: string | null): boolean {
+  if (message === null) return false;
+  return /HTTP 403\b|cloudflare|bot gate|browser challenge/i.test(message);
+}
+
 function reportFor(result: SourceResult<unknown>): SourceReport {
   const emptyGroupNotes = result.source === 'tamu-calendar'
     ? result.warnings.filter((warning) => warning.includes(': 0 events - group is not posting'))
     : [];
   const healthWarnings = result.warnings.filter((warning) => !emptyGroupNotes.includes(warning));
+  const botGated = result.source === 'getinvolved' && result.records.length === 0 && isBotGateError(result.error);
+  const seasonEnded = result.source === 'imleagues' && result.records.length === 0 && result.error === null;
+  const status = botGated || seasonEnded
+    ? 'unavailable'
+    : result.error !== null
+      ? 'failed'
+      : result.failedRequests > 0 || healthWarnings.length > 0
+        ? 'degraded'
+        : 'ok';
+  const note = botGated
+    ? 'Get Involved placed /events behind a Cloudflare browser challenge (HTTP 403). Radar does not bypass bot gates; student-org coverage continues via TAMU Calendar groups.'
+    : seasonEnded
+      ? 'Reviewed public Fall 2026 schedule has ended; awaiting Spring 2027 public schedule. No live IMLeagues fetch.'
+      : result.error ?? (healthWarnings[0]
+        ?? (emptyGroupNotes.length > 0
+          ? `${emptyGroupNotes.length} optional group feed(s) had no events in this window; site-wide date shards were still complete.`
+          : result.source === 'imleagues'
+            ? 'Reviewed public Fall 2026 snapshot. Sports whose season has ended are omitted; remaining rows use the next upcoming start (or today if a season is already underway) so the agenda does not open on a past registration weekend. No live IMLeagues fetch.'
+            : null));
   return {
     id: result.source,
     label: LABELS[result.source] ?? result.source,
     vertical: 'campus',
-    status: result.error !== null
-      ? 'failed'
-      : result.failedRequests > 0 || healthWarnings.length > 0
-        ? 'degraded'
-        : 'ok',
+    status,
     itemCount: result.records.length,
     fetchSource: result.fetchSource,
     durationMs: result.durationMs,
-    failedRequests: result.failedRequests,
+    failedRequests: botGated ? 0 : result.failedRequests,
     ...(result.failedChannels === undefined ? {} : { failedChannels: result.failedChannels }),
-    note: result.error ?? (healthWarnings[0]
-      ?? (emptyGroupNotes.length > 0
-        ? `${emptyGroupNotes.length} optional group feed(s) had no events in this window; site-wide date shards were still complete.`
-        : result.source === 'imleagues'
-          ? 'Reviewed public Fall 2026 snapshot. Sports whose season has ended are omitted; remaining rows use the next upcoming start (or today if a season is already underway) so the agenda does not open on a past registration weekend. No live IMLeagues fetch.'
-          : null)),
+    note,
     docsUrl: DOCS[result.source] ?? '',
   };
 }

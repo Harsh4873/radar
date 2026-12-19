@@ -3,7 +3,9 @@
 import Base from '@/layouts/Base.astro';
 import CampusAgenda from '@/components/CampusAgenda.astro';
 import DiscoveryControls from '@/components/DiscoveryControls.astro';
-import { campus, fetchedAt, now } from '@/lib/data.ts';
+import WeatherStrip from '@/components/WeatherStrip.astro';
+import { campus, fetchedAt, now, weather } from '@/lib/data.ts';
+import { calendarDaysUntil } from '@/core/text.ts';
 import {
   CAMPUS_TABS,
   byCampusDate,
@@ -20,6 +22,16 @@ const scheduleChanges = campus.diff.changes.filter((change) =>
   change.kind === 'location' || change.kind === 'time' || change.kind === 'cancelled' || change.kind === 'uncancelled',
 );
 const titleById = new Map(items.map((item) => [item.id, item.title]));
+
+const thisWeekCount = items.filter((item) => {
+  const d = calendarDaysUntil(item.campus?.startsAt ?? null, now);
+  return d !== null && d >= 0 && d <= 7;
+}).length;
+const foodCount = items.filter(
+  (item) => item.campus?.food.confidence === 'confirmed' || item.campus?.food.confidence === 'provided',
+).length;
+const careersCount = items.filter((item) => item.campus?.category === 'companies').length;
+const clubsCount = items.filter((item) => item.campus?.category === 'clubs').length;
 ---
 
 <Base
@@ -30,28 +42,47 @@ const titleById = new Map(items.map((item) => [item.id, item.title]));
   current="campus"
   layout="wide"
 >
-  <header class="browse-heading">
-    <p class="eyebrow">Texas A&amp;M · Campus</p>
-    <h1>Find your next thing.</h1>
-    <p>Explore events by interest, then narrow by date. Mark Interested on anything you want to come back to.</p>
-  </header>
+  <section class="home-hero campus-banner">
+    <div>
+      <p class="eyebrow">Texas A&amp;M · Campus Radar</p>
+      <h1>Find your next thing.</h1>
+      <p class="home-hero-lede">
+        Explore upcoming events by interest and date, spot evidenced free food at a glance, and save
+        anything you want to make part of your week.
+      </p>
+      <div class="hero-actions">
+        <a class="action action-on-dark" href={url(base, 'campus/?when=this-week')}>Next 7 days</a>
+        <a class="action action-on-dark" href={url(base, 'campus/?extra=free')}>Food provided</a>
+        <a class="action action-on-dark" href={url(base, 'profile/#campus')}>Edit interests</a>
+      </div>
+    </div>
+    <ul class="home-metrics" aria-label="Campus summary">
+      <li><strong>{items.length}</strong><span>upcoming events</span></li>
+      <li><strong>{thisWeekCount}</strong><span>next 7 days</span></li>
+      <li><strong>{foodCount}</strong><span>food provided</span></li>
+      <li><strong>{clubsCount + careersCount}</strong><span>clubs &amp; careers</span></li>
+    </ul>
+  </section>
+
+  {weather.length > 0 && <WeatherStrip periods={weather} tone="surface" limit={5} />}
 
   {
     scheduleChanges.length > 0 && (
-      <section class="section">
-        <h2>What changed</h2>
-        <div class="panel">
-          <ul>
-            {scheduleChanges.slice(0, 12).map((change) => (
-              <li>
-                <a href={url(base, `campus/event/${change.itemId}/`)}>{titleById.get(change.itemId) ?? change.itemId}</a>
-                {': '}
-                <strong>{change.field}:</strong> {change.before ?? 'none'} → {change.after ?? 'none'}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <details class="changes-drawer">
+        <summary>
+          <span class="changes-pill">{scheduleChanges.length} schedule change{scheduleChanges.length === 1 ? '' : 's'}</span>
+          <span>Rooms, times, or cancellations updated since the last snapshot</span>
+        </summary>
+        <ul class="changes-list">
+          {scheduleChanges.slice(0, 12).map((change) => (
+            <li>
+              <a href={url(base, `campus/event/${change.itemId}/`)}>{titleById.get(change.itemId) ?? change.itemId}</a>
+              {': '}
+              <strong>{change.field}:</strong> {change.before ?? 'none'} → {change.after ?? 'none'}
+            </li>
+          ))}
+        </ul>
+      </details>
     )
   }
 

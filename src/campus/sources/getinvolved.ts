@@ -291,6 +291,9 @@ export async function fetchGetInvolved(options: GetInvolvedOptions): Promise<Sou
       // a markup/login/maintenance response than an empty campus. Fail loudly
       // so retention keeps yesterday's student-org events.
       if (cardCount === 0) {
+        if (/challenges\.cloudflare\.com|just a moment\.\.\./i.test(html)) {
+          throw new Error('blocked by Cloudflare browser challenge; Radar does not bypass bot gates');
+        }
         throw new Error('Get Involved returned no parseable event cards');
       }
       if (cardCount > 0 && events.length === 0) {

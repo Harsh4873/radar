@@ -12,6 +12,7 @@
  *   - cancelled is struck through AND badged, never colour alone
  */
 import type { RadarItem } from '@/types.ts';
+import Icon from '@/components/Icon.astro';
 import { FOOD_LABELS } from '@/campus/freebies.ts';
 import { CATEGORY_LABELS, isIntramuralListing } from '@/campus/classify.ts';
 import { CAMPUS_INTERESTS } from '@/campus/profile.ts';
@@ -100,11 +101,32 @@ const authors = research === undefined || research.authors.length === 0
   ? null
   : research.authors.slice(0, 8).map((author) => author.name).join(', ')
     + (research.authors.length > 8 ? ` +${research.authors.length - 8}` : '');
+const SOURCE_LABELS: Record<string, string> = {
+  europepmc: 'Europe PMC',
+  pubmed: 'PubMed',
+  biorxiv: 'bioRxiv',
+  medrxiv: 'medRxiv',
+  openalex: 'OpenAlex',
+  arxiv: 'arXiv',
+  doaj: 'DOAJ',
+  zenodo: 'Zenodo',
+  crossref: 'Crossref',
+  'tamu-calendar': 'TAMU Calendar',
+  imleagues: 'IMLeagues',
+  getinvolved: 'Get Involved',
+};
+const isZenodoTool = research !== undefined && item.sources.some((s) => s.source === 'zenodo');
+const accentClass = campus !== undefined
+  ? `card-cat-${campus.category}`
+  : research !== undefined
+    ? `card-band-${research.band}`
+    : '';
 ---
 
 <li
   class:list={[
     'card',
+    accentClass,
     { 'event-card': campus !== undefined, 'is-cancelled': campus?.isCancelled === true },
   ]}
   data-item-id={item.id}
@@ -129,11 +151,12 @@ const authors = research === undefined || research.authors.length === 0
         {campus?.isCancelled === true && <span class="badge badge-cancelled">Cancelled</span>}
         {research !== undefined && <span class:list={['badge', `badge-${research.band}`]}>{research.band}</span>}
         {research?.kind === 'preprint' && <span class="badge badge-adjacent">Preprint</span>}
+        {isZenodoTool && <span class="badge badge-tool">Software tool</span>}
         {research?.lifecycle.publishedDoi != null && <span class="badge badge-methods">Now published</span>}
         {research?.isOpenAccess === true && <span class="badge badge-methods">Open access</span>}
         {campus?.isOnline === true && <span class="badge">Online</span>}
         <span class="badge badge-tracked">Tracked</span>
-        <span class="badge badge-new-visit">New since your last visit</span>
+        <span class="badge badge-new-visit">New since visit</span>
         {
           campus !== undefined && campus.food.confidence !== 'none' && (
             <span class:list={['food', `food-${campus.food.confidence}`]} title={campus.food.evidence ?? undefined}>
@@ -160,6 +183,7 @@ const authors = research === undefined || research.authors.length === 0
     <div class:list={['score', scoreClass, campus !== undefined && !detailed && 'sr-only']}>
       <b data-score>{item.relevance}</b>
       <span>match</span>
+      <span class="score-bar" aria-hidden="true"><i style={`width:${Math.min(100, Math.max(8, item.relevance))}%`}></i></span>
     </div>
   </div>
 
@@ -169,13 +193,13 @@ const authors = research === undefined || research.authors.length === 0
 
   <dl class="facts">
     <div>
-      <dt>When</dt>
+      <dt><Icon name="calendar" size={14} /><span>When</span></dt>
       <dd>{whenLabel}</dd>
     </div>
     {
       where !== null && (
         <div>
-          <dt>Where</dt>
+          <dt><Icon name="map-pin" size={14} /><span>Where</span></dt>
           <dd>{where}</dd>
         </div>
       )
@@ -183,7 +207,7 @@ const authors = research === undefined || research.authors.length === 0
     {
       who !== null && (
         <div>
-          <dt>Who</dt>
+          <dt><Icon name="users" size={14} /><span>Who</span></dt>
           <dd>{who}</dd>
         </div>
       )
@@ -191,7 +215,7 @@ const authors = research === undefined || research.authors.length === 0
     {
       journal !== null && (
         <div>
-          <dt>Journal</dt>
+          <dt><Icon name="book" size={14} /><span>{isZenodoTool ? 'Repo' : 'Journal'}</span></dt>
           <dd>{journal}</dd>
         </div>
       )
@@ -199,7 +223,7 @@ const authors = research === undefined || research.authors.length === 0
     {
       authors !== null && (
         <div>
-          <dt>Authors</dt>
+          <dt><Icon name="users" size={14} /><span>Authors</span></dt>
           <dd>{authors}</dd>
         </div>
       )
@@ -207,7 +231,7 @@ const authors = research === undefined || research.authors.length === 0
     {
       campus !== undefined && campus.seriesCount > 1 && (
         <div>
-          <dt>Sessions</dt>
+          <dt><Icon name="clock" size={14} /><span>Sessions</span></dt>
           <dd>{campus.seriesCount}</dd>
         </div>
       )
@@ -241,7 +265,7 @@ const authors = research === undefined || research.authors.length === 0
           {item.sources.map((source) => (
             <li>
               <a href={source.url} rel="noopener external">
-                {source.source}
+                {SOURCE_LABELS[source.source] ?? source.source}
               </a>
               {source.channel != null && <> · {source.channel}</>}
             </li>
@@ -289,6 +313,8 @@ const authors = research === undefined || research.authors.length === 0
             <button class="action" type="button" data-action="track" aria-pressed="false">Track changes</button>
             <button class="action" type="button" data-action="more">More like this</button>
             <button class="action" type="button" data-action="less">Not for me</button>
+            <button class="action" type="button" data-action="copy-link">Copy link</button>
+            <button class="action" type="button" data-action="dismiss" aria-pressed="false">Dismiss</button>
           </div>
         </details>
       )

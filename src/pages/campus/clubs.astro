@@ -29,13 +29,13 @@ const items = campus.items.filter(
 
   <section class="section">
     <div class="panel prose">
-      <h3 style="margin-top:0;">Broader student-organization coverage</h3>
+      <h3 style="margin-top:0;">Student-organization coverage</h3>
       <p>
-        Radar now reads the official Get Involved event directory alongside university calendar
-        feeds. Clubs remain in control of what they publish, so an organization with no public event
-        will not be invented as an event. You can still follow any club by name from your
-        <a href={url(base, 'profile/')}>Radar profile</a>. The
-        <a href={url(base, 'campus/sources/')}>Sources page</a> has the details.
+        Get Involved currently places <code>/events</code> behind a Cloudflare browser challenge;
+        Radar does not bypass bot gates, so club listings draw from the Student Activities, MSC,
+        and Student Interest calendar feeds. You can still follow any club by name from your
+        <a href={url(base, 'profile/')}>Radar profile</a>. See the
+        <a href={url(base, 'campus/sources/')}>Sources page</a> for live connector health.
       </p>
     </div>
   </section>

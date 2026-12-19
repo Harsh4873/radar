@@ -1,12 +1,14 @@
 ---
 /**
- * Page shell: landmarks, metadata, navigation, and the global stylesheet.
+ * Page shell: landmarks, metadata, bright frosted top navigation bar,
+ * quick-jump command palette, theme switcher, and footer.
  *
  * Every internal URL is built off `import.meta.env.BASE_URL` because the site
  * is served from https://harsh.bet/radar/ - a root-relative "/" would 404.
  */
 import '@/styles/global.css';
 import '@/styles/discovery.css';
+import Icon from '@/components/Icon.astro';
 import VaultControl from '@/components/VaultControl.astro';
 import { url } from '@/lib/view.ts';
 
@@ -38,26 +40,62 @@ const fetchedLabel =
       });
 
 const nav = [
-  { id: 'home', label: 'Radar', href: url(base, '') },
-  { id: 'campus', label: 'Campus', href: url(base, 'campus/') },
-  { id: 'studies', label: 'Studies', href: url(base, 'studies/') },
-  { id: 'research', label: 'Research', href: url(base, 'research/') },
+  { id: 'home', label: 'Radar', href: url(base, ''), icon: 'radar' as const },
+  { id: 'campus', label: 'Campus', href: url(base, 'campus/'), icon: 'campus' as const },
+  { id: 'studies', label: 'Studies', href: url(base, 'studies/'), icon: 'studies' as const },
+  { id: 'research', label: 'Research', href: url(base, 'research/'), icon: 'research' as const },
 ];
-const tools = [
-  { id: 'profile', label: 'Profile', href: url(base, 'profile/') },
-];
+
 const campusLinks = [
   { label: 'All events', path: 'campus/' },
   { label: 'Clubs & socials', path: 'campus/clubs/' },
-  { label: 'Sports & recreation', path: 'campus/sports/' },
+  { label: 'Sports & rec', path: 'campus/sports/' },
   { label: 'Careers', path: 'campus/companies/' },
   { label: 'Talks & research', path: 'campus/research/' },
+  { label: 'Sources', path: 'campus/sources/' },
 ];
-const showCampusNav = engine === 'campus';
+const researchLinks = [
+  { label: 'Papers', path: 'research/' },
+  { label: 'Weekly digests', path: 'research/digests/' },
+  { label: 'Research scope', path: 'research/topics/' },
+  { label: 'Sources', path: 'campus/sources/' },
+];
+const studiesLinks = [
+  { label: 'Live listings', path: 'studies/' },
+  { label: 'About & methodology', path: 'studies/about/' },
+  { label: 'Sources', path: 'campus/sources/' },
+];
+
+const subNav =
+  engine === 'campus'
+    ? { label: 'Explore campus', links: campusLinks }
+    : engine === 'research'
+      ? { label: 'Explore research', links: researchLinks }
+      : engine === 'studies'
+        ? { label: 'Explore studies', links: studiesLinks }
+        : null;
+
+const pathname = Astro.url.pathname.replace(/\/?$/, '/');
+const paletteLinks = [
+  { label: 'Radar Home', desc: 'Combined highlights across all three engines', path: '' },
+  { label: 'Campus Events', desc: 'Texas A&M clubs, talks, sports, careers, and free food', path: 'campus/' },
+  { label: 'Campus · Clubs & socials', desc: 'Student orgs and campus life', path: 'campus/clubs/' },
+  { label: 'Campus · Sports & recreation', desc: 'Athletics, club sports, and intramurals', path: 'campus/sports/' },
+  { label: 'Campus · Careers', desc: 'Recruiting sessions and employer panels', path: 'campus/companies/' },
+  { label: 'Campus · Talks & research', desc: 'Seminars, colloquia, and symposia', path: 'campus/research/' },
+  { label: 'Participant Studies', desc: 'Ranked by guaranteed dollars per hour', path: 'studies/' },
+  { label: 'About Studies', desc: 'Methodology, pay rules, and privacy', path: 'studies/about/' },
+  { label: 'ResearchRadar Papers', desc: 'Peer-reviewed articles, preprints, and software tools', path: 'research/' },
+  { label: 'Weekly Research Digests', desc: 'Frozen weekly reading recommendations', path: 'research/digests/' },
+  { label: 'Published Research Scope', desc: 'Every scoring rule, term weight, and hit count', path: 'research/topics/' },
+  { label: 'Sources & API Health', desc: 'Live status across every upstream feed', path: 'campus/sources/' },
+  { label: 'Your Profile', desc: 'Interests, screening answers, saved lists, and follows', path: 'profile/' },
+  { label: 'Documentation', desc: 'Full Radar reference guide', path: 'documentation/' },
+];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-engine={engine ?? 'home'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -70,99 +108,204 @@ const showCampusNav = engine === 'campus';
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <title>{title}</title>
+    <script is:inline>
+      try {
+        var t = localStorage.getItem('radar:theme:v1');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
-      <div class="wrap wrap-wide header-inner">
-        <div class="brand-lockup">
-          <div class="brand">
-            <a href={url(base, '')} aria-label="Radar home">RADAR</a>
-            {engine === 'research' && <span class="engine engine-research">Research</span>}
-            {engine === 'campus' && <span class="engine engine-campus">Campus</span>}
-            {engine === 'studies' && <span class="engine engine-studies">Studies</span>}
-          </div>
-          <p>Find something worth your time.</p>
-        </div>
-        <div class="header-navs">
-          <nav class="nav" aria-label="Radar sections">
-            {
-              nav.map((entry) => (
-                <a href={entry.href} aria-current={entry.id === current ? 'page' : undefined}>
-                  {entry.label}
-                </a>
-              ))
-            }
-          </nav>
-          <nav class="nav nav-tools" aria-label="Private lists">
-            {
-              tools.map((entry) => (
-                <a href={entry.href} aria-current={entry.id === current ? 'page' : undefined}>
-                  {entry.label}
-                </a>
-              ))
-            }
-          </nav>
+      <div class="wrap wrap-wide header-bar">
+        <a class="brand-mark-link" href={url(base, '')} aria-label="Radar home">
+          <span class="brand-glyph" aria-hidden="true">
+            <Icon name="radar" size={18} />
+          </span>
+          <span class="brand-wordmark">RADAR</span>
+          {engine === 'research' && <span class="engine engine-research">Research</span>}
+          {engine === 'campus' && <span class="engine engine-campus">Campus</span>}
+          {engine === 'studies' && <span class="engine engine-studies">Studies</span>}
+        </a>
+
+        <nav class="nav primary-nav" aria-label="Radar sections">
+          {
+            nav.map((entry) => (
+              <a
+                href={entry.href}
+                class:list={['nav-pill', `nav-tone-${entry.id}`]}
+                aria-current={entry.id === current ? 'page' : undefined}
+              >
+                <Icon name={entry.icon} size={16} />
+                <span>{entry.label}</span>
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="header-actions">
+          <button
+            class="icon-pill quick-jump-btn"
+            type="button"
+            data-palette-open
+            aria-label="Quick jump and search (Command K)"
+            title="Quick jump (⌘K)"
+          >
+            <Icon name="search" size={16} />
+            <span class="quick-jump-label">Jump</span>
+            <kbd class="kbd-hint" aria-hidden="true">⌘K</kbd>
+          </button>
+
+          <a
+            href={url(base, 'profile/')}
+            class:list={['icon-pill profile-pill', current === 'profile' && 'is-active']}
+            aria-current={current === 'profile' ? 'page' : undefined}
+            aria-label="Your Radar profile and saved items"
+          >
+            <Icon name="bookmark" size={16} />
+            <span class="profile-pill-label">Profile</span>
+            <span class="nav-count" data-live-count="nav-total" hidden>0</span>
+          </a>
+
+          <button
+            class="icon-pill theme-btn"
+            type="button"
+            data-theme-toggle
+            aria-label="Toggle light and dark theme"
+          >
+            <span class="theme-icon-sun"><Icon name="sun" size={17} /></span>
+            <span class="theme-icon-moon"><Icon name="moon" size={17} /></span>
+          </button>
         </div>
       </div>
-      {showCampusNav && (
-        <nav class="section-nav" aria-label="Explore campus">
-          <p class="rail-label">Campus</p>
-          {campusLinks.map((entry) => (
-            <a href={url(base, entry.path)} aria-current={Astro.url.pathname.replace(/\/?$/, '/') === url(base, entry.path) ? 'page' : undefined}>
-              {entry.label}
-            </a>
-          ))}
-        </nav>
+
+      {subNav !== null && (
+        <div class="subnav-bar">
+          <nav class="wrap wrap-wide section-nav" aria-label={subNav.label}>
+            {subNav.links.map((entry) => (
+              <a
+                href={url(base, entry.path)}
+                aria-current={pathname === url(base, entry.path) ? 'page' : undefined}
+              >
+                {entry.label}
+              </a>
+            ))}
+          </nav>
+        </div>
       )}
     </header>
 
     <div class="content-frame">
-    <main id="main" class="page-main" tabindex="-1">
-      <div class:list={['wrap', layout === 'wide' && 'wrap-wide']}>
-        <slot />
-      </div>
-    </main>
-
-    <details class="sync-settings wrap wrap-wide">
-      <summary>Private sync &amp; account</summary>
-      <VaultControl />
-    </details>
-
-    <footer class="site-footer">
-      <div class="wrap wrap-wide">
-        <div class="footer-brand">
-          <strong>RADAR</strong>
-          <span>Literature, campus, and participant studies.</span>
+      <main id="main" class="page-main" tabindex="-1">
+        <div class:list={['wrap', layout === 'wide' && 'wrap-wide']}>
+          <slot />
         </div>
-        <div class="footer-copy">
-          <p>
-            Radar reads public research, Texas A&amp;M calendars, Aggie Research Volunteers, and
-            ClinicalTrials.gov at build time. Every listing links to its official source, which
-            remains the authority on details. Guaranteed pay and prize drawings are never shown the same way.
-          </p>
-          <p class="footer-engines">
-            <a href={url(base, 'campus/')}>Campus</a>
-            <a href={url(base, 'studies/')}>Studies</a>
-            <a href={url(base, 'research/')}>Research</a>
-            <a href={url(base, 'research/digests/')}>Weekly digests</a>
-            <a href={url(base, 'profile/')}>Profile</a>
-            <a href={url(base, 'studies/about/')}>About studies</a>
-            <a href={url(base, 'documentation/')}>Docs</a>
-          </p>
-          <p>
-            Saved, attending, dismissed, tracked, and profile state stays private in this browser unless
-            you sign in to the owner vault. Radar has no analytics.
-          </p>
+      </main>
+
+      <details class="sync-settings wrap wrap-wide">
+        <summary>Private sync &amp; account</summary>
+        <VaultControl />
+      </details>
+
+      <footer class="site-footer">
+        <div class="wrap wrap-wide footer-grid">
+          <div class="footer-brand">
+            <div class="footer-logo">
+              <span class="brand-glyph brand-glyph-sm" aria-hidden="true">
+                <Icon name="radar" size={15} />
+              </span>
+              <strong>RADAR</strong>
+            </div>
+            <span>Campus, studies, and literature — all in one bright discovery deck.</span>
+          </div>
+          <div class="footer-copy">
+            <p class="footer-engines">
+              <a href={url(base, 'campus/')}>Campus</a>
+              <a href={url(base, 'studies/')}>Studies</a>
+              <a href={url(base, 'research/')}>Research</a>
+              <a href={url(base, 'research/digests/')}>Digests</a>
+              <a href={url(base, 'campus/sources/')}>Sources</a>
+              <a href={url(base, 'profile/')}>Profile</a>
+              <a href={url(base, 'studies/about/')}>About studies</a>
+              <a href={url(base, 'documentation/')}>Docs</a>
+            </p>
+            <p>
+              Reads public research APIs (Europe PMC, PubMed, bioRxiv, medRxiv, OpenAlex, arXiv, DOAJ,
+              Zenodo, Crossref), Texas A&amp;M calendars, NWS weather, Aggie Research Volunteers, and
+              ClinicalTrials.gov at build time. Every listing links to its official source.
+            </p>
+            <p>
+              Saved, going, dismissed, tracked, and profile state stays private in this browser unless
+              you sign in to the owner vault. No analytics.
+            </p>
+          </div>
+          {
+            fetchedLabel !== null && (
+              <p class="footer-freshness">
+                <span class="fresh-dot" aria-hidden="true"></span>
+                <span>Updated {fetchedLabel} CT</span>
+              </p>
+            )
+          }
         </div>
-        {
-          fetchedLabel !== null && (
-            <p class="footer-freshness">Data gathered {fetchedLabel} (US Central).</p>
-          )
-        }
-      </div>
-    </footer>
+      </footer>
     </div>
+
+    <dialog id="radar-palette" class="palette-dialog" data-base={base} aria-label="Quick jump">
+      <div class="palette-head">
+        <Icon name="search" size={18} />
+        <input
+          type="search"
+          data-palette-input
+          placeholder="Jump to a page or search Radar…"
+          autocomplete="off"
+        />
+        <button class="action action-quiet palette-close" type="button" data-palette-close aria-label="Close quick jump">
+          <Icon name="x" size={18} />
+        </button>
+      </div>
+      <div class="palette-body">
+        <p class="palette-group-label">Search across</p>
+        <div class="palette-search-row">
+          <a href={url(base, 'campus/')} data-palette-search="campus/" class="palette-chip">
+            <Icon name="campus" size={15} />
+            <span>Campus for <strong data-palette-query-text>all listings</strong></span>
+          </a>
+          <a href={url(base, 'studies/')} data-palette-search="studies/" class="palette-chip">
+            <Icon name="studies" size={15} />
+            <span>Studies for <strong data-palette-query-text>all listings</strong></span>
+          </a>
+          <a href={url(base, 'research/')} data-palette-search="research/" class="palette-chip">
+            <Icon name="research" size={15} />
+            <span>Research for <strong data-palette-query-text>all listings</strong></span>
+          </a>
+        </div>
+        <p class="palette-group-label">Destinations</p>
+        <div class="palette-list">
+          {paletteLinks.map((link) => (
+            <a
+              href={url(base, link.path)}
+              class="palette-item"
+              data-palette-item
+              data-search={`${link.label} ${link.desc}`.toLowerCase()}
+            >
+              <strong>{link.label}</strong>
+              <span>{link.desc}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </dialog>
+
+    <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top">
+      <Icon name="arrow-up" size={18} />
+      <span>Top</span>
+    </button>
+
+    <script>
+      import '@/client/chrome.ts';
+    </script>
   </body>
 </html>

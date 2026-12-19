@@ -15,6 +15,7 @@
  *     and the original wording from the listing.
  */
 import RateBadge from '@/components/studies/RateBadge.astro';
+import Icon from '@/components/Icon.astro';
 import { decodeEntities, stripHtml } from '@/studies/html.ts';
 import { scrubEmails } from '@/studies/mailto.ts';
 import { scaledStudyTotal, usd } from '@/studies/money-display.ts';
@@ -249,24 +250,24 @@ const searchText = scrubEmails(
 
   <dl class="facts">
     <div>
-      <dt>Pay</dt>
+      <dt><Icon name="dollar" size={14} /><span>Pay</span></dt>
       <dd class:list={[pay.unknown ? 'money-unknown' : 'money']}>
         {pay.text}
         {perks.length > 0 && <span class="money-unknown"> ({perks.join('; ')})</span>}
       </dd>
     </div>
     <div>
-      <dt>Time</dt>
+      <dt><Icon name="clock" size={14} /><span>Time</span></dt>
       <dd class:list={[time.unknown && 'money-unknown']}>{time.text}</dd>
     </div>
     <div>
-      <dt>Ages</dt>
+      <dt><Icon name="users" size={14} /><span>Ages</span></dt>
       <dd>{ageLine()}</dd>
     </div>
     {
       place !== '' && (
         <div>
-          <dt>Where</dt>
+          <dt><Icon name="map-pin" size={14} /><span>Where</span></dt>
           <dd>{place}{sessions !== '' && <> &middot; {sessions}</>}</dd>
         </div>
       )
