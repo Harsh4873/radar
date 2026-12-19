@@ -121,7 +121,8 @@ jobs:
             [ -s "$f" ] || { echo "::error::missing or empty build output: $f"; exit 1; }
           done
           grep -Fq '"/radar/_astro/' dist/index.html
-          grep -Fq 'href="/radar/research/"' dist/index.html
+          grep -Fq 'href="/radar/campus/"' dist/index.html
+          grep -Fq 'href="/radar/research/digests/"' dist/index.html
           grep -Fq 'href="/radar/studies/"' dist/index.html
           test ! -e CNAME
           test ! -e dist/CNAME

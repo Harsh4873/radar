@@ -127,7 +127,8 @@ jobs:
           # Every asset and link must carry the /radar/ base. Serving these
           # anywhere else 404s, so a wrong prefix is a broken deploy.
           grep -Fq '"/radar/_astro/' dist/index.html
-          grep -Fq 'href="/radar/research/"' dist/index.html
+          grep -Fq 'href="/radar/campus/"' dist/index.html
+          grep -Fq 'href="/radar/research/digests/"' dist/index.html
           grep -Fq 'href="/radar/studies/"' dist/index.html
           # The domain lives on the user site; a CNAME here would hijack it.
           test ! -e CNAME
