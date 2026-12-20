@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-20T01:59:13.187Z",
+  "fetchedAt": "2026-12-20T16:13:15.816Z",
   "totalFromHeader": 95,
   "studies": [
     {
@@ -8111,7 +8111,7 @@
       },
       "effectiveHourly": 23.08,
       "isExpired": false,
-      "staleness": "fresh",
+      "staleness": "aging",
       "tags": [
         "in-person",
         "focus-group",
@@ -10655,7 +10655,7 @@
       "status": "ok",
       "itemCount": 86,
       "fetchSource": "network",
-      "durationMs": 1146,
+      "durationMs": 940,
       "failedRequests": 0,
       "complete": true,
       "note": null,
@@ -10668,7 +10668,7 @@
       "status": "ok",
       "itemCount": 22,
       "fetchSource": "network",
-      "durationMs": 582,
+      "durationMs": 494,
       "failedRequests": 0,
       "complete": true,
       "note": null,

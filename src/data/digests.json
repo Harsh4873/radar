@@ -2,45 +2,31 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "campus",
-    "scanned": 2726,
-    "candidates": 202,
+    "scanned": 2812,
+    "candidates": 221,
     "recommended": [
       "campus-d937822e9064",
       "campus-d937802e9064",
       "campus-eb2cce8bf568",
-      "campus-32db15ab2e9d",
       "campus-92673684eb3f",
+      "campus-16b9978c0e24",
       "campus-6ba85bc06309"
     ],
     "headlines": [
       "computer science · research opportunity · data science",
       "computer science · data science · workshop / training",
       "biotech · company recruiting · workshop / training",
+      "12th Man Rewards eligible home game · basketball · tomorrow",
       "research opportunity · workshop / training · food provided",
-      "12th Man Rewards eligible home game · basketball · this week",
       "12th Man Rewards eligible home game · basketball · this week"
     ],
     "changes": [
       {
-        "itemId": "campus-94f87511890f",
+        "itemId": "campus-eb18c88bf557",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-19T06:00:00.000Z",
-        "after": "2026-12-20T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-cf24bc428be1",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-19T06:00:00.000Z",
-        "after": "2026-12-20T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-3eb472a10b4c",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-19T06:00:00.000Z",
-        "after": "2026-12-26T06:00:00.000Z"
+        "before": "2027-03-06T06:00:00.000Z",
+        "after": "2027-03-05T23:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -48,47 +34,25 @@
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 1020,
-    "candidates": 111,
+    "scanned": 1024,
+    "candidates": 112,
     "recommended": [
       "research-0ad08c591ba3",
       "research-cec1bdb3e104",
       "research-0a95ada528e1",
-      "research-c5ce260bc799",
       "research-adb4a5d7e304",
-      "research-04d5c0e3e33b"
+      "research-04d5c0e3e33b",
+      "research-c5ce260bc799"
     ],
     "headlines": [
       "positive selection · codon-model analysis · PAML / codeml",
       "M. tuberculosis · comparative genomics · phylogenetics",
       "positive selection · HyPhy / selection tests · phylogenetics",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "positive selection · codon-model analysis · PAML / codeml",
-      "positive selection · codon-model analysis · phylogenetics"
+      "positive selection · codon-model analysis · phylogenetics",
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle"
     ],
-    "changes": [
-      {
-        "itemId": "research-f060322b4637",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
-      },
-      {
-        "itemId": "research-04c70d2ea61a",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
-      },
-      {
-        "itemId": "research-fc5cd46cbd89",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v2",
-        "after": "v3"
-      }
-    ],
+    "changes": [],
     "estimatedMinutes": 100
   },
   {
