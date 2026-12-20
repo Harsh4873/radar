@@ -3,7 +3,7 @@
     "weekOf": "2026-12-14",
     "vertical": "campus",
     "scanned": 2726,
-    "candidates": 216,
+    "candidates": 202,
     "recommended": [
       "campus-d937822e9064",
       "campus-d937802e9064",
@@ -20,14 +20,36 @@
       "12th Man Rewards eligible home game · basketball · this week",
       "12th Man Rewards eligible home game · basketball · this week"
     ],
-    "changes": [],
+    "changes": [
+      {
+        "itemId": "campus-94f87511890f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-19T06:00:00.000Z",
+        "after": "2026-12-20T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-cf24bc428be1",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-19T06:00:00.000Z",
+        "after": "2026-12-20T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-3eb472a10b4c",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-19T06:00:00.000Z",
+        "after": "2026-12-26T06:00:00.000Z"
+      }
+    ],
     "estimatedMinutes": 0
   },
   {
     "weekOf": "2026-12-14",
     "vertical": "research",
-    "scanned": 1053,
-    "candidates": 121,
+    "scanned": 1020,
+    "candidates": 111,
     "recommended": [
       "research-0ad08c591ba3",
       "research-cec1bdb3e104",
@@ -44,7 +66,29 @@
       "positive selection · codon-model analysis · PAML / codeml",
       "positive selection · codon-model analysis · phylogenetics"
     ],
-    "changes": [],
+    "changes": [
+      {
+        "itemId": "research-f060322b4637",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v1",
+        "after": "v2"
+      },
+      {
+        "itemId": "research-04c70d2ea61a",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v1",
+        "after": "v2"
+      },
+      {
+        "itemId": "research-fc5cd46cbd89",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v2",
+        "after": "v3"
+      }
+    ],
     "estimatedMinutes": 100
   },
   {
