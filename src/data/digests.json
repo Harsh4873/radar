@@ -1,5 +1,72 @@
 [
   {
+    "weekOf": "2026-12-21",
+    "vertical": "campus",
+    "scanned": 2812,
+    "candidates": 214,
+    "recommended": [
+      "campus-96e06342aa3f"
+    ],
+    "headlines": [
+      "12th Man Rewards eligible home game · other Aggie sports"
+    ],
+    "changes": [
+      {
+        "itemId": "campus-94f87511890f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-20T06:00:00.000Z",
+        "after": "2026-12-21T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-1535a4852ecb",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-20T06:00:00.000Z",
+        "after": "2026-12-27T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-762cb0ae31cb",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-20T06:00:00.000Z",
+        "after": "2026-12-27T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-91f0b3505471",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-20T06:00:00.000Z",
+        "after": "2026-12-27T06:00:00.000Z"
+      }
+    ],
+    "estimatedMinutes": 0
+  },
+  {
+    "weekOf": "2026-12-21",
+    "vertical": "research",
+    "scanned": 1019,
+    "candidates": 108,
+    "recommended": [
+      "research-fa1a5dcbd5c9",
+      "research-3d822067263f",
+      "research-6927d3509baf",
+      "research-0b32f5f50449",
+      "research-17bcc7a81389",
+      "research-41faed2ec427"
+    ],
+    "headlines": [
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
+      "M. tuberculosis · antimicrobial resistance · recent",
+      "M. tuberculosis · host-pathogen interaction · pathogen evolution",
+      "M. tuberculosis · host-pathogen interaction · recent",
+      "comparative genomics · bioinformatics tooling · antimicrobial resistance",
+      "comparative genomics · phylogenetics · pathogen evolution"
+    ],
+    "changes": [],
+    "estimatedMinutes": 100
+  },
+  {
     "weekOf": "2026-12-14",
     "vertical": "campus",
     "scanned": 2812,
