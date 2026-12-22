@@ -2,20 +2,20 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "campus",
-    "scanned": 2788,
-    "candidates": 222,
+    "scanned": 2707,
+    "candidates": 212,
     "recommended": [
+      "campus-f2c7822e9ec0",
       "campus-c147e3835146",
       "campus-f2c7892e9ec0",
-      "campus-f793183e07cf",
       "campus-96e06342aa3f",
       "campus-ed7ce8c5164d",
       "campus-ad61d2f47c1a"
     ],
     "headlines": [
+      "company recruiting · workshop / training · in the next 3 weeks",
       "biotech · in the next 3 weeks",
       "company recruiting · employer: lockheed martin",
-      "today · local Bryan / College Station event · social",
       "12th Man Rewards eligible home game · other Aggie sports",
       "this week · local Bryan / College Station event",
       "this week · local Bryan / College Station event"
@@ -25,22 +25,36 @@
         "itemId": "campus-fe5d112fa891",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-07T15:00:00.000Z",
+        "before": "2026-12-28T06:00:00.000Z",
+        "after": "2026-12-21T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-8f6b338788ac",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-21T06:00:00.000Z",
+        "after": "2026-12-22T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-94f87511890f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-21T06:00:00.000Z",
+        "after": "2026-12-22T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-7ab556b9187c",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-21T06:00:00.000Z",
         "after": "2026-12-28T06:00:00.000Z"
       },
       {
-        "itemId": "campus-ee7fea3e028d",
+        "itemId": "campus-ea2323088838",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-31T06:00:00.000Z",
-        "after": "2027-01-04T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-d7d5ec47135e",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-10T22:00:00.000Z",
-        "after": "2027-01-11T06:00:00.000Z"
+        "before": "2026-12-21T06:00:00.000Z",
+        "after": "2026-12-28T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -48,26 +62,26 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "research",
-    "scanned": 1062,
-    "candidates": 116,
+    "scanned": 1057,
+    "candidates": 130,
     "recommended": [
       "research-bfb571e19188",
-      "research-fa1a5dcbd5c9",
+      "research-26965926e058",
       "research-852a672b8d49",
       "research-3d822067263f",
-      "research-6927d3509baf",
-      "research-e399a1ac9da8"
+      "research-1e0eae473399",
+      "research-0b32f5f50449"
     ],
     "headlines": [
       "positive selection · codon-model analysis · PAML / codeml",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "comparative genomics · HyPhy / selection tests · phylogenetics",
       "M. tuberculosis · antimicrobial resistance · recent",
-      "M. tuberculosis · host-pathogen interaction · pathogen evolution",
-      "comparative genomics · diabetes / host metabolic · very recent"
+      "positive selection · comparative genomics · recent",
+      "M. tuberculosis · host-pathogen interaction · recent"
     ],
     "changes": [],
-    "estimatedMinutes": 96
+    "estimatedMinutes": 95
   },
   {
     "weekOf": "2026-12-14",
