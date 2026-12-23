@@ -2,101 +2,80 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "campus",
-    "scanned": 2218,
-    "candidates": 196,
+    "scanned": 2201,
+    "candidates": 220,
     "recommended": [
+      "campus-a34b41b3fb0e",
+      "campus-d9377d2e9064",
       "campus-f2c7822e9ec0",
-      "campus-a34b46b3fb0e",
-      "campus-b50678a35e1f",
-      "campus-b54b3a46ffd6",
-      "campus-eb7f612e9b04",
-      "campus-96e06342aa3f"
+      "campus-16b9958c0e24",
+      "campus-b50675a35e1f",
+      "campus-32db07ab2e9c"
     ],
     "headlines": [
+      "research opportunity · workshop / training · later this term",
+      "data science · workshop / training · later this term",
       "company recruiting · workshop / training · in the next 3 weeks",
       "research opportunity · workshop / training · online",
       "graduate opportunities · today",
-      "today · workshop / training",
-      "student organization events · this week",
-      "12th Man Rewards eligible home game · other Aggie sports"
+      "research opportunity · workshop / training"
     ],
     "changes": [
       {
         "itemId": "campus-d937822e9064",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-11T14:30:00.000Z",
-        "after": "2027-01-12T06:00:00.000Z"
+        "before": "2027-01-12T06:00:00.000Z",
+        "after": "2027-01-13T06:00:00.000Z"
       },
       {
         "itemId": "campus-d937802e9064",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-11T15:00:00.000Z",
-        "after": "2027-01-12T06:00:00.000Z"
+        "before": "2027-01-12T06:00:00.000Z",
+        "after": "2027-01-13T06:00:00.000Z"
       },
       {
-        "itemId": "campus-8f6b338788ac",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-22T06:00:00.000Z",
-        "after": "2026-12-23T06:00:00.000Z"
+        "itemId": "campus-e265be2e95bd",
+        "kind": "title",
+        "field": "Title",
+        "before": "MS Analytics Day",
+        "after": "14th Annual MS Analytics Day"
       },
       {
-        "itemId": "campus-94f87511890f",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-22T06:00:00.000Z",
-        "after": "2026-12-23T06:00:00.000Z"
+        "itemId": "campus-e265be2e95bd",
+        "kind": "location",
+        "field": "Location",
+        "before": "Memorial Student Center",
+        "after": "842 West Sam Houston Pkwy N, Houston, TX 77024"
       },
       {
-        "itemId": "campus-2e495a5014dd",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-22T06:00:00.000Z",
-        "after": "2026-12-29T06:00:00.000Z"
+        "itemId": "campus-5eac8945d2a0",
+        "kind": "location",
+        "field": "Location",
+        "before": "Texas A&M-Fort Worth Law & Education Building (LEB)",
+        "after": "Texas A&M - Fort Worth Law & Education Building"
       },
       {
-        "itemId": "campus-fe5d112fa891",
+        "itemId": "campus-5eac8945d2a0",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-22T06:00:00.000Z",
-        "after": "2026-12-29T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-31630e92fd9b",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-22T06:00:00.000Z",
-        "after": "2026-12-29T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-3846a475c20b",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-22T06:00:00.000Z",
-        "after": "2026-12-29T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-6cb6cc5d5bb9",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-22T06:00:00.000Z",
-        "after": "2026-12-29T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-9fc2878791a6",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-22T06:00:00.000Z",
-        "after": "2026-12-29T06:00:00.000Z"
+        "before": "2027-03-16T05:00:00.000Z",
+        "after": "2027-03-15T05:00:00.000Z"
       },
       {
         "itemId": "campus-d7d5ec47135e",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-10T22:00:00.000Z",
-        "after": "2027-01-12T06:00:00.000Z"
+        "before": "2027-01-12T06:00:00.000Z",
+        "after": "2027-01-13T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-fe5d112fa891",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-29T06:00:00.000Z",
+        "after": "2027-01-06T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -104,8 +83,8 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "research",
-    "scanned": 1054,
-    "candidates": 124,
+    "scanned": 1033,
+    "candidates": 114,
     "recommended": [
       "research-bfb571e19188",
       "research-93542a255742",
@@ -119,10 +98,18 @@
       "positive selection · codon-model analysis · comparative genomics",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "comparative genomics · HyPhy / selection tests · phylogenetics",
-      "M. tuberculosis · antimicrobial resistance · recent",
+      "M. tuberculosis · antimicrobial resistance · computational biology",
       "positive selection · comparative genomics · recent"
     ],
-    "changes": [],
+    "changes": [
+      {
+        "itemId": "research-dd0ec287da57",
+        "kind": "title",
+        "field": "Title",
+        "before": "Emergence of locally transmitting and drug-resistant clones shapes global expansion of Mycobacterium tuberculosis Lineage 3.",
+        "after": "Emergence of locally transmitting and drug-resistant clones shapes global expansion of Mycobacterium tuberculosis Lineage 3"
+      }
+    ],
     "estimatedMinutes": 100
   },
   {
