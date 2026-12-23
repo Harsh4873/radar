@@ -19,16 +19,11 @@
     "capture:fixtures": "node --experimental-strip-types scripts/capture-fixtures.ts",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:rules": "npx --yes firebase-tools emulators:exec --project demo-radar-vault --only firestore \"vitest run src/firestore.rules.test.ts --testTimeout=60000\"",
+    "test:rules": "npx --yes firebase-tools@15.14.0 emulators:exec --project demo-radar-vault --only firestore \"vitest run src/firestore.rules.test.ts --testTimeout=60000\"",
     "deploy:rules": "npx --yes firebase-tools deploy --only firestore:rules --project pickledgerpro",
     "typecheck": "astro check && tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
-    "@fontsource-variable/ibm-plex-sans": "^5.3.0",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
-    "@fontsource/ibm-plex-mono": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.1",
     "astro": "7.2.0",
     "firebase": "^12.16.0"
   },

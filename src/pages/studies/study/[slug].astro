@@ -241,7 +241,7 @@ const summary = scrubEmails(stripHtml(study.summary));
 const piName = scrubEmails(stripHtml(study.piName));
 const contactName = scrubEmails(stripHtml(study.contactName));
 const hourlyUpTo = study.effectiveHourly !== null && study.effectiveHourly > 0 && rateIsUpTo(c);
-const pageTitle = `${title} — Research Studies`;
+const pageTitle = `${title} - Radar`;
 const description = summary.slice(0, 180);
 ---
 
@@ -388,7 +388,7 @@ const description = summary.slice(0, 180);
                 <dt class="inline font-semibold">Raffle prize:</dt>
                 <dd class="inline">
                   {' '}
-                  up to {usd(c.raffleMax)} — a chance, not guaranteed pay
+                  up to {usd(c.raffleMax)} (a chance, not guaranteed pay)
                 </dd>
               </div>
             )
@@ -439,7 +439,7 @@ const description = summary.slice(0, 180);
           <summary
             class="cursor-pointer px-4 py-3 font-semibold hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
-            Source text — check our reading against the listing
+            Original text, to check against the listing
           </summary>
           <div class="border-t border-gray-200 px-4 py-4 text-sm">
             <p class="text-gray-700">

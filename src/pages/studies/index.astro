@@ -72,15 +72,14 @@ const eligibilityJson = JSON.stringify(eligibilityById).replace(/</g, '\\u003c')
 const description = `${live.length} current participant-study opportunities connected to Texas A&M, with stated pay ranked by guaranteed dollars per hour.`;
 ---
 
-<Base title="Studies — radar" description={description} engine="studies" fetchedAt={snapshot.fetchedAt} current="studies" layout="wide">
+<Base title="Paid studies - Radar" description={description} engine="studies" fetchedAt={snapshot.fetchedAt} current="studies" layout="wide">
   <div class="studies-app">
     <section class="page-hero ph-studies">
       <div class="ph-copy">
-        <p class="ph-eyebrow">Aggie Research Volunteers · ClinicalTrials.gov</p>
-        <h1>Find the best study for your hour.</h1>
+        <h1>Paid research studies</h1>
         <p class="ph-lede">
-          {live.length} live studies · {paidRanked.length} with guaranteed $/hr
-          {topRate !== null && <> · up to {usd(topRate)}/hr</>} · {onlineCount} online. Raffles are never counted as pay.
+          {live.length} open studies, {paidRanked.length} with guaranteed hourly pay
+          {topRate !== null && <>, up to {usd(topRate)}/hr</>}, {onlineCount} online. Raffles are not counted as pay.
         </p>
       </div>
       <div class="view-switcher" role="group" aria-label="Studies view mode" data-view-switcher="studies">
@@ -189,7 +188,7 @@ const description = `${live.length} current participant-study opportunities conn
       </div>
     </section>
 
-    <p class="sub-footer-link"><a href={url(base, 'studies/about/')}>How pay parsing &amp; privacy work →</a></p>
+    <p class="sub-footer-link"><a href={url(base, 'studies/about/')}>How pay and privacy work here</a></p>
   </div>
 
   <script type="application/json" id="elig-data" is:inline set:html={eligibilityJson} />

@@ -49,7 +49,7 @@ const calendarHref = `https://calendar.google.com/calendar/render?${calendarPara
   fetchedAt={fetchedAt}
   current="campus"
 >
-  <p class="card-meta"><a href={url(base, 'campus/')}>← CampusRadar</a></p>
+  <p class="card-meta"><a href={url(base, 'campus/')}>Back to campus events</a></p>
 
   <article class="panel">
     <h1 style="margin-top:0; font-size:1.375rem; letter-spacing:-0.02em;">
@@ -105,7 +105,7 @@ const calendarHref = `https://calendar.google.com/calendar/render?${calendarPara
   )}
 
   <section class="section">
-    <h2>Why Radar surfaced this — {item.relevance}/100</h2>
+    <h2>Why Radar picked this ({item.relevance}/100)</h2>
     <div class="panel">
       <ul class="reasons">
         {positive.map((reason) => (
@@ -155,7 +155,7 @@ const calendarHref = `https://calendar.google.com/calendar/render?${calendarPara
               <p style="font-family:ui-monospace,monospace; font-size:0.8125rem;">“{facet.compensation}”</p>
               <p class="note">
                 {facet.compensationUsd === null
-                  ? 'Radar will not turn this into a number — it is either a lottery or too vague to price.'
+                  ? 'Radar doesn’t turn this into a number. It is either a lottery or too vague to price.'
                   : `Parsed as $${facet.compensationUsd}. Ranges show the guaranteed low end.`}
               </p>
             </>

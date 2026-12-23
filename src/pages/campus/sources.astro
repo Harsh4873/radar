@@ -47,7 +47,7 @@ const notIngested = [
 ---
 
 <Base
-  title="Sources — Radar"
+  title="Sources - Radar"
   description="What Radar reads, what it cannot read, and why."
   engine="campus"
   fetchedAt={fetchedAt}
@@ -58,7 +58,7 @@ const notIngested = [
     <h1>Sources</h1>
     <p class="lede">
       {healthy} of {all.length} sources healthy on the last run, contributing {totalItems.toLocaleString('en-US')} source
-      records or confirmations. Every upstream is fetched at build time — never from your browser.
+      records or confirmations. Every source is fetched at build time, never from your browser.
     </p>
     <ul class="tally">
       <li class="t-methods"><b>{healthy}</b> healthy</li>
@@ -111,7 +111,7 @@ const notIngested = [
                 <td style="font-size:0.8125rem; color:var(--muted);">
                   {source.failedRequests > 0 && (
                     <strong style="display:block; color:var(--updated-fg);">
-                      {source.failedRequests} request(s) failed — items it could not deliver were kept
+                      {source.failedRequests} request(s) failed, so items it could not deliver were kept
                       from the previous run rather than dropped
                     </strong>
                   )}

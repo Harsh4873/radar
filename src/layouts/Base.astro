@@ -1,9 +1,9 @@
 ---
 /**
  * Radar 2.0 Shell:
- *   - Desktop: centered floating frosted pill dock header
- *   - Phone: sleek 52px top bar + fixed native-style bottom tab bar
- *   - Default bright daylight theme (`light`), 1-tap toggle to vivid dark mode
+ *   - Desktop: header with the section links
+ *   - Phone: 52px top bar + fixed bottom tab bar
+ *   - Light theme by default, with a dark mode toggle
  *   - Global Quick-Jump palette (Cmd/Ctrl+K) + slide-over Inspector Drawer
  */
 import '@/styles/global.css';
@@ -100,7 +100,6 @@ const paletteLinks = [
     </script>
   </head>
   <body>
-    <div class="aurora-bg" aria-hidden="true"></div>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
@@ -109,7 +108,7 @@ const paletteLinks = [
           <span class="brand-glyph" aria-hidden="true">
             <Icon name="radar" size={18} />
           </span>
-          <span class="brand-wordmark">radar</span>
+          <span class="brand-wordmark">Radar</span>
           {engine === 'research' && <span class="engine engine-research">research</span>}
           {engine === 'campus' && <span class="engine engine-campus">campus</span>}
           {engine === 'studies' && <span class="engine engine-studies">studies</span>}
@@ -190,9 +189,9 @@ const paletteLinks = [
           <div class="footer-brand">
             <div class="footer-logo">
               <span class="brand-glyph brand-glyph-sm" aria-hidden="true"><Icon name="radar" size={14} /></span>
-              <strong>radar</strong>
+              <strong>Radar</strong>
             </div>
-            <span>Events, Aggie games, Bryan happenings &amp; paid studies.</span>
+            <span>Campus events, Aggie games, Bryan events and paid studies.</span>
           </div>
           <div class="footer-copy">
             <p class="footer-engines">
@@ -204,8 +203,8 @@ const paletteLinks = [
               <a href={url(base, 'profile/')}>Saved</a>
             </p>
             <p>
-              Built statically from public campus, athletics (12thman.com), Destination Bryan, weather,
-              and paid-study feeds. Saved items stay private in your browser.
+              Data comes from public campus, 12thman.com, Destination Bryan, weather and paid-study feeds.
+              Saved items stay in your browser.
             </p>
           </div>
           {fetchedLabel !== null && (
@@ -218,7 +217,7 @@ const paletteLinks = [
       </footer>
     </div>
 
-    <!-- Native mobile bottom tab bar for instant thumb navigation -->
+    <!-- Phone tab bar -->
     <nav class="mobile-tabbar" aria-label="Mobile navigation">
       {nav.map((entry) => (
         <a

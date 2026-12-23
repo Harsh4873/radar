@@ -54,8 +54,8 @@ const mappedCount = items.filter((i) => Array.isArray(i.campus?.coordinates)).le
 ---
 
 <Base
-  title="Campus — radar"
-  description="Interactive Texas A&M events agenda with day strip, campus map, timeline, and swipe deck."
+  title="Campus events - Radar"
+  description="Upcoming Texas A&M events as a list, a map or a swipe deck."
   engine="campus"
   fetchedAt={fetchedAt}
   current="campus"
@@ -63,10 +63,9 @@ const mappedCount = items.filter((i) => Array.isArray(i.campus?.coordinates)).le
 >
   <section class="page-hero ph-campus">
     <div class="ph-copy">
-      <p class="ph-eyebrow">Campus Calendar</p>
-      <h1>Every upcoming event.</h1>
+      <h1>Campus events</h1>
       <p class="ph-lede">
-        {items.length} events · {thisWeekCount} in the next 7 days · {mappedCount} on the map.
+        {items.length} events, {thisWeekCount} in the next 7 days, {mappedCount} on the map.
       </p>
     </div>
     <div class="view-switcher" role="group" aria-label="Campus view mode" data-view-switcher="campus">
@@ -93,7 +92,7 @@ const mappedCount = items.filter((i) => Array.isArray(i.campus?.coordinates)).le
       <button type="button" class:list={['day-pill', day.hasFood && 'has-food']} data-pick-day={day.key} disabled={day.count === 0}>
         <span class="dp-dow">{day.dow}</span>
         <strong>{day.dayNum}</strong>
-        <span class="dp-mon">{day.count} · {day.mon}</span>
+        <span class="dp-mon">{day.count}, {day.mon}</span>
       </button>
     ))}
   </div>
@@ -108,7 +107,7 @@ const mappedCount = items.filter((i) => Array.isArray(i.campus?.coordinates)).le
         {scheduleChanges.slice(0, 12).map((change) => (
           <li>
             <a href={url(base, `campus/event/${change.itemId}/`)}>{titleById.get(change.itemId) ?? change.itemId}</a>
-            {': '}<strong>{change.field}:</strong> {change.before ?? 'none'} → {change.after ?? 'none'}
+            {': '}<strong>{change.field}:</strong> {change.before ?? 'none'} to {change.after ?? 'none'}
           </li>
         ))}
       </ul>
@@ -139,7 +138,7 @@ const mappedCount = items.filter((i) => Array.isArray(i.campus?.coordinates)).le
     </div>
 
     <div class="empty empty-search" data-empty-state hidden>
-      <h2>No events match that view.</h2>
+      <h2>Nothing matches that view</h2>
       <p>Try clearing the day filter or broadening your search.</p>
       <button class="action action-primary" type="button" data-reset-filters>Show all events</button>
     </div>

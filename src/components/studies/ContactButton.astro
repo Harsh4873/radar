@@ -294,7 +294,7 @@ const phoneToken = phone && phone.trim() ? encodeEmailToken(phone.trim()) : '';
     copyBtn?.addEventListener('click', async () => {
       const ok = await copyText(address);
       if (copyStatus) {
-        copyStatus.textContent = ok ? 'Address copied.' : `Copy failed — the address is ${address}`;
+        copyStatus.textContent = ok ? 'Address copied.' : `Copy failed. The address is ${address}`;
       }
     });
 
@@ -303,7 +303,7 @@ const phoneToken = phone && phone.trim() ? encodeEmailToken(phone.trim()) : '';
       if (copyStatus) {
         copyStatus.textContent = ok
           ? 'Message copied. Paste it into your mail client.'
-          : 'Copy failed — select the preview text below instead.';
+          : 'Copy failed. Select the preview text below instead.';
       }
     });
   }

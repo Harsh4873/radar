@@ -107,7 +107,7 @@ const QUESTIONS: Question[] = [
       <p class="eyebrow">Studies</p>
       <h2 id="studies-screening-heading">Screening profile</h2>
     </div>
-    <p data-profile-count>Not set — nothing is filtered out.</p>
+    <p data-profile-count>Not set, so nothing is filtered out.</p>
   </div>
 
   <div class="screening-privacy">
@@ -214,7 +214,7 @@ const QUESTIONS: Question[] = [
 
   function countLabel(n: number): string {
     return n === 0
-      ? 'Not set — nothing is filtered out.'
+      ? 'Not set, so nothing is filtered out.'
       : `${n} of ${PROFILE_FIELD_COUNT} answered`;
   }
 

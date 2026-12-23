@@ -1,7 +1,7 @@
 ---
 /**
- * Radar Home (`/`) — calm, simple, time-sensitive Events & Paid Studies feed.
- * Zero research papers, zero news articles, zero dashboard clutter.
+ * Radar home (`/`): upcoming events and paid studies, soonest first.
+ * No research papers and no news articles.
  */
 import Base from '@/layouts/Base.astro';
 import Icon from '@/components/Icon.astro';
@@ -162,7 +162,7 @@ const studyCards: SimpleCard[] = rankedStudies.slice(0, 12).map((s) => ({
   badgeTone: 'mcb-studies',
   ...(s.tags.includes('online') ? { extra: 'Online' } : {}),
   whenLabel: 'Open now',
-  whereLabel: s.tags.includes('online') ? 'Online study' : 'In person · Texas A&M',
+  whereLabel: s.tags.includes('online') ? 'Online study' : 'In person, Texas A&M',
   isUrgent: false,
   is12thMan: false,
   title: stripHtml(s.title),
@@ -198,8 +198,8 @@ const nowWeather = weather[0] ?? null;
 ---
 
 <Base
-  title="radar — what's happening"
-  description="Upcoming Texas A&M events, 12th Man Rewards games, Bryan happenings, and paid studies."
+  title="Radar: Texas A&M events and paid studies"
+  description="Upcoming Texas A&M events, 12th Man Rewards games, Bryan events and paid research studies."
   fetchedAt={fetchedAt}
   current="home"
   layout="wide"
@@ -209,12 +209,12 @@ const nowWeather = weather[0] ?? null;
       <div>
         <h1>What’s happening</h1>
         <p class="hch-sub">
-          {todayCount} today · {next7Count} this week · no filler, just real events &amp; paid studies.
+          {todayCount} events today, {next7Count} this week.
         </p>
       </div>
       {nowWeather !== null && (
         <span class="hch-weather" title={nowWeather.shortForecast}>
-          {nowWeather.temperature}°{nowWeather.temperatureUnit} · {nowWeather.shortForecast}
+          {nowWeather.temperature}°{nowWeather.temperatureUnit}, {nowWeather.shortForecast}
         </span>
       )}
     </div>
@@ -302,7 +302,7 @@ const nowWeather = weather[0] ?? null;
             </p>
             <div class="bec-foot">
               <a class="action action-primary" href={card.href} rel={card.href.startsWith('http') ? 'noopener external' : undefined}>Details</a>
-              <a class="action action-quiet" href={card.sourceHref} rel="noopener external">Official ↗</a>
+              <a class="action action-quiet" href={card.sourceHref} rel="noopener external">Official page</a>
             </div>
           </article>
         );
@@ -314,7 +314,7 @@ const nowWeather = weather[0] ?? null;
     </div>
 
     <div class="empty" data-home-empty hidden>
-      <h2>No events match that filter.</h2>
+      <h2>Nothing matches that filter</h2>
       <p>Try tapping <strong>All</strong> or clearing your search.</p>
       <button type="button" class="action action-primary" data-home-reset>Show next 7 days</button>
     </div>
@@ -383,7 +383,7 @@ const nowWeather = weather[0] ?? null;
           : activeDay === 'all'
             ? 'total'
             : activeDay;
-      countEl.textContent = `${matched} ${matched === 1 ? 'listing' : 'listings'} ${scope}${shown < matched ? ` · showing ${shown}` : ''}.`;
+      countEl.textContent = `${matched} ${matched === 1 ? 'listing' : 'listings'} ${scope}${shown < matched ? `, showing ${shown}` : ''}.`;
     }
     if (emptyEl) emptyEl.hidden = matched > 0;
     if (moreWrap) moreWrap.hidden = shown >= matched;

@@ -286,7 +286,7 @@ function apply(): void {
     selectedTags.size > 0, eligibleBox?.checked === true,
   ].filter(Boolean).length;
   const filterCount = document.querySelector<HTMLElement>('[data-active-study-filters]');
-  if (filterCount !== null) filterCount.textContent = activeFilters > 0 ? `· ${activeFilters} active` : '';
+  if (filterCount !== null) filterCount.textContent = activeFilters > 0 ? `(${activeFilters} active)` : '';
   const advanced = document.querySelector<HTMLDetailsElement>('[data-study-filters]');
   // Open when a pay, time, or study-type filter turns on. Later updates
   // (search, save, tab) must not pop the disclosure back open.
