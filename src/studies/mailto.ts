@@ -28,6 +28,7 @@
  * user's own mail client is what sends it, after they have read and edited it.
  */
 
+import { whoItIsFor } from '@/studies/plain.ts';
 import type { ParsedEligibility, Staleness, UserProfile } from '@/studies/types.ts';
 
 // ---------------------------------------------------------------------------
@@ -190,7 +191,7 @@ function shortTitle(title: string, max = SUBJECT_TITLE_MAX): string {
 }
 
 function greeting(contactName: string | null): string {
-  const name = (contactName ?? '').trim();
+  const name = (contactName ?? '').replace(/^PI:\s*/i, '').trim();
   // An address in the name field (study 8458) must not be echoed back as a
   // salutation - and would defeat the whole point of not printing it.
   if (!name || looksLikeEmail(name)) return 'Dear study team,';
@@ -205,7 +206,7 @@ function formatDate(iso: string | null): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toISOString().slice(0, 10);
+  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
 function hasFlag(e: ParsedEligibility, re: RegExp): boolean {
@@ -223,17 +224,17 @@ function buildConfirmations(e: ParsedEligibility, p: UserProfile): string[] {
 
   if (p.age !== null) {
     const inRange = p.age >= e.minAge && (e.maxAge === null || p.age <= e.maxAge);
-    if (inRange) out.push(`I am ${p.age}, within the ${ageRange(e)} age range in the listing.`);
+    if (inRange) out.push(`I am ${p.age}, and the listing asks for ages ${ageRange(e)}.`);
   }
   if (e.requiresRightHanded && p.rightHanded === true) out.push('I am right-handed.');
   if (e.requiresMriSafe && p.mriSafe === true) {
-    out.push('I know of nothing that would make me unsafe for MRI, subject to your own screening.');
+    out.push('As far as I know, I can safely have an MRI.');
   }
   if (e.requiresFasting && p.willingToFast === true) {
-    out.push('I am willing to fast beforehand as the study requires.');
+    out.push('I am willing to fast beforehand.');
   }
   if (e.sexRestriction !== null && p.sex === e.sexRestriction) {
-    out.push(`I am ${e.sexRestriction}, which matches the listing's stated criteria.`);
+    out.push(`I am ${e.sexRestriction}.`);
   }
   if (e.excludesCardiovascular && p.hasCardiovascularCondition === false) {
     out.push('I do not have a cardiovascular condition.');
@@ -241,9 +242,6 @@ function buildConfirmations(e: ParsedEligibility, p: UserProfile): string[] {
   if (e.excludesPregnancy && p.isPregnant === false) out.push('I am not pregnant.');
   if (e.excludesSeizure && p.hasSeizureHistory === false) {
     out.push('I have no history of seizures or epilepsy.');
-  }
-  if (hasFlag(e, /SONA \/ subject-pool/i) && p.isTamuStudent === true) {
-    out.push('I am a Texas A&M student.');
   }
   if (hasFlag(e, /non-students only/i) && p.isTamuStudent === false) {
     out.push('I am not a Texas A&M student.');
@@ -274,18 +272,18 @@ function buildDisclosures(e: ParsedEligibility, p: UserProfile): string[] {
   if (p.age !== null) {
     if (p.age < e.minAge) {
       out.push(
-        `I am ${p.age}, which is below the minimum age of ${e.minAge} stated in the listing.`,
+        `I am ${p.age}, which is below the minimum age of ${e.minAge} in the listing.`,
       );
     } else if (e.maxAge !== null && p.age > e.maxAge) {
       out.push(
-        `I am ${p.age}, which is above the maximum age of ${e.maxAge} stated in the listing.`,
+        `I am ${p.age}, which is above the maximum age of ${e.maxAge} in the listing.`,
       );
     }
   }
 
   // -- Pregnancy ------------------------------------------------------------
   if (p.isPregnant === true && (e.excludesPregnancy || hasFlag(e, /pregnan|lactat/i))) {
-    out.push('I am currently pregnant, which I understand the listing screens for.');
+    out.push('I am currently pregnant, which the listing asks about.');
   }
 
   // -- Cardiovascular -------------------------------------------------------
@@ -294,7 +292,7 @@ function buildDisclosures(e: ParsedEligibility, p: UserProfile): string[] {
     (e.excludesCardiovascular || hasFlag(e, /cardiovascular|cardiac|heart/i))
   ) {
     out.push(
-      'I have a cardiovascular condition (for example heart disease or high blood pressure), which the listing screens for.',
+      'I have a cardiovascular condition (for example heart disease or high blood pressure), which the listing asks about.',
     );
   }
 
@@ -307,7 +305,7 @@ function buildDisclosures(e: ParsedEligibility, p: UserProfile): string[] {
       // a standard contraindication for non-invasive brain stimulation.
       hasFlag(e, /brain stimulation/i))
   ) {
-    out.push('I have a history of seizures, which I understand the listing screens for.');
+    out.push('I have a history of seizures, which the listing asks about.');
   }
 
   // -- MRI / implanted metal ------------------------------------------------
@@ -316,32 +314,32 @@ function buildDisclosures(e: ParsedEligibility, p: UserProfile): string[] {
     (e.requiresMriSafe || hasFlag(e, /MRI|magnet|implanted medical device/i))
   ) {
     out.push(
-      'I cannot undergo MRI safely (metal in my body or an implanted device), which I understand may rule me out of any scanning.',
+      'I cannot safely have an MRI (metal in my body or an implanted device).',
     );
   }
 
   // -- Handedness -----------------------------------------------------------
   if (p.rightHanded === false && e.requiresRightHanded) {
-    out.push('I am not right-handed, and I see the listing asks for right-handed participants.');
+    out.push('I am not right-handed, and the listing asks for right-handed participants.');
   }
 
   // -- Fasting --------------------------------------------------------------
   if (p.willingToFast === false && e.requiresFasting) {
-    out.push('I would prefer not to fast, and I see the study involves a fasting requirement.');
+    out.push('I would prefer not to fast, and the study asks for it.');
   }
 
   // -- Sex ------------------------------------------------------------------
   if (e.sexRestriction !== null && p.sex !== null && p.sex !== e.sexRestriction) {
     out.push(
       p.sex === 'other'
-        ? `The listing states it enrols ${e.sexRestriction} participants only; I would rather let you decide whether I fit that criterion.`
-        : `The listing states it enrols ${e.sexRestriction} participants only, and I am ${p.sex}.`,
+        ? `The listing asks for ${e.sexRestriction} participants only, so please tell me whether I fit.`
+        : `The listing asks for ${e.sexRestriction} participants only, and I am ${p.sex}.`,
     );
   }
 
   // -- Student status -------------------------------------------------------
   if (p.isTamuStudent === true && hasFlag(e, /non-students only/i)) {
-    out.push('I am a Texas A&M student, and I see the listing asks for non-students.');
+    out.push('I am a Texas A&M student, and the listing asks for non-students.');
   }
 
   return out;
@@ -351,12 +349,12 @@ function buildDisclosures(e: ParsedEligibility, p: UserProfile): string[] {
 function recruitmentQuestion(study: InquiryStudy): string {
   const expiry = formatDate(study.expirationDate);
   if (study.isExpired && expiry) {
-    return `First: is this study still recruiting? The listing shows a recruitment end date of ${expiry}, which has passed, though the posting is still up, so I could not tell whether it has closed.`;
+    return `Are you still looking for participants? The listing gives an end date of ${expiry}, which has passed, so I was not sure.`;
   }
   if (study.staleness === 'stale') {
-    return 'First: is this study still recruiting? The listing has not been updated in a while and does not say whether enrolment is still open.';
+    return 'Are you still looking for participants? The listing has not been updated in a while.';
   }
-  return 'First: is this study still recruiting? The listing does not show current enrolment status, so I wanted to check before going further.';
+  return 'Are you still looking for participants?';
 }
 
 // ---------------------------------------------------------------------------
@@ -379,8 +377,8 @@ export function buildInquiryEmail(study: InquiryStudy, profile: UserProfile): In
   const irb = study.irbNumber?.trim() || null;
 
   const subject = irb
-    ? `Participant interest - ${shortTitle(title)} (${irb})`
-    : `Participant interest - ${shortTitle(title)}`;
+    ? `Volunteering for ${shortTitle(title)} (${irb})`
+    : `Volunteering for ${shortTitle(title)}`;
 
   const confirmations = buildConfirmations(e, profile);
   const disclosures = buildDisclosures(e, profile);
@@ -390,44 +388,43 @@ export function buildInquiryEmail(study: InquiryStudy, profile: UserProfile): In
   lines.push(greeting(study.contactName));
   lines.push('');
   lines.push(
-    `I am a graduate student at Texas A&M University interested in volunteering for your study, "${title}"${
+    `${profile.isTamuStudent === true ? 'I am a Texas A&M student and I would' : 'I would'} like to take part in your study, "${title}"${
       irb ? ` (${irb})` : ''
-    }, which I found through an official participant-study listing.`,
+    }.`,
   );
   lines.push('');
   lines.push(recruitmentQuestion(study));
 
   if (confirmations.length > 0) {
     lines.push('');
-    lines.push('From the criteria in the listing, I can confirm the following about myself:');
+    lines.push('From the listing, I think I fit:');
     for (const c of confirmations) lines.push(`- ${c}`);
   }
 
   // Disclosures come before the ask, never buried after it.
   if (disclosures.length > 0) {
     lines.push('');
-    lines.push('I want to raise these up front rather than have them surface at screening:');
+    lines.push('You should also know:');
     for (const d of disclosures) lines.push(`- ${d}`);
     lines.push('');
-    lines.push('If any of that rules me out, no problem - better to know now than waste your time.');
+    lines.push('If any of that rules me out, no problem.');
   }
 
   if (e.requiresSpecificCondition) {
     lines.push('');
     lines.push(
-      `The listing says the study enrols people with ${e.requiresSpecificCondition}. How do you confirm that, and would I need documentation?`,
+      `The listing is ${whoItIsFor(e.requiresSpecificCondition)}. How do you check that, and would I need any paperwork?`,
     );
   }
 
   lines.push('');
   lines.push(
-    'If you are still enrolling, what would the next step be? I am happy to complete a screening questionnaire or phone screen.',
+    'What would the next step be? I am happy to answer screening questions by email or phone.',
   );
   lines.push('');
   lines.push(`Listing: ${study.url}`);
   lines.push('');
-  lines.push('Thank you for your time,');
-  lines.push('');
+  lines.push('Thank you,');
   lines.push('[your name]');
   lines.push('[your email or phone]');
 

@@ -186,8 +186,8 @@ export function isFreeStuff(result: FreebieResult): boolean {
 
 /** Human label for a tier. Used verbatim in the UI so wording stays consistent. */
 export const FOOD_LABELS: Record<FoodConfidence, string> = {
-  confirmed: 'Free food confirmed',
+  confirmed: 'Free food',
   provided: 'Food provided',
-  mentioned: 'Food mentioned',
+  mentioned: 'Mentions food',
   none: '',
 };

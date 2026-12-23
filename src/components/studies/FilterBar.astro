@@ -1,9 +1,5 @@
 ---
-/**
- * Extra study filters that sit under the shared search + tabs chrome.
- * Search, All/Ranked/Online/Saved tabs, and Show dismissed live in
- * DiscoveryControls; this form is the pay/time/type row unique to Studies.
- */
+/** Pay, time, place and kind filters for the Paid studies page. */
 interface Props {
   tagFacets: { slug: string; label: string; count: number }[];
 }
@@ -21,79 +17,69 @@ const HOUR_STEPS = [
 ];
 ---
 
-<form class="filters" id="filters" aria-label="Study pay and time filters">
-  <noscript>
-    <p class="note">
-      These filters need JavaScript. Every study is still listed below, ranked by hourly rate.
-    </p>
-  </noscript>
-
+<form class="filters" id="filters" aria-label="More study filters">
   <details class="advanced-filters" data-study-filters>
-    <summary>Pay, time &amp; study type <span data-active-study-filters></span></summary>
-  <div class="field-row field-row-3">
-    <label class="field">
-      <span class="field-label">Min $/hour</span>
-      <select class="control" id="f-rate" name="rate">
-        <option value="0">Any rate</option>
-        {RATE_STEPS.map((n) => <option value={n}>${n}/hr or more</option>)}
-      </select>
-    </label>
+    <summary>More filters <span data-active-study-filters></span></summary>
+    <div class="field-row field-row-3">
+      <label class="field">
+        <span class="field-label">Pay per hour</span>
+        <select class="control" id="f-rate" name="rate">
+          <option value="0">Any</option>
+          {RATE_STEPS.map((n) => <option value={n}>${n} or more</option>)}
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Total pay</span>
+        <select class="control" id="f-total" name="total">
+          <option value="0">Any</option>
+          {TOTAL_STEPS.map((n) => <option value={n}>${n} or more</option>)}
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Time needed</span>
+        <select class="control" id="f-hours" name="hours">
+          <option value="">Any</option>
+          {HOUR_STEPS.map((h) => <option value={h.value}>{h.label} or less</option>)}
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Where</span>
+        <select class="control" id="f-format">
+          <option value="any">Online or in person</option>
+          <option value="online">Online</option>
+          <option value="inperson">In person</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Sort by</span>
+        <select class="control" id="f-sort" name="sort">
+          <option value="rate">Best hourly pay</option>
+          <option value="total">Most total pay</option>
+          <option value="time">Shortest</option>
+          <option value="new">Newest</option>
+        </select>
+      </label>
+    </div>
 
-    <label class="field">
-      <span class="field-label">Min total pay</span>
-      <select class="control" id="f-total" name="total">
-        <option value="0">Any total</option>
-        {TOTAL_STEPS.map((n) => <option value={n}>${n} or more</option>)}
-      </select>
-    </label>
-
-    <label class="field">
-      <span class="field-label">Max time</span>
-      <select class="control" id="f-hours" name="hours">
-        <option value="">Any length</option>
-        {HOUR_STEPS.map((h) => <option value={h.value}>{h.label} or less</option>)}
-      </select>
-    </label>
-  </div>
-
-  <label class="field">
-    <span class="field-label">Sort by</span>
-    <select class="control" id="f-sort" name="sort">
-      <option value="rate">Best hourly rate</option>
-      <option value="total">Most total pay</option>
-      <option value="time">Shortest time</option>
-      <option value="new">Most recently posted</option>
-    </select>
-  </label>
-
-  <fieldset class="field">
-    <legend class="field-label">Study type &mdash; matches any selected</legend>
-    <div class="chip-set" id="f-tags">
-      {
-        tagFacets.map((t) => (
+    <fieldset class="field">
+      <legend class="field-label">Kind of study</legend>
+      <div class="chip-set" id="f-tags">
+        {tagFacets.map((t) => (
           <button class="chip-toggle" type="button" data-tag={t.slug} aria-pressed="false">
-            {t.label} <span aria-hidden="true">({t.count})</span>
+            {t.label} <span aria-hidden="true">{t.count}</span>
             <span class="sr-only">, {t.count} studies</span>
           </button>
-        ))
-      }
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="switch-row">
+      <input type="checkbox" id="f-eligible" name="eligible" disabled />
+      <label class="switch-text" for="f-eligible">
+        Hide studies I probably can’t join{' '}
+        <span class="switch-hint" id="f-eligible-hint"></span>
+      </label>
     </div>
-  </fieldset>
-
-  <div class="switch-row">
-    <input type="checkbox" id="f-eligible" name="eligible" disabled />
-    <label class="switch-text" for="f-eligible">
-      Hide studies I am not eligible for
-      <span class="switch-hint" id="f-eligible-hint">
-        Uses your private screening profile on the Profile tab; it syncs only after owner-vault sign-in.
-      </span>
-    </label>
-  </div>
-
+    <button class="action" type="button" id="f-reset">Clear filters</button>
   </details>
-
-  <div class="filter-actions">
-    <button class="btn" type="button" id="f-reset">Reset filters</button>
-    <span class="result-count" id="f-summary" aria-hidden="true"></span>
-  </div>
 </form>

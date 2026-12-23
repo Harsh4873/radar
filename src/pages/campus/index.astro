@@ -1,222 +1,120 @@
 ---
-/** /radar/campus - Interactive agenda, 7-day strip, map, timeline, & swipe deck. */
+/** /radar/campus - every upcoming event by day, on a map, or one at a time. */
 import Base from '@/layouts/Base.astro';
 import CampusAgenda from '@/components/CampusAgenda.astro';
 import CampusMap from '@/components/CampusMap.astro';
 import DeckExplorer from '@/components/DeckExplorer.astro';
 import DiscoveryControls from '@/components/DiscoveryControls.astro';
-import Icon from '@/components/Icon.astro';
 import { campus, fetchedAt, now } from '@/lib/data.ts';
-import { calendarDaysUntil } from '@/core/text.ts';
-import {
-  CAMPUS_TABS,
-  byCampusDate,
-  campusDayKey,
-  forYou,
-  url,
-} from '@/lib/view.ts';
+import { byCampusDate, CAMPUS_TABS, campusDayKey, tabsFor, url } from '@/lib/view.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/*$/, '/');
 const items = [...campus.items].sort(byCampusDate);
-const top = forYou(items);
-const forYouIds = new Set(top.map((item) => item.id));
-const scheduleChanges = campus.diff.changes.filter((change) =>
-  change.kind === 'location' || change.kind === 'time' || change.kind === 'cancelled' || change.kind === 'uncancelled',
-);
-const titleById = new Map(items.map((item) => [item.id, item.title]));
 
-// Build next 10 calendar days for the interactive horizontal day strip.
-const dayCounts = new Map<string, { count: number; hasFood: boolean }>();
-for (const item of items) {
-  const key = campusDayKey(item.campus?.startsAt ?? null);
-  if (key === 'undated') continue;
-  const cur = dayCounts.get(key) ?? { count: 0, hasFood: false };
-  cur.count += 1;
-  if (item.campus?.food.confidence === 'confirmed' || item.campus?.food.confidence === 'provided') cur.hasFood = true;
-  dayCounts.set(key, cur);
-}
-const nowDate = new Date(now);
-const dayStrip = Array.from({ length: 10 }, (_, offset) => {
-  const d = new Date(nowDate.getTime() + offset * 86_400_000);
-  const key = campusDayKey(d.toISOString());
-  const dow = offset === 0 ? 'Today' : offset === 1 ? 'Tmrw' : d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Chicago' });
-  const dayNum = d.toLocaleDateString('en-US', { day: 'numeric', timeZone: 'America/Chicago' });
-  const mon = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'America/Chicago' });
-  const info = dayCounts.get(key) ?? { count: 0, hasFood: false };
-  return { key, dow, dayNum, mon, ...info };
-}).filter((d) => d.count > 0 || d.dow === 'Today' || d.dow === 'Tmrw');
+// Only offer filters that have something behind them today.
+const available = new Set(items.flatMap((item) => tabsFor(item, false, now)));
+const always = new Set(['all', 'for-you', 'interested', 'going']);
+const order = ['all', 'for-you', '12th-man', 'companies', 'research-events', 'campus', 'clubs', 'intramurals', 'free', 'online', 'bcs', 'deadlines', 'interested', 'going'];
+const tabs = order
+  .map((id) => CAMPUS_TABS.find((tab) => tab.id === id))
+  .filter((tab) => tab !== undefined)
+  .filter((tab) => always.has(tab.id) || available.has(tab.id));
 
-const thisWeekCount = items.filter((item) => {
-  const d = calendarDaysUntil(item.campus?.startsAt ?? null, now);
-  return d !== null && d >= 0 && d <= 7;
-}).length;
-const mappedCount = items.filter((i) => Array.isArray(i.campus?.coordinates)).length;
+const daysWithEvents = new Set(items.map((item) => campusDayKey(item.campus?.startsAt ?? null)));
+const days = Array.from({ length: 12 }, (_, offset) => {
+  const date = new Date(Date.parse(now) + offset * 86_400_000);
+  return {
+    key: campusDayKey(date.toISOString()),
+    weekday: date.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Chicago' }),
+    date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' }),
+  };
+}).filter((day) => daysWithEvents.has(day.key));
 ---
 
 <Base
-  title="Campus events - Radar"
-  description="Upcoming Texas A&M events as a list, a map or a swipe deck."
-  engine="campus"
+  title="Events around Texas A&M - Radar"
+  description="Upcoming Texas A&M and Bryan events by day, on a map, or one at a time."
   fetchedAt={fetchedAt}
   current="campus"
   layout="wide"
 >
-  <section class="page-hero ph-campus">
-    <div class="ph-copy">
-      <h1>Campus events</h1>
-      <p class="ph-lede">
-        {items.length} events, {thisWeekCount} in the next 7 days, {mappedCount} on the map.
-      </p>
+  <div class="page-head">
+    <h1>Events</h1>
+    <div class="view-switcher" role="group" aria-label="View" data-view-switcher>
+      <button type="button" class="vs-btn is-active" data-set-view="list" aria-pressed="true">List</button>
+      <button type="button" class="vs-btn" data-set-view="map" aria-pressed="false">Map</button>
+      <button type="button" class="vs-btn" data-set-view="deck" aria-pressed="false">One at a time</button>
     </div>
-    <div class="view-switcher" role="group" aria-label="Campus view mode" data-view-switcher="campus">
-      <button type="button" class="vs-btn is-active" data-set-view="cards">
-        <Icon name="compass" size={15} /><span>Cards</span>
-      </button>
-      <button type="button" class="vs-btn" data-set-view="map">
-        <Icon name="map-pin" size={15} /><span>Map</span>
-      </button>
-      <button type="button" class="vs-btn" data-set-view="deck">
-        <Icon name="sparkles" size={15} /><span>Deck</span>
-      </button>
-    </div>
-  </section>
+  </div>
 
-  <!-- Interactive Day Picker Strip -->
-  <div class="day-strip" role="group" aria-label="Jump to day" data-day-strip>
-    <button type="button" class="day-pill is-active" data-pick-day="all">
+  <div class="day-strip" role="group" aria-label="Day">
+    <button type="button" class="day-pill is-active" data-pick-day="all" aria-pressed="true">
       <span class="dp-dow">All</span>
-      <strong>{items.length}</strong>
-      <span class="dp-mon">events</span>
+      <strong>dates</strong>
     </button>
-    {dayStrip.map((day) => (
-      <button type="button" class:list={['day-pill', day.hasFood && 'has-food']} data-pick-day={day.key} disabled={day.count === 0}>
-        <span class="dp-dow">{day.dow}</span>
-        <strong>{day.dayNum}</strong>
-        <span class="dp-mon">{day.count}, {day.mon}</span>
+    {days.map((day) => (
+      <button type="button" class="day-pill" data-pick-day={day.key} aria-pressed="false">
+        <span class="dp-dow" data-day-label>{day.weekday}</span>
+        <strong>{day.date}</strong>
       </button>
     ))}
   </div>
 
-  {scheduleChanges.length > 0 && (
-    <details class="changes-drawer">
-      <summary>
-        <span class="changes-pill">{scheduleChanges.length} updated</span>
-        <span>Room, time, or cancellation changes since last snapshot</span>
-      </summary>
-      <ul class="changes-list">
-        {scheduleChanges.slice(0, 12).map((change) => (
-          <li>
-            <a href={url(base, `campus/event/${change.itemId}/`)}>{titleById.get(change.itemId) ?? change.itemId}</a>
-            {': '}<strong>{change.field}:</strong> {change.before ?? 'none'} to {change.after ?? 'none'}
-          </li>
-        ))}
-      </ul>
-    </details>
-  )}
+  <DiscoveryControls
+    searchId="event-search"
+    searchLabel="Search events"
+    searchPlaceholder="Search events, places or teams"
+    summary={`${items.length} events`}
+    tabs={tabs}
+  />
 
-  <section class="campus-discovery" id="events" aria-labelledby="agenda-heading">
-    <DiscoveryControls
-      searchId="event-search"
-      searchLabel="Search campus events"
-      searchPlaceholder="Search an event, club, talk, building, or employer…"
-      heading="Upcoming events"
-      headingId="agenda-heading"
-      shown={items.length}
-      total={items.length}
-      noun="event"
-      tabs={CAMPUS_TABS.filter((tab) => ['all', 'today', 'this-week', '12th-man', 'intramurals', 'companies', 'free', 'bcs'].includes(tab.id))}
-      campusFilters
-      activeTab="all"
-      scriptNote="Tabs and saved state need JavaScript. Events below stay in chronological order."
-    />
+  <CampusMap items={items} now={now} base={base} />
+  <DeckExplorer kind="campus" />
 
-    <CampusMap items={items} now={now} base={base} />
-    <DeckExplorer kind="campus" />
+  <div data-cards-container>
+    <CampusAgenda items={items} now={now} />
+  </div>
 
-    <div data-cards-container>
-      <CampusAgenda items={items} now={now} defaultTab="all" forYouIds={forYouIds} />
-    </div>
-
-    <div class="empty empty-search" data-empty-state hidden>
-      <h2>Nothing matches that view</h2>
-      <p>Try clearing the day filter or broadening your search.</p>
-      <button class="action action-primary" type="button" data-reset-filters>Show all events</button>
-    </div>
-  </section>
+  <div class="empty empty-search" data-empty-state hidden>
+    <h2 data-empty-title>No events found</h2>
+    <p data-empty-text>Try another day or a shorter search.</p>
+    <p class="actions">
+      <a class="action action-primary" href={url(base, 'profile/#interests')} data-empty-picks hidden>Pick what you like</a>
+      <button class="action" type="button" data-reset-filters>Show all events</button>
+    </p>
+  </div>
 </Base>
 
 <script>
   import '@/client/feed.ts';
 
-  // 4-mode view switcher (Cards / Timeline / Map / Deck)
-  const switcher = document.querySelector<HTMLElement>('[data-view-switcher="campus"]');
-  const cardsWrap = document.querySelector<HTMLElement>('[data-cards-container]');
-  const mapWrap = document.querySelector<HTMLElement>('[data-campus-map]');
-  const deckWrap = document.querySelector<HTMLElement>('[data-deck-stage]');
+  const list = document.querySelector<HTMLElement>('[data-cards-container]');
+  const map = document.querySelector<HTMLElement>('[data-campus-map]');
+  const deck = document.querySelector<HTMLElement>('[data-deck-stage]');
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-view-switcher] [data-set-view]')];
 
   function setView(view: string): void {
-    if (!switcher) return;
-    for (const btn of switcher.querySelectorAll<HTMLButtonElement>('[data-set-view]')) {
-      btn.classList.toggle('is-active', btn.dataset.setView === view);
+    for (const button of buttons) {
+      const active = button.dataset.setView === view;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
     }
-    if (cardsWrap) {
-      cardsWrap.hidden = view === 'map' || view === 'deck';
-      cardsWrap.classList.toggle('mode-timeline', view === 'timeline');
+    if (list) list.hidden = view !== 'list';
+    if (map) {
+      map.hidden = view !== 'map';
+      if (view === 'map') map.dispatchEvent(new CustomEvent('radar:map-open'));
     }
-    if (mapWrap) mapWrap.hidden = view !== 'map';
-    if (deckWrap) {
-      deckWrap.hidden = view !== 'deck';
-      if (view === 'deck') deckWrap.dispatchEvent(new CustomEvent('radar:deck-open'));
+    if (deck) {
+      deck.hidden = view !== 'deck';
+      if (view === 'deck') deck.dispatchEvent(new CustomEvent('radar:deck-open'));
     }
-    const u = new URL(location.href);
-    if (view === 'cards') u.searchParams.delete('view');
-    else u.searchParams.set('view', view);
-    history.replaceState({}, '', u);
+    const link = new URL(location.href);
+    if (view === 'list') link.searchParams.delete('view');
+    else link.searchParams.set('view', view);
+    history.replaceState({}, '', link);
   }
 
-  for (const btn of switcher?.querySelectorAll<HTMLButtonElement>('[data-set-view]') ?? []) {
-    btn.addEventListener('click', () => setView(btn.dataset.setView ?? 'cards'));
-  }
-  const initView = new URL(location.href).searchParams.get('view');
-  if (initView && ['cards', 'timeline', 'map', 'deck'].includes(initView)) setView(initView);
-
-  // Interactive 7-day calendar strip filter
-  const dayPills = [...document.querySelectorAll<HTMLButtonElement>('[data-pick-day]')];
-  let activeDay = 'all';
-  const applyDay = (dayKey: string): void => {
-    activeDay = dayKey;
-    for (const pill of dayPills) pill.classList.toggle('is-active', pill.dataset.pickDay === dayKey);
-    const groups = [...document.querySelectorAll<HTMLElement>('[data-date-group]')];
-    let visibleGroups = 0;
-    let visibleEvents = 0;
-    for (const group of groups) {
-      const k = group.dataset.dateKey ?? '';
-      const matchesDay = dayKey === 'all' || k.startsWith(dayKey);
-      group.style.display = matchesDay ? '' : 'none';
-      if (matchesDay && !group.hidden) {
-        visibleGroups += 1;
-        visibleEvents += group.querySelectorAll('[data-item-id]:not([hidden])').length;
-      }
-    }
-    const empty = document.querySelector<HTMLElement>('[data-empty-state]');
-    if (empty) empty.hidden = visibleGroups > 0;
-    for (const summary of document.querySelectorAll<HTMLElement>('[data-search-summary]')) {
-      summary.textContent = dayKey !== 'all'
-        ? `${visibleEvents} ${visibleEvents === 1 ? 'event' : 'events'} on selected day.`
-        : `${visibleEvents} ${visibleEvents === 1 ? 'event' : 'events'} shown.`;
-    }
-  };
-  for (const pill of dayPills) {
-    pill.addEventListener('click', () => applyDay(pill.dataset.pickDay ?? 'all'));
-  }
-  for (const reset of document.querySelectorAll('[data-reset-filters]')) {
-    reset.addEventListener('click', () => applyDay('all'));
-  }
-  // Keep day strip filter in sync when tabs/search update group hidden states.
-  const feedEl = document.querySelector('[data-feed]');
-  if (feedEl) {
-    new MutationObserver(() => {
-      if (activeDay !== 'all') applyDay(activeDay);
-    }).observe(feedEl, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  }
+  for (const button of buttons) button.addEventListener('click', () => setView(button.dataset.setView ?? 'list'));
+  const requested = new URL(location.href).searchParams.get('view');
+  if (requested === 'map' || requested === 'deck') setView(requested);
 </script>

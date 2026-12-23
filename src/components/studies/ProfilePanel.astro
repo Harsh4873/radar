@@ -42,7 +42,7 @@ const QUESTIONS: Question[] = [
   {
     field: 'rightHanded',
     legend: 'Are you right-handed?',
-    help: 'Some brain-imaging studies enrol right-handed participants only.',
+    help: 'Some brain imaging studies only take right-handed people.',
     choices: [
       { value: '', label: 'Prefer not to say' },
       { value: 'true', label: 'Right-handed' },
@@ -52,17 +52,16 @@ const QUESTIONS: Question[] = [
   {
     field: 'mriSafe',
     legend: 'Can you safely have an MRI scan?',
-    help: 'Say no if you have metal in your body, an implanted device, a pacemaker, or you cannot tolerate an enclosed scanner.',
+    help: 'Say no if you have metal in your body, an implant or a pacemaker, or can’t be in a small space.',
     choices: [
       { value: '', label: 'Prefer not to say' },
       { value: 'true', label: 'Yes, as far as I know' },
-      { value: 'false', label: 'No, or I am not sure it is safe' },
+      { value: 'false', label: 'No, or I’m not sure' },
     ],
   },
   {
     field: 'hasCardiovascularCondition',
-    legend: 'Do you have a cardiovascular condition?',
-    help: 'For example heart disease, high blood pressure, or a past cardiac event.',
+    legend: 'Do you have a heart or blood pressure condition?',
     choices: YES_NO,
   },
   {
@@ -78,7 +77,7 @@ const QUESTIONS: Question[] = [
   {
     field: 'sex',
     legend: 'Sex',
-    help: 'A handful of studies enrol one sex only. Nothing else uses this.',
+    help: 'A few studies only take one sex.',
     choices: [
       { value: '', label: 'Prefer not to say' },
       { value: 'female', label: 'Female' },
@@ -88,45 +87,27 @@ const QUESTIONS: Question[] = [
   },
   {
     field: 'willingToFast',
-    legend: 'Would you be willing to fast before a visit?',
-    help: 'A few studies need you to arrive without having eaten.',
-    choices: YES_NO,
+    legend: 'Would you skip eating before a visit?',
+        choices: YES_NO,
   },
   {
     field: 'isTamuStudent',
     legend: 'Are you a Texas A&M student?',
-    help: 'Some studies recruit through the university subject pool; a few want non-students.',
-    choices: YES_NO,
+        choices: YES_NO,
   },
 ];
 ---
 
-<section class:list={['profile-section', 'profile-panel', className]} aria-labelledby="studies-screening-heading">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">Studies</p>
-      <h2 id="studies-screening-heading">Screening profile</h2>
-    </div>
-    <p data-profile-count>Not set, so nothing is filtered out.</p>
-  </div>
-
-  <div class="screening-privacy">
-    <p><strong>Private, local-first details.</strong> Answers stay in this browser. If you sign in with a provisioned Google account, they also sync to the private owner vault. There is no analytics. <em>Clear my details</em> wipes the local copy and the synced record.</p>
-    <p>
-      What you enter only sorts listings into “looks like a fit”, “probably not”, and “cannot tell”. That is a
-      <strong>reading of the wording on each listing, not a medical or official determination</strong>.
-      Only the study team can say whether you qualify.
-    </p>
-  </div>
-
-  <noscript>
-    <p class="note">This form needs JavaScript. Without it every listing is shown unfiltered, which is the safe default.</p>
-  </noscript>
+<div class:list={['profile-panel', className]}>
+  <h2 id="studies-screening-heading">Which studies can you join?</h2>
+  <p>
+    Answer what you like, and Radar marks studies you probably can’t join. It only compares your answers with each
+    listing’s wording, so the study team has the final say. Your answers stay in this browser.
+  </p>
 
   <form data-profile-form class="screening-form">
     <fieldset class="screening-age">
       <legend>How old are you?</legend>
-      <p class="help">Nearly every listing states an age range, so this is the single most useful answer.</p>
       <div class="follow-form">
         <div>
           <input
@@ -137,9 +118,7 @@ const QUESTIONS: Question[] = [
             step="1"
             data-profile-field="age"
             aria-label="Your age in years"
-            placeholder="Prefer not to say"
           />
-          <button type="button" class="action" data-profile-clear-age>Prefer not to say</button>
         </div>
       </div>
     </fieldset>
@@ -167,12 +146,12 @@ const QUESTIONS: Question[] = [
       ))
     }
 
-    <div class="screening-form-actions actions" style="border-top: 1px solid var(--border); padding-top: 0.85rem; margin-top: 0.25rem;">
-      <button type="button" class="action" data-profile-clear>Clear my details</button>
+    <div class="actions">
+      <button type="button" class="action" data-profile-clear>Clear my answers</button>
       <span data-profile-status role="status" aria-live="polite"></span>
     </div>
   </form>
-</section>
+</div>
 
 <script>
   import {
@@ -212,18 +191,11 @@ const QUESTIONS: Question[] = [
     return raw === 'male' || raw === 'female' || raw === 'other' ? raw : null;
   }
 
-  function countLabel(n: number): string {
-    return n === 0
-      ? 'Not set, so nothing is filtered out.'
-      : `${n} of ${PROFILE_FIELD_COUNT} answered`;
-  }
-
   let panelIndex = 0;
 
   for (const panel of document.querySelectorAll<HTMLElement>('.profile-panel')) {
     const form = panel.querySelector<HTMLFormElement>('[data-profile-form]');
     const status = panel.querySelector<HTMLElement>('[data-profile-status]');
-    const count = panel.querySelector<HTMLElement>('[data-profile-count]');
     if (!form) continue;
 
     const scope = panelIndex++;
@@ -261,19 +233,12 @@ const QUESTIONS: Question[] = [
       }
 
       const n = answeredCount(profile);
-      if (count) count.textContent = countLabel(n);
-      for (const output of document.querySelectorAll<HTMLElement>('[data-profile-count="screening"]')) {
-        output.textContent = String(n);
-      }
-      for (const summary of document.querySelectorAll<HTMLElement>('[data-screening-summary]')) {
-        summary.textContent = countLabel(n);
-      }
       if (status) {
         status.textContent = hasStorage()
           ? n === 0
-            ? 'Nothing saved yet.'
-            : 'Saved locally; signed-in owner-vault sync runs separately.'
-          : 'This browser is blocking local storage, so answers last until you leave the page.';
+            ? ''
+            : `${n} of ${PROFILE_FIELD_COUNT} answered`
+          : 'This browser isn’t saving data, so your answers last until you leave the page.';
       }
     };
 
@@ -304,13 +269,9 @@ const QUESTIONS: Question[] = [
     form.addEventListener('change', onInput);
     form.addEventListener('input', onInput);
 
-    panel.querySelector('[data-profile-clear-age]')?.addEventListener('click', () => {
-      setProfile({ age: null });
-    });
-
     panel.querySelector('[data-profile-clear]')?.addEventListener('click', () => {
       clearProfile();
-      if (status) status.textContent = 'Cleared. Nothing about you is stored on this device.';
+      if (status) status.textContent = 'Cleared.';
     });
 
     subscribe(render);

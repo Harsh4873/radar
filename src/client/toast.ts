@@ -28,6 +28,8 @@ function ensureHost(): HTMLElement | null {
 export function showToast(message: string, options: ToastOptions = {}): void {
   const host = ensureHost();
   if (host === null) return;
+  // The one-at-a-time view has its own Undo in the same spot.
+  if (document.querySelector('[data-deck-stage]:not([hidden])') !== null) return;
   if (hideTimer !== null) {
     clearTimeout(hideTimer);
     hideTimer = null;

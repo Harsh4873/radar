@@ -52,6 +52,7 @@
  */
 
 import { stripHtml } from '@/studies/html.ts';
+import { plainCriterion, whoItIsFor } from '@/studies/plain.ts';
 import { NO_MAX_AGE_SENTINEL } from '@/studies/types.ts';
 import type {
   EligibilityStatus,
@@ -667,32 +668,32 @@ export function checkEligibility(
   const range = ageRangeText(parsed);
   if (profile.age === null) {
     if (parsed.minAge > 0 || parsed.maxAge !== null) {
-      unknown(`This study enrols ages ${range}. Add your age to check whether you fit.`);
+      unknown(`This study takes ages ${range}. Add your age to check.`);
     }
   } else if (!Number.isFinite(profile.age)) {
     unknown(`Your age could not be read, so the ${range} age range was not checked.`);
   } else if (profile.age < parsed.minAge) {
     conflict(
-      `This study enrols ages ${range} and your profile says you are ${profile.age}, which is below the minimum.`,
+      `This study takes ages ${range} and you said you are ${profile.age}.`,
     );
   } else if (parsed.maxAge !== null && profile.age > parsed.maxAge) {
     conflict(
-      `This study enrols ages ${range} and your profile says you are ${profile.age}, which is above the maximum.`,
+      `This study takes ages ${range} and you said you are ${profile.age}.`,
     );
   } else {
-    reasons.push(`Your age (${profile.age}) is inside the study's ${range} range.`);
+    reasons.push(`Your age (${profile.age}) fits the ${range} range.`);
   }
 
   // -- Handedness ----------------------------------------------------------
   if (parsed.requiresRightHanded) {
     if (profile.rightHanded === null) {
-      unknown('This study requires right-handed participants and your profile does not say.');
+      unknown('This study needs right-handed participants. Are you right-handed?');
     } else if (!profile.rightHanded) {
       conflict(
-        'This study requires right-handed participants and your profile says you are not right-handed.',
+        'This study needs right-handed participants and you said you are not.',
       );
     } else {
-      reasons.push('This study requires right-handed participants, which matches your profile.');
+      reasons.push('This study needs right-handed participants, and you are.');
     }
   }
 
@@ -700,15 +701,15 @@ export function checkEligibility(
   if (parsed.requiresMriSafe) {
     if (profile.mriSafe === null) {
       unknown(
-        'This study uses MRI or magnetic equipment and your profile does not say whether you can be scanned safely.',
+        'This study uses MRI or magnets. Can you be scanned safely?',
       );
     } else if (!profile.mriSafe) {
       conflict(
-        'This study uses MRI or magnetic equipment and your profile says you are not able to be scanned safely.',
+        'This study uses MRI or magnets and you said you can’t be scanned safely.',
       );
     } else {
       reasons.push(
-        'This study uses MRI or magnetic equipment; your profile says you can be scanned safely, but the lab will still run its own safety screen.',
+        'This study uses MRI or magnets. You said you can be scanned, and the lab will check too.',
       );
     }
   }
@@ -716,11 +717,11 @@ export function checkEligibility(
   // -- Fasting -------------------------------------------------------------
   if (parsed.requiresFasting) {
     if (profile.willingToFast === null) {
-      unknown('This study requires fasting and your profile does not say whether you are willing to fast.');
+      unknown('This study needs you to fast. Would you?');
     } else if (!profile.willingToFast) {
-      conflict('This study requires fasting and your profile says you are not willing to fast.');
+      conflict('This study needs you to fast and you said you would rather not.');
     } else {
-      reasons.push('This study requires fasting, which you said you are willing to do.');
+      reasons.push('This study needs you to fast, and you said that’s fine.');
     }
   }
 
@@ -728,17 +729,17 @@ export function checkEligibility(
   if (parsed.sexRestriction !== null) {
     const wanted = SEX_LABEL[parsed.sexRestriction];
     if (profile.sex === null) {
-      unknown(`This study enrols ${wanted} participants only and your profile does not say.`);
+      unknown(`This study takes ${wanted} participants only.`);
     } else if (profile.sex === 'other') {
       unknown(
-        `This study enrols ${wanted} participants only; your profile says "other", so the study team will need to confirm.`,
+        `This study takes ${wanted} participants only, so ask the study team.`,
       );
     } else if (profile.sex !== parsed.sexRestriction) {
       conflict(
-        `This study enrols ${wanted} participants only and your profile says ${SEX_LABEL[profile.sex]}.`,
+        `This study takes ${wanted} participants only and you said ${SEX_LABEL[profile.sex]}.`,
       );
     } else {
-      reasons.push(`This study enrols ${wanted} participants only, which matches your profile.`);
+      reasons.push(`This study takes ${wanted} participants only, and you fit.`);
     }
   }
 
@@ -746,15 +747,15 @@ export function checkEligibility(
   if (parsed.excludesCardiovascular) {
     if (profile.hasCardiovascularCondition === null) {
       unknown(
-        'This study screens out cardiovascular conditions (for example heart disease or high blood pressure) and your profile does not say.',
+        'This study isn’t open to people with a heart or blood pressure condition. Do you have one?',
       );
     } else if (profile.hasCardiovascularCondition) {
       conflict(
-        'This study screens out cardiovascular conditions and your profile lists one, such as heart disease or high blood pressure.',
+        'This study isn’t open to people with a heart or blood pressure condition, and you said you have one.',
       );
     } else {
       reasons.push(
-        'This study screens out cardiovascular conditions; your profile does not list one.',
+        'This study isn’t open to people with a heart or blood pressure condition, and you said you don’t have one.',
       );
     }
   }
@@ -762,25 +763,25 @@ export function checkEligibility(
   // -- Pregnancy -----------------------------------------------------------
   if (parsed.excludesPregnancy) {
     if (profile.isPregnant === null) {
-      unknown('This study screens out people who are pregnant or lactating and your profile does not say.');
+      unknown('This study isn’t open to people who are pregnant or breastfeeding.');
     } else if (profile.isPregnant) {
-      conflict('This study screens out people who are pregnant and your profile says you are pregnant.');
+      conflict('This study isn’t open to people who are pregnant, and you said you are.');
     } else {
-      reasons.push('This study screens out pregnancy; your profile says you are not pregnant.');
+      reasons.push('This study isn’t open to people who are pregnant, and you said you aren’t.');
     }
   }
 
   // -- Seizure -------------------------------------------------------------
   if (parsed.excludesSeizure) {
     if (profile.hasSeizureHistory === null) {
-      unknown('This study screens out seizure or epilepsy history and your profile does not say.');
+      unknown('This study isn’t open to people who have had seizures or epilepsy. Have you?');
     } else if (profile.hasSeizureHistory) {
       conflict(
-        'This study screens out seizure or epilepsy history and your profile lists a history of seizures.',
+        'This study isn’t open to people who have had seizures or epilepsy, and you said you have.',
       );
     } else {
       reasons.push(
-        'This study screens out seizure or epilepsy history; your profile does not list one.',
+        'This study isn’t open to people who have had seizures or epilepsy, and you said you haven’t.',
       );
     }
   }
@@ -788,19 +789,19 @@ export function checkEligibility(
   // -- Criteria the profile cannot answer ---------------------------------
   if (parsed.excludesNeurological) {
     reasons.push(
-      'This study screens out neurological conditions such as stroke or traumatic brain injury. The profile does not cover this, so the study team will check.',
+      'This study isn’t open to people with a neurological condition such as a stroke or brain injury. The study team will ask.',
     );
   }
 
   if (parsed.requiresSpecificCondition !== null) {
     unknown(
-      `This study only enrols people with ${parsed.requiresSpecificCondition}, which the profile cannot confirm.`,
+      `This study is ${whoItIsFor(parsed.requiresSpecificCondition)}.`,
     );
   }
 
   if (parsed.requiresParentOrChild) {
     unknown(
-      'This study needs a parent and child taking part together, not a lone adult volunteer.',
+      'This study needs a parent and child together.',
     );
   }
 
@@ -810,20 +811,20 @@ export function checkEligibility(
 
   if (wantsNonStudent) {
     if (profile.isTamuStudent === null) {
-      unknown('This study enrols non-students only and your profile does not say whether you are a TAMU student.');
+      unknown('This study isn’t open to students. Are you a Texas A&M student?');
     } else if (profile.isTamuStudent) {
-      conflict('This study enrols non-students only and your profile says you are a TAMU student.');
+      conflict('This study isn’t open to students, and you said you are one.');
     }
   } else if (wantsStudent && profile.isTamuStudent === false) {
     reasons.push(
-      'This study recruits partly through the TAMU subject pool; non-students may still be able to take part for cash.',
+      'This study also takes students for course credit. Others may still be able to take part.',
     );
   }
 
   // -- Unparsed criteria ---------------------------------------------------
   const cautionFlags = parsed.flags.filter((f) => /confirm with the study team/i.test(f));
   for (const f of cautionFlags) {
-    unknown(`The listing is ambiguous: ${f.replace(/ - confirm with the study team$/i, '')}.`);
+    unknown(`${plainCriterion(f)}.`);
   }
 
   const status: EligibilityStatus = hardConflict
@@ -833,7 +834,7 @@ export function checkEligibility(
       : 'eligible';
 
   reasons.push(
-    'This is a filtering hint based on the wording of the listing, not medical advice. The study team makes the final call.',
+    'This is only a guess from the listing’s wording. The study team decides.',
   );
 
   return { eligible: status === 'eligible', status, reasons };

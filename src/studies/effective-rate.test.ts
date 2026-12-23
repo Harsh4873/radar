@@ -47,7 +47,7 @@ import type { RankableStudy } from '@/studies/effective-rate.ts';
 import { parseCompensation } from '@/studies/parse-compensation.ts';
 import { parseDuration, parseDurationWithCompensation } from '@/studies/parse-duration.ts';
 import { normalizeAndDedupe } from '@/studies/normalize.ts';
-import type { ParsedCompensation, ParsedDuration, RawStudy, StudyRecord } from '@/studies/types.ts';
+import type { ParsedCompensation, ParsedDuration, RawStudy } from '@/studies/types.ts';
 
 const fixture = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../fixtures/arv-snapshot.json', import.meta.url)), 'utf8'),

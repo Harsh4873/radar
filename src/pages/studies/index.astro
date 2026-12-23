@@ -1,11 +1,7 @@
 ---
-/**
- * /radar/studies - Interactive Pay-vs-Time Explorer, Ranked Cards, Table & Deck.
- */
+/** /radar/studies - research studies looking for volunteers, best hourly pay first. */
 import DeckExplorer from '@/components/DeckExplorer.astro';
 import DiscoveryControls from '@/components/DiscoveryControls.astro';
-import Icon from '@/components/Icon.astro';
-import StudiesExplorer from '@/components/StudiesExplorer.astro';
 import StudiesTable from '@/components/StudiesTable.astro';
 import FilterBar from '@/components/studies/FilterBar.astro';
 import ScreeningStatus from '@/components/studies/ScreeningStatus.astro';
@@ -46,19 +42,18 @@ const expired = sortStudies(dead);
 
 const paidRanked = ranked.filter((s) => (s.effectiveHourly ?? 0) > 0);
 const topRate = paidRanked[0]?.effectiveHourly ?? null;
-const onlineCount = live.filter((s) => s.tags.includes('online')).length;
 
 const TAG_LABEL: Record<string, string> = {
   online: 'Online',
   'in-person': 'In person',
   mri: 'MRI',
   eeg: 'EEG',
-  'vr-ar': 'VR / AR',
+  'vr-ar': 'Virtual reality',
   'focus-group': 'Focus group',
   survey: 'Survey',
   interview: 'Interview',
   clinical: 'Clinical',
-  hci: 'Computing / HCI',
+  hci: 'Computing',
 };
 const tagCounts = new Map<string, number>();
 for (const s of live) for (const t of s.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
@@ -69,126 +64,87 @@ const tagFacets = [...tagCounts.entries()]
 
 const eligibilityById = Object.fromEntries(all.map((s) => [s.id, s.eligibility]));
 const eligibilityJson = JSON.stringify(eligibilityById).replace(/</g, '\\u003c');
-const description = `${live.length} current participant-study opportunities connected to Texas A&M, with stated pay ranked by guaranteed dollars per hour.`;
+const description = `${live.length} research studies around Texas A&M looking for volunteers, with what they pay and how long they take.`;
 ---
 
-<Base title="Paid studies - Radar" description={description} engine="studies" fetchedAt={snapshot.fetchedAt} current="studies" layout="wide">
+<Base title="Paid studies - Radar" description={description} fetchedAt={snapshot.fetchedAt} current="studies" layout="wide">
   <div class="studies-app">
-    <section class="page-hero ph-studies">
-      <div class="ph-copy">
+    <div class="page-head">
+      <div>
         <h1>Paid research studies</h1>
-        <p class="ph-lede">
-          {live.length} open studies, {paidRanked.length} with guaranteed hourly pay
-          {topRate !== null && <>, up to {usd(topRate)}/hr</>}, {onlineCount} online. Raffles are not counted as pay.
+        <p class="hch-sub">
+          {live.length} studies at Texas A&amp;M are looking for volunteers. {paidRanked.length} list hourly pay
+          {topRate !== null && <>, up to {usd(topRate)} an hour</>}. <a href={url(base, 'studies/about/')}>How pay is worked out</a>
         </p>
       </div>
-      <div class="view-switcher" role="group" aria-label="Studies view mode" data-view-switcher="studies">
-        <button type="button" class="vs-btn is-active" data-set-view="cards">
-          <Icon name="compass" size={15} /><span>Cards</span>
-        </button>
-        <button type="button" class="vs-btn" data-set-view="table">
-          <Icon name="sliders" size={15} /><span>Table</span>
-        </button>
-        <button type="button" class="vs-btn" data-set-view="deck">
-          <Icon name="sparkles" size={15} /><span>Deck</span>
-        </button>
+      <div class="view-switcher" role="group" aria-label="View" data-view-switcher>
+        <button type="button" class="vs-btn is-active" data-set-view="cards" aria-pressed="true">List</button>
+        <button type="button" class="vs-btn" data-set-view="table" aria-pressed="false">Table</button>
+        <button type="button" class="vs-btn" data-set-view="deck" aria-pressed="false">One at a time</button>
       </div>
-    </section>
+    </div>
 
-    <details class="clean-fold">
-      <summary>Pay vs. time chart ({paidRanked.length} studies)</summary>
-      <StudiesExplorer studies={live} base={base} />
-    </details>
-
-    <ScreeningStatus />
-
-    <section class="campus-discovery" aria-labelledby="studies-heading">
-      <DiscoveryControls
-        searchId="f-q"
-        searchLabel="Search studies"
-        searchPlaceholder="sleep, MRI, survey, a lab name…"
-        heading="Live postings"
-        headingId="studies-heading"
-        shown={ranked.length + unrated.length}
-        total={live.length}
-        noun="study"
-        tabs={STUDIES_TABS.filter((tab) => !['online', 'inperson'].includes(tab.id))}
-        activeTab="all"
-        scriptNote="Tabs and filters need JavaScript. Every live study is listed below in hourly-rate order."
-      >
-        <div class="preset-row" role="group" aria-label="Quick filters">
-          <span class="preset-label">Quick pick:</span>
-          <button class="preset-chip" type="button" data-study-preset="rate20" aria-pressed="false">$20+/hr</button>
-          <button class="preset-chip" type="button" data-study-preset="quick1h" aria-pressed="false">1 hr or less</button>
-          <button class="preset-chip" type="button" data-study-preset="online" aria-pressed="false">Online</button>
-          <button class="preset-chip" type="button" data-study-preset="total50" aria-pressed="false">$50+ total</button>
-          <label class="field study-format">
-            <span class="field-label">Where</span>
-            <select class="control" id="f-format">
-              <option value="any">Online or in person</option>
-              <option value="online">Online</option>
-              <option value="inperson">In person</option>
-            </select>
-          </label>
-        </div>
-      </DiscoveryControls>
+    <DiscoveryControls
+      searchId="f-q"
+      searchLabel="Search studies"
+      searchPlaceholder="Search by topic or lab"
+      summary={`${live.length} studies`}
+      tabs={STUDIES_TABS.filter((tab) => ['all', 'saved'].includes(tab.id))}
+    >
+      <div class="preset-row" role="group" aria-label="Quick filters">
+        <button class="tab" type="button" data-study-preset="online" aria-pressed="false">Online</button>
+        <button class="tab" type="button" data-study-preset="quick1h" aria-pressed="false">1 hour or less</button>
+        <button class="tab" type="button" data-study-preset="rate20" aria-pressed="false">$20 an hour or more</button>
+        <button class="tab" type="button" data-study-preset="total50" aria-pressed="false">$50 or more in total</button>
+      </div>
       <FilterBar tagFacets={tagFacets} />
+      <ScreeningStatus />
+    </DiscoveryControls>
 
-      <StudiesTable studies={[...ranked, ...unrated]} base={base} />
-      <DeckExplorer kind="studies" />
+    <StudiesTable studies={[...ranked, ...unrated]} base={base} />
+    <DeckExplorer kind="studies" />
 
-      <div class="app-main" id="results" data-studies-cards>
-        <p class="note" id="unknown-note" hidden></p>
-        <section class="section" id="section-ranked" aria-labelledby="h-ranked">
-          <h2 class="section-head" id="h-ranked">Ranked by hourly rate</h2>
-          <p class="section-note">
-            Guaranteed pay divided by the time the listing says it takes. Unpaid listings appear at the bottom.
-          </p>
-          <ol class="card-list studies-grid" id="list-ranked">
-            {ranked.map((s) => (
+    <div id="results" data-studies-cards>
+      <p class="note" id="unknown-note" hidden></p>
+      <section class="section" id="section-ranked" aria-labelledby="h-ranked">
+        <h2 class="section-head" id="h-ranked">Hourly pay is known</h2>
+        <ol class="card-list studies-grid" id="list-ranked">
+          {ranked.map((s) => (
+            <StudyCard study={s} locations={locationsFor(s)} sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)} />
+          ))}
+        </ol>
+      </section>
+
+      {unrated.length > 0 && (
+        <section class="section" id="section-unrated" aria-labelledby="h-unrated">
+          <h2 class="section-head" id="h-unrated">Hourly pay isn’t known</h2>
+          <p class="section-note">The listing leaves out the pay or the time, or only offers a prize drawing.</p>
+          <ol class="card-list studies-grid" id="list-unrated">
+            {unrated.map((s) => (
               <StudyCard study={s} locations={locationsFor(s)} sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)} />
             ))}
           </ol>
         </section>
+      )}
 
-        {unrated.length > 0 && (
-          <section class="section" id="section-unrated" aria-labelledby="h-unrated">
-            <h2 class="section-head" id="h-unrated">Rate could not be calculated</h2>
-            <p class="section-note">
-              These {unrated.length} studies stay separate because pay, time, or both were missing from the
-              official record, or compensation is a prize drawing only.
-            </p>
-            <ol class="card-list studies-grid" id="list-unrated">
-              {unrated.map((s) => (
-                <StudyCard study={s} locations={locationsFor(s)} sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)} />
-              ))}
-            </ol>
-          </section>
-        )}
-
-        <div class="empty" id="empty-state" hidden>
-          <h2>No studies match those filters</h2>
-          <p>Try clearing the pay or time limits first; they exclude unparsed listings.</p>
-          <button class="btn" type="button" data-reset>Reset filters</button>
-        </div>
-
-        {expired.length > 0 && (
-          <details class="expired-block" id="expired-block">
-            <summary>Show {expired.length} expired postings</summary>
-            <p class="section-note">
-              Expiration date has passed with no current registry confirmation. Treat as closed unless confirmed.
-            </p>
-            <ol class="card-list studies-grid" id="list-expired">
-              {expired.map((s) => (
-                <StudyCard study={s} locations={locationsFor(s)} sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)} />
-              ))}
-            </ol>
-          </details>
-        )}
+      <div class="empty" id="empty-state" hidden>
+        <h2>No studies found</h2>
+        <p>Loosen the pay or time filters, or clear them.</p>
+        <button class="action" type="button" data-reset>Clear filters</button>
       </div>
-    </section>
 
-    <p class="sub-footer-link"><a href={url(base, 'studies/about/')}>How pay and privacy work here</a></p>
+      {expired.length > 0 && (
+        <details class="expired-block" id="expired-block">
+          <summary>Past studies ({expired.length})</summary>
+          <p class="section-note">Their sign-up date has passed, so they are probably closed.</p>
+          <ol class="card-list studies-grid" id="list-expired">
+            {expired.map((s) => (
+              <StudyCard study={s} locations={locationsFor(s)} sessionTypes={namesFor(s.sessionTypeIds, sessionTypeNames)} />
+            ))}
+          </ol>
+        </details>
+      )}
+    </div>
   </div>
 
   <script type="application/json" id="elig-data" is:inline set:html={eligibilityJson} />
@@ -197,7 +153,7 @@ const description = `${live.length} current participant-study opportunities conn
 <script>
   import '@/client/studies-feed.ts';
 
-  const switcher = document.querySelector<HTMLElement>('[data-view-switcher="studies"]');
+  const switcher = document.querySelector<HTMLElement>('[data-view-switcher]');
   const cardsWrap = document.querySelector<HTMLElement>('[data-studies-cards]');
   const tableWrap = document.querySelector<HTMLElement>('[data-studies-table]');
   const deckWrap = document.querySelector<HTMLElement>('[data-deck-stage]');
@@ -205,7 +161,9 @@ const description = `${live.length} current participant-study opportunities conn
   function setView(view: string): void {
     if (!switcher) return;
     for (const btn of switcher.querySelectorAll<HTMLButtonElement>('[data-set-view]')) {
-      btn.classList.toggle('is-active', btn.dataset.setView === view);
+      const active = btn.dataset.setView === view;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
     }
     if (cardsWrap) cardsWrap.hidden = view !== 'cards';
     if (tableWrap) tableWrap.hidden = view !== 'table';

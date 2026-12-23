@@ -1,6 +1,5 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import tailwindcss from '@tailwindcss/vite';
 
 /**
  * Deployed at https://harsh.bet/radar/ (GitHub Pages project site; the user
@@ -34,9 +33,5 @@ export default defineConfig({
   trailingSlash: 'always',
   build: {
     format: 'directory',
-  },
-
-  vite: {
-    plugins: [tailwindcss()],
   },
 });

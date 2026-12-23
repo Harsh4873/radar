@@ -1,190 +1,104 @@
 ---
-/**
- * /radar/campus/sources - the Source Manager.
- *
- * An honest inventory of what Radar can and cannot read, including the things
- * it deliberately does not. `unavailable` is a first-class status, distinct
- * from `failed`, and the reason is stated in full: a source that silently
- * returns zero looks exactly like a quiet week, which is the worst possible
- * failure mode for a discovery tool.
- */
+/** /radar/campus/sources - where listings come from and whether each source is working. */
 import Base from '@/layouts/Base.astro';
-import { campus, fetchedAt, research, studies } from '@/lib/data.ts';
+import { campus, fetchedAt, studies } from '@/lib/data.ts';
 
-const all = [...research.sources, ...campus.sources, ...(studies.sourceReports ?? [])];
+interface SourceCopy {
+  name: string;
+  covers: string;
+  href: string;
+  /** Why it has nothing right now, when that is expected. */
+  quiet?: string;
+}
 
-const statusOrder = { failed: 0, degraded: 1, unavailable: 2, ok: 3 } as const;
-const sorted = [...all].sort(
-  (a, b) => statusOrder[a.status] - statusOrder[b.status] || b.itemCount - a.itemCount,
+const COPY: Record<string, SourceCopy> = {
+  'tamu-calendar': {
+    name: 'Texas A&M events calendar',
+    covers: 'Talks, workshops, career events, deadlines and campus closures',
+    href: 'https://calendar.tamu.edu/',
+  },
+  'aggie-athletics': { name: '12thman.com', covers: 'Aggie games, home and away', href: 'https://12thman.com/' },
+  'destination-bryan': {
+    name: 'Destination Bryan',
+    covers: 'Trivia nights, markets, music and other events in Bryan. It lists dates but no start times.',
+    href: 'https://www.destinationbryan.com/events/',
+  },
+  getinvolved: {
+    name: 'Get Involved',
+    covers: 'Student organization events',
+    href: 'https://getinvolved.tamu.edu/events',
+    quiet: 'It doesn’t let other sites read its events, so look there for club meetings.',
+  },
+  imleagues: {
+    name: 'IMLeagues',
+    covers: 'Intramural sign-ups and schedules',
+    href: 'https://www.imleagues.com/spa/intramural/e51f7ba476064b79bcad286acf5a7794/home',
+    quiet: 'Nothing is scheduled right now. It fills up when the next season’s schedule is posted.',
+  },
+  'aggie-research-volunteers': {
+    name: 'Aggie Research Volunteers',
+    covers: 'Studies posted by Texas A&M labs, with pay and time',
+    href: 'https://research.tamu.edu/resources/aggie-research-volunteers/',
+  },
+  'clinicaltrials-gov': {
+    name: 'ClinicalTrials.gov',
+    covers: 'Trials run by Texas A&M or open at one of its sites. It doesn’t list pay.',
+    href: 'https://clinicaltrials.gov/',
+  },
+};
+
+// Count what is listed, not the raw records each source returned.
+const listed = new Map<string, number>();
+for (const item of campus.items) {
+  for (const id of new Set(item.sources.map((source) => source.source))) listed.set(id, (listed.get(id) ?? 0) + 1);
+}
+for (const study of studies.studies.filter((entry) => !entry.isExpired)) {
+  for (const id of new Set((study.sources ?? []).map((source) => source.source))) listed.set(id, (listed.get(id) ?? 0) + 1);
+}
+const troubled = new Set<string>(
+  [...campus.sources, ...(studies.sourceReports ?? [])]
+    .filter((source) => source.status === 'failed' || source.failedRequests > 0)
+    .map((source) => source.id),
 );
-
-const totalItems = all.reduce((sum, source) => sum + source.itemCount, 0);
-const healthy = all.filter((source) => source.status === 'ok').length;
-const unavailableCount = all.filter((source) => source.status === 'unavailable').length;
-const failedCount = all.filter((source) => source.status === 'failed').length;
-const maxItems = Math.max(1, ...all.map((source) => source.itemCount));
-
-/** Sources Radar knows about but does not read, with the reason. */
-const notIngested = [
-  {
-    label: 'Gmail (a CampusRadar label)',
-    why: 'Designed but not built. The privacy-first shape is the right one — the user creates a `CampusRadar` Gmail label, filters route newsletters into it, and Radar reads only that label — but it needs OAuth and a server to hold the token, and Radar is a static site with no backend.',
-  },
-  {
-    label: 'Instagram',
-    why: 'Public-content access is restricted to Business/Creator accounts and hashtag search is capped at 30 unique hashtags per rolling seven days. Architecting a feed around that would break the first time a flyer-posting org changed account type.',
-  },
-  {
-    label: 'X',
-    why: 'The developer platform is consumption-priced. A small curated account watchlist would be viable; it is not free, so it is a decision rather than an oversight.',
-  },
-  {
-    label: 'YouTube',
-    way: true,
-    why: 'The Data API is good and watching official department channels would work. Not yet wired up — it is queued behind sources that carry events rather than recordings.',
-  },
+const groups = [
+  { title: 'Events', ids: ['tamu-calendar', 'aggie-athletics', 'destination-bryan', 'getinvolved', 'imleagues'], noun: 'event' },
+  { title: 'Paid studies', ids: ['aggie-research-volunteers', 'clinicaltrials-gov'], noun: 'study' },
 ];
+const count = (n: number, noun: string): string =>
+  `${n} ${n === 1 ? noun : noun === 'study' ? 'studies' : `${noun}s`}`;
 ---
 
 <Base
-  title="Sources - Radar"
-  description="What Radar reads, what it cannot read, and why."
-  engine="campus"
+  title="Where listings come from - Radar"
+  description="The public calendars and study boards Radar reads."
   fetchedAt={fetchedAt}
-  current="campus"
 >
-  <section class="standfirst sources-hero">
-    <p class="eyebrow">API &amp; feed health</p>
-    <h1>Sources</h1>
-    <p class="lede">
-      {healthy} of {all.length} sources healthy on the last run, contributing {totalItems.toLocaleString('en-US')} source
-      records or confirmations. Every source is fetched at build time, never from your browser.
-    </p>
-    <ul class="tally">
-      <li class="t-methods"><b>{healthy}</b> healthy</li>
-      {unavailableCount > 0 && <li class="t-plain"><b>{unavailableCount}</b> unavailable</li>}
-      {failedCount > 0 && <li class="t-core"><b>{failedCount}</b> failed</li>}
-      <li class="t-adjacent"><b>{totalItems.toLocaleString('en-US')}</b> records</li>
-    </ul>
-  </section>
-
-  <section class="section">
-    <h2>Last run</h2>
-    <div class="panel table-scroll">
-      <table class="table">
-        <thead>
-          <tr>
-            <th scope="col">Source</th>
-            <th scope="col">Status</th>
-            <th scope="col">Records</th>
-            <th scope="col">Time</th>
-            <th scope="col">Notes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            sorted.map((source) => (
-              <tr>
-                <th scope="row">
-                  {source.docsUrl.length > 0 ? (
-                    <a href={source.docsUrl} rel="noopener external">
-                      {source.label}
-                    </a>
-                  ) : (
-                    source.label
-                  )}
-                  <br />
-                  <span style="font-size:0.75rem; color:var(--muted);">{source.vertical}</span>
-                </th>
-                <td>
-                  <span class:list={['status', `status-${source.status}`]}>{source.status}</span>
-                </td>
-                <td>
-                  <div class="source-count-cell">
-                    <strong>{source.itemCount}</strong>
-                    <span class="mini-bar" aria-hidden="true">
-                      <i style={`width:${source.itemCount === 0 ? 0 : Math.max(4, Math.round((source.itemCount / maxItems) * 100))}%`}></i>
-                    </span>
-                  </div>
-                </td>
-                <td>{(source.durationMs / 1000).toFixed(1)}s</td>
-                <td style="font-size:0.8125rem; color:var(--muted);">
-                  {source.failedRequests > 0 && (
-                    <strong style="display:block; color:var(--updated-fg);">
-                      {source.failedRequests} request(s) failed, so items it could not deliver were kept
-                      from the previous run rather than dropped
-                    </strong>
-                  )}
-                  {source.note ?? (source.failedRequests > 0 ? '' : '—')}
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="section">
-    <h2>Known, but not ingested</h2>
-    <p class="note">
-      Every one of these is a decision with a reason, not a gap someone forgot about.
-    </p>
-    <div class="panel prose">
-      {
-        notIngested.map((entry) => (
-          <>
-            <h3>{entry.label}</h3>
-            <p>{entry.why}</p>
-          </>
-        ))
-      }
-    </div>
-  </section>
-
-  <section class="section">
-    <h2>How Radar behaves as a guest</h2>
-    <div class="panel prose">
-      <p>
-        Several of these APIs are run by public institutions and owe this project nothing, so the
-        HTTP layer is built around not being a nuisance:
-      </p>
-      <ul>
-        <li>
-          <strong>A descriptive User-Agent</strong> with a contact URL on every request. Anonymous
-          scraping is how an IP gets blocked, and the block lands on a shared runner.
-        </li>
-        <li>
-          <strong>Per-host rate limiting.</strong> NCBI allows 3 requests/second per IP without an
-          API key; arXiv's manual asks for one request every three seconds. Both are enforced by
-          hostname, so the budget holds across every caller in a run rather than per connector.
-        </li>
-        <li>
-          <strong>Bounded retries</strong> with exponential backoff and jitter, and
-          <code>Retry-After</code> honoured when a server sends it.
-        </li>
-        <li>
-          <strong>One pass per build.</strong> Radar makes tens of requests per run, not thousands,
-          and nothing is fetched on page view.
-        </li>
-      </ul>
-      <h3>When a source cannot be reached</h3>
-      <p>
-        A failed request does not delete anything. If every source that knows about an item was
-        unreachable on a given run, the item is carried forward from the previous snapshot and left
-        marked unchanged — because it never went anywhere, and announcing a two-year-old paper as
-        "new" because a server was slow would undermine the one badge this whole feed rests on.
-        Items that a <em>healthy</em> source simply stopped returning are dropped, which is what
-        should happen when an event passes or a listing is withdrawn.
-      </p>
-
-      <h3>What Radar refuses to publish</h3>
-      <p>
-        The Texas A&amp;M calendar includes a staff email on most events with registration, and ARV
-        includes a coordinator address on nearly every listing. Calendar addresses are dropped at
-        the connector; ARV addresses are excluded from static HTML and the public API; ClinicalTrials.gov
-        contact objects are never ingested. The build fails if an address reaches published output.
-      </p>
-    </div>
-  </section>
+  <article class="detail">
+    <h1>Where listings come from</h1>
+    <p>Radar reads these public sites twice a day. If one is down, its last listings stay up until it’s back.</p>
+    {groups.map((group) => (
+      <section>
+        <h2>{group.title}</h2>
+        <ul class="source-list">
+          {group.ids.map((id) => {
+            const source = COPY[id]!;
+            const total = listed.get(id) ?? 0;
+            return (
+              <li>
+                <h3><a href={source.href} rel="noopener external">{source.name}</a></h3>
+                <p>{source.covers}</p>
+                <p class="source-state">
+                  {total === 0 && source.quiet !== undefined
+                    ? source.quiet
+                    : troubled.has(id)
+                      ? `${count(total, group.noun)} listed. The last check didn’t finish, so some may be out of date.`
+                      : `${count(total, group.noun)} listed.`}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </article>
 </Base>

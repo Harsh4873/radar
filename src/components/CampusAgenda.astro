@@ -1,86 +1,44 @@
 ---
-/**
- * Chronological campus agenda, progressively enhanced by client/feed.ts.
- *
- * Events are grouped and ordered at build time so the core experience stays
- * useful without JavaScript. Search, filters, private profile state, and
- * dismissed-item controls layer on after load without changing date order.
- */
+/** Events grouped by day. Dates are fixed at build time; `client/feed.ts` adds Today and Tomorrow. */
 import ItemCard from '@/components/ItemCard.astro';
 import type { RadarItem } from '@/types.ts';
-import {
-  agendaDayContext,
-  campusAgendaGroup,
-  compareCampusAgenda,
-  formatAgendaDate,
-} from '@/lib/view.ts';
+import { campusAgendaGroup, compareCampusAgenda, formatAgendaDate } from '@/lib/view.ts';
 
 interface Props {
   items: readonly RadarItem[];
   now: string;
-  defaultTab?: string;
-  forYouIds?: ReadonlySet<string>;
 }
 
 interface AgendaGroup {
   key: string;
-  startsAt: string | null;
-  inProgress: boolean;
-  ended: boolean;
+  title: string;
   items: RadarItem[];
 }
 
-const { items, now, defaultTab = 'all', forYouIds = new Set<string>() } = Astro.props;
-const groupsByKey = new Map<string, AgendaGroup>();
+const { items, now } = Astro.props;
+const groups = new Map<string, AgendaGroup>();
 
 for (const item of [...items].sort((a, b) => compareCampusAgenda(a, b, now))) {
   const bucket = campusAgendaGroup(item, now);
-  const existing = groupsByKey.get(bucket.key);
-  if (existing !== undefined) existing.items.push(item);
-  else groupsByKey.set(bucket.key, {
+  if (bucket.ended) continue;
+  const group = groups.get(bucket.key) ?? {
     key: bucket.key,
-    startsAt: bucket.startsAt,
-    inProgress: bucket.inProgress,
-    ended: bucket.ended,
-    items: [item],
-  });
+    title: bucket.inProgress ? 'Already started, still on' : formatAgendaDate(bucket.startsAt),
+    items: [],
+  };
+  group.items.push(item);
+  groups.set(bucket.key, group);
 }
-
-const groups = [...groupsByKey.values()].map((group) => ({
-  ...group,
-  context: group.inProgress
-    ? 'Started earlier, still on'
-    : group.ended
-      ? 'Already happened'
-      : agendaDayContext(group.startsAt, now),
-  title: group.inProgress
-    ? 'In progress'
-    : group.ended
-      ? 'Ended recently'
-      : formatAgendaDate(group.startsAt),
-}));
 ---
 
-<div class="agenda" data-feed data-default-tab={defaultTab} data-sort="chronological">
-  {
-    groups.map((group) => (
-      <section class="agenda-group" data-date-group data-date-key={group.key}>
-        <header class="agenda-date">
-          <div>
-            <p>{group.context}</p>
-            <h2>{group.title}</h2>
-          </div>
-          <span class="agenda-count">
-            <span data-date-count>{group.items.length}</span>{' '}
-            <span data-date-count-label>{group.items.length === 1 ? 'event' : 'events'}</span>
-          </span>
-        </header>
-        <ul class="feed">
-          {group.items.map((item) => (
-            <ItemCard item={item} now={now} inForYou={forYouIds.has(item.id)} />
-          ))}
-        </ul>
-      </section>
-    ))
-  }
+<div class="agenda" data-feed data-default-tab="all">
+  {[...groups.values()].map((group) => (
+    <section class="agenda-group" data-date-group data-date-key={group.key}>
+      <h2 class="agenda-date"><span data-day-label></span>{group.title}</h2>
+      <ul class="feed">
+        {group.items.map((item) => <ItemCard item={item} now={now} />)}
+      </ul>
+    </section>
+  ))}
 </div>
+<p class="show-more"><button class="action" type="button" data-show-more hidden>Show more</button></p>

@@ -1,429 +1,178 @@
 ---
 /**
- * Radar home (`/`): upcoming events and paid studies, soonest first.
- * No research papers and no news articles.
+ * Radar home: what's on over the next week, the next home games, events with
+ * food, and a few paid studies.
+ *
+ * The site is built twice a day. `client/feed.ts` works out today and tomorrow
+ * from the visitor's clock and hides whatever has finished since.
  */
 import Base from '@/layouts/Base.astro';
-import Icon from '@/components/Icon.astro';
-import { campus, fetchedAt, news, now, studies, weather } from '@/lib/data.ts';
-import {
-  CATEGORY_LABELS,
-  is12thManRewardsEligible,
-  isIntramuralListing,
-  isRecNoise,
-  isStaffOrDegreeFiller,
-} from '@/campus/classify.ts';
-import { FOOD_LABELS } from '@/campus/freebies.ts';
-import { calendarDaysUntil } from '@/core/text.ts';
+import ItemCard from '@/components/ItemCard.astro';
+import { campus, fetchedAt, now, studies, weather } from '@/lib/data.ts';
+import { byCampusDate, campusDayKey, eventOverAt, eventTime, eventWhen, formatAgendaDate, timeRank, url } from '@/lib/view.ts';
 import { isKnownRate, sortStudies } from '@/studies/effective-rate.ts';
-import { rateIsUpTo, usd } from '@/studies/money-display.ts';
 import { stripHtml } from '@/studies/html.ts';
-import {
-  byCampusDate,
-  campusDayKey,
-  formatCampusWhen,
-  formatDate,
-  url,
-} from '@/lib/view.ts';
+import { rateIsUpTo, usd } from '@/studies/money-display.ts';
+import { is12thManRewardsEligible } from '@/campus/classify.ts';
+import type { RadarItem } from '@/types.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/*$/, '/');
 const nowMs = Date.parse(now);
+const upcoming = campus.items.filter((item) => Date.parse(eventOverAt(item)) > nowMs).sort(byCampusDate);
 
-const cleanCampus = [...campus.items]
-  .filter((item) => {
-    const c = item.campus;
-    if (!c) return false;
-    if (isRecNoise(item.title, item.summary, c.organizer, c.location, item.tags)) return false;
-    if (isStaffOrDegreeFiller(item.title, item.summary, c.organizer)) return false;
-    const end = c.endsAt ?? c.startsAt;
-    if (end !== null && Date.parse(end) < nowMs - 3_600_000) return false;
-    return true;
-  })
-  .sort(byCampusDate);
-
-const liveStudies = studies.studies.filter((s) => !s.isExpired);
-const rankedStudies = sortStudies(
-  liveStudies.filter((s) => isKnownRate(s.effectiveHourly) && (s.effectiveHourly ?? 0) > 0),
-);
-
-const todayCount = cleanCampus.filter((i) => calendarDaysUntil(i.campus?.startsAt ?? null, now) === 0).length;
-const next7Count = cleanCampus.filter((i) => {
-  const d = calendarDaysUntil(i.campus?.startsAt ?? null, now);
-  return d !== null && d >= 0 && d <= 7;
-}).length;
-
-// Unified card list: strictly events (soonest first) + top paid studies.
-type SimpleCard = {
-  id: string;
-  kind: 'campus' | 'studies';
-  dayKey: string;
-  dayOffset: number | null;
-  tags: string[];
-  badge: string;
-  badgeTone: string;
-  extra?: string;
-  whenLabel: string;
-  whereLabel: string;
-  isUrgent: boolean;
-  is12thMan: boolean;
-  title: string;
-  search: string;
-  href: string;
-  sourceHref: string;
+/** Exhibits, holidays and sign-up windows that last for days. */
+const lastsForDays = (item: RadarItem): boolean => {
+  const { startsAt, endsAt } = item.campus!;
+  return startsAt !== null && endsAt !== null && Date.parse(endsAt) - Date.parse(startsAt) >= 2 * 86_400_000;
 };
 
-const eventCards: SimpleCard[] = cleanCampus.slice(0, 120).map((item) => {
-  const c = item.campus!;
-  const dOff = calendarDaysUntil(c.startsAt, now);
-  const is12th = is12thManRewardsEligible(item.tags, c.organizer, c.location, item.title);
-  const isGame = is12th || item.sources.some((s) => s.source === 'aggie-athletics') || c.category === 'sports';
-  const isIM = isIntramuralListing(item.title, item.summary, c.organizer, item.tags);
-  const isBryan = item.sources.some((s) => s.source === 'destination-bryan')
-    || /\bbryan\b/i.test(`${c.location ?? ''} ${item.title}`);
-  const hasFood = c.food.confidence === 'confirmed' || c.food.confidence === 'provided';
+const days = Array.from({ length: 8 }, (_, offset) => campusDayKey(new Date(nowMs + offset * 86_400_000).toISOString()))
+  .map((key) => {
+    const items = upcoming
+      .filter((item) => campusDayKey(item.campus!.startsAt) === key && !lastsForDays(item))
+      .sort((a, b) => timeRank(a) - timeRank(b) || byCampusDate(a, b));
+    return { key, title: formatAgendaDate(`${key}T18:00:00Z`), items };
+  })
+  .filter((day) => day.items.length > 0);
 
-  const tags: string[] = ['events'];
-  if (is12th) tags.push('12th-man', 'games');
-  else if (isGame) tags.push('games');
-  if (isIM) tags.push('intramurals');
-  if (c.category === 'companies') tags.push('companies');
-  if (isBryan) tags.push('bryan');
-  if (hasFood) tags.push('food');
+const homeGames = upcoming
+  .filter((item) => is12thManRewardsEligible(item.tags, item.campus!.organizer, item.campus!.location, item.title))
+  .slice(0, 6);
+const withFood = upcoming
+  .filter((item) => item.campus!.food.confidence === 'confirmed' || item.campus!.food.confidence === 'provided')
+  .slice(0, 6);
+const topStudies = sortStudies(studies.studies.filter((study) =>
+  !study.isExpired
+  && study.staleness !== 'stale'
+  && isKnownRate(study.effectiveHourly)
+  && (study.effectiveHourly ?? 0) > 0
+  && study.compensation.confidence === 'high')).slice(0, 4);
 
-  const badge = is12th
-    ? '12th Man Rewards'
-    : isIM
-      ? 'Intramural'
-      : isBryan
-        ? 'Bryan'
-        : CATEGORY_LABELS[c.category];
+const studyTime = (hours: number | null): string => {
+  if (hours === null) return '';
+  if (hours < 1) return `, ${Math.round(hours * 60)} minutes`;
+  const rounded = Math.round(hours * 10) / 10;
+  return `, ${rounded} ${rounded === 1 ? 'hour' : 'hours'}`;
+};
 
-  const badgeTone = is12th
-    ? 'mcb-12thman'
-    : isIM
-      ? 'mcb-intramural'
-      : isBryan
-        ? 'mcb-bryan'
-        : c.category === 'companies'
-          ? 'mcb-companies'
-          : 'mcb-campus';
-
-  const extra = c.food.confidence !== 'none' ? FOOD_LABELS[c.food.confidence] : undefined;
-  const whenLabel = c.isCancelled
-    ? 'Cancelled'
-    : formatCampusWhen(c.startsAt, c.endsAt, c.isAllDay, now, c.seriesCount);
-
-  return {
-    id: item.id,
-    kind: 'campus',
-    dayKey: campusDayKey(c.startsAt),
-    dayOffset: dOff,
-    tags,
-    badge,
-    badgeTone,
-    ...(extra !== undefined ? { extra } : {}),
-    whenLabel,
-    whereLabel: c.location ?? (c.isOnline ? 'Online' : c.organizer ?? 'Texas A&M'),
-    isUrgent: dOff !== null && dOff >= 0 && dOff <= 1 && !c.isCancelled,
-    is12thMan: is12th,
-    title: item.title,
-    search: `${item.title} ${c.location ?? ''} ${c.organizer ?? ''} ${c.companies.join(' ')} ${tags.join(' ')}`.toLowerCase(),
-    href: url(base, `campus/event/${item.id}/`),
-    sourceHref: item.url,
-  };
-});
-
-// Include only genuine event announcements extracted from local papers (never articles/recaps).
-const pressEventCards: SimpleCard[] = news.slice(0, 6).map((ev) => ({
-  id: ev.id,
-  kind: 'campus',
-  dayKey: campusDayKey(ev.publishedAt),
-  dayOffset: null,
-  tags: ['events', ...(ev.tags.includes('bryan') ? ['bryan'] : []), ...(ev.tags.includes('games') ? ['games'] : []), ...(ev.tags.includes('careers') ? ['companies'] : [])],
-  badge: ev.sourceLabel,
-  badgeTone: 'mcb-campus',
-  whenLabel: ev.publishedAt ? `Posted ${formatDate(ev.publishedAt)}` : 'Event mention',
-  whereLabel: ev.sourceLabel,
-  isUrgent: false,
-  is12thMan: false,
-  title: ev.title,
-  search: `${ev.title} ${ev.summary} ${ev.sourceLabel} ${ev.tags.join(' ')}`.toLowerCase(),
-  href: ev.url,
-  sourceHref: ev.url,
+const forecast = weather.map((period) => ({
+  name: period.name,
+  // A forecast period covers half a day.
+  until: new Date(Date.parse(period.startTime) + 12 * 3_600_000).toISOString(),
+  text: `${period.temperature}°${period.temperatureUnit}, ${period.shortForecast.toLowerCase()}`,
 }));
-
-const studyCards: SimpleCard[] = rankedStudies.slice(0, 12).map((s) => ({
-  id: s.id,
-  kind: 'studies',
-  dayKey: 'open',
-  dayOffset: null,
-  tags: ['studies'],
-  badge: `${rateIsUpTo(s.compensation) ? 'up to ' : ''}${usd(s.effectiveHourly!)}/hr`,
-  badgeTone: 'mcb-studies',
-  ...(s.tags.includes('online') ? { extra: 'Online' } : {}),
-  whenLabel: 'Open now',
-  whereLabel: s.tags.includes('online') ? 'Online study' : 'In person, Texas A&M',
-  isUrgent: false,
-  is12thMan: false,
-  title: stripHtml(s.title),
-  search: `${stripHtml(s.title)} ${s.tags.join(' ')} paid study`.toLowerCase(),
-  href: url(base, `studies/study/${s.slug}/`),
-  sourceHref: s.url,
-}));
-
-const allCards: SimpleCard[] = [...eventCards, ...pressEventCards, ...studyCards];
-
-// Upcoming day strip (Today, Tomorrow, Next 7 days, All + individual days).
-const dayBuckets = new Map<string, { count: number; hasGame: boolean; hasFood: boolean }>();
-for (const card of eventCards) {
-  if (!card.dayKey || card.dayKey === 'undated') continue;
-  const cur = dayBuckets.get(card.dayKey) ?? { count: 0, hasGame: false, hasFood: false };
-  cur.count += 1;
-  if (card.is12thMan || card.tags.includes('games')) cur.hasGame = true;
-  if (card.tags.includes('food')) cur.hasFood = true;
-  dayBuckets.set(card.dayKey, cur);
-}
-const nowDate = new Date(now);
-const dayPills = Array.from({ length: 8 }, (_, offset) => {
-  const d = new Date(nowDate.getTime() + offset * 86_400_000);
-  const key = campusDayKey(d.toISOString());
-  const dow = d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Chicago' });
-  const dayNum = d.toLocaleDateString('en-US', { day: 'numeric', timeZone: 'America/Chicago' });
-  const info = dayBuckets.get(key) ?? { count: 0, hasGame: false, hasFood: false };
-  return { key, offset, dow, dayNum, ...info };
-}).filter((d) => d.offset >= 2 && d.count > 0).slice(0, 5);
-
-const tmrwCount = eventCards.filter((c) => c.dayOffset === 1).length;
-const nowWeather = weather[0] ?? null;
 ---
 
 <Base
   title="Radar: Texas A&M events and paid studies"
-  description="Upcoming Texas A&M events, 12th Man Rewards games, Bryan events and paid research studies."
+  description="What’s on at Texas A&M and in Bryan this week, the next Aggie home games, and research studies that pay."
   fetchedAt={fetchedAt}
   current="home"
   layout="wide"
 >
-  <section class="home-clean-hero">
-    <div class="hch-top">
-      <div>
-        <h1>What’s happening</h1>
-        <p class="hch-sub">
-          {todayCount} events today, {next7Count} this week.
-        </p>
-      </div>
-      {nowWeather !== null && (
-        <span class="hch-weather" title={nowWeather.shortForecast}>
-          {nowWeather.temperature}°{nowWeather.temperatureUnit}, {nowWeather.shortForecast}
-        </span>
-      )}
+  <div class="home-head">
+    <div>
+      <h1>What’s on in Aggieland</h1>
+      <p class="hch-sub">Texas A&amp;M events, Aggie games, things to do in Bryan and paid research studies.</p>
     </div>
+    <p class="hch-weather" data-home-weather={JSON.stringify(forecast)} hidden></p>
+  </div>
 
-    <div class="hch-search" role="search">
-      <Icon name="search" size={19} />
-      <input
-        type="search"
-        id="home-search"
-        data-home-search-input
-        placeholder="Search games, clubs, companies, Bryan, food, studies…"
-        aria-label="Search events and studies"
-        autocomplete="off"
-      />
-      <button type="button" class="exp-reset-btn" data-home-reset hidden>Reset</button>
-    </div>
+  <form class="home-search" action={url(base, 'campus/')} role="search">
+    <label class="sr-only" for="home-search">Search events</label>
+    <input id="home-search" type="search" name="q" placeholder="Search events, places or teams" autocomplete="off" />
+    <button class="action action-primary" type="submit">Search</button>
+  </form>
+  <nav class="tabs home-links" aria-label="Jump to">
+    <a class="tab" href={url(base, 'campus/?tab=12th-man')}>Aggie games</a>
+    <a class="tab" href={url(base, 'campus/?tab=companies')}>Career events</a>
+    {withFood.length > 0 && <a class="tab" href={url(base, 'campus/?tab=free')}>Food provided</a>}
+    <a class="tab" href={url(base, 'campus/?tab=bcs')}>Bryan and beyond</a>
+    <a class="tab" href={url(base, 'studies/')}>Paid studies</a>
+  </nav>
 
-    <div class="day-strip home-day-strip" role="group" aria-label="Choose day">
-      <button type="button" class="day-pill is-active" data-home-day="next7">
-        <span class="dp-dow">Next 7d</span>
-        <strong>{next7Count}</strong>
-      </button>
-      <button type="button" class="day-pill" data-home-day="today">
-        <span class="dp-dow">Today</span>
-        <strong>{todayCount}</strong>
-      </button>
-      <button type="button" class="day-pill" data-home-day="tomorrow">
-        <span class="dp-dow">Tmrw</span>
-        <strong>{tmrwCount}</strong>
-      </button>
-      {dayPills.map((day) => (
-        <button
-          type="button"
-          class:list={['day-pill', day.hasFood && 'has-food', day.hasGame && 'has-game']}
-          data-home-day={day.key}
-        >
-          <span class="dp-dow">{day.dow}</span>
-          <strong>{day.dayNum}</strong>
-        </button>
+  <div class="home-layout">
+    <div data-feed data-default-tab="all" data-per-day="6" data-per-day-phone="3">
+      {days.map((day) => (
+        <section class="agenda-group" data-date-group data-date-key={day.key}>
+          <h2 class="agenda-date"><span data-day-label></span>{day.title}</h2>
+          <ul class="feed">
+            {day.items.map((item) => <ItemCard item={item} now={now} />)}
+          </ul>
+          <p class="day-more"><a href={url(base, `campus/?day=${day.key}`)} data-day-more hidden>All events that day</a></p>
+        </section>
       ))}
-      <button type="button" class="day-pill" data-home-day="all">
-        <span class="dp-dow">All</span>
-        <strong>{allCards.length}</strong>
-      </button>
+      <p class="show-more"><a class="action" href={url(base, 'campus/')}>See all upcoming events</a></p>
     </div>
 
-    <div class="mix-pills home-cat-pills" role="group" aria-label="Category">
-      <button type="button" class="mix-pill is-active" data-home-cat="all">All</button>
-      <button type="button" class="mix-pill pill-12th" data-home-cat="12th-man">12th Man &amp; Games</button>
-      <button type="button" class="mix-pill" data-home-cat="intramurals">Intramurals</button>
-      <button type="button" class="mix-pill" data-home-cat="companies">Companies</button>
-      <button type="button" class="mix-pill" data-home-cat="bryan">Bryan</button>
-      <button type="button" class="mix-pill" data-home-cat="food">Food</button>
-      <button type="button" class="mix-pill" data-home-cat="studies">Paid Studies</button>
-    </div>
-  </section>
-
-  <section class="home-results" aria-live="polite">
-    <p class="hch-count" data-home-count>{next7Count} events in the next 7 days.</p>
-
-    <div class="home-big-grid" data-home-grid>
-      {allCards.map((card) => {
-        const showInitially = card.dayOffset !== null && card.dayOffset >= 0 && 7 >= card.dayOffset;
-        return (
-          <article
-            class:list={['big-event-card', card.is12thMan && 'bec-12thman', card.kind === 'studies' && 'bec-study']}
-            data-home-card
-            data-day={card.dayKey}
-            data-offset={card.dayOffset === null ? '' : String(card.dayOffset)}
-            data-tags={card.tags.join(',')}
-            data-search={card.search}
-            hidden={!showInitially ? true : undefined}
-          >
-            <div class="bec-top">
-              <span class:list={['mc-badge', card.badgeTone]}>{card.badge}</span>
-              {card.extra && <span class="mc-extra">{card.extra}</span>}
-              <span class:list={['bec-when', card.isUrgent && 'is-soon']}>{card.whenLabel}</span>
-            </div>
-            <h2>
-              <a href={card.href} rel={card.href.startsWith('http') ? 'noopener external' : undefined}>{card.title}</a>
-            </h2>
-            <p class="bec-where">
-              <Icon name="map-pin" size={15} />
-              <span>{card.whereLabel}</span>
-            </p>
-            <div class="bec-foot">
-              <a class="action action-primary" href={card.href} rel={card.href.startsWith('http') ? 'noopener external' : undefined}>Details</a>
-              <a class="action action-quiet" href={card.sourceHref} rel="noopener external">Official page</a>
-            </div>
-          </article>
-        );
-      })}
-    </div>
-
-    <div class="home-feed-more" data-home-more-wrap hidden>
-      <button type="button" class="action" data-home-show-all>Show more</button>
-    </div>
-
-    <div class="empty" data-home-empty hidden>
-      <h2>Nothing matches that filter</h2>
-      <p>Try tapping <strong>All</strong> or clearing your search.</p>
-      <button type="button" class="action action-primary" data-home-reset>Show next 7 days</button>
-    </div>
-  </section>
+    <aside class="home-side">
+      {homeGames.length > 0 && (
+        <section data-side-list>
+          <h2>Next home games</h2>
+          <ul>
+            {homeGames.map((item) => (
+              <li data-over-at={eventOverAt(item)}>
+                <a href={url(base, `campus/event/${item.id}/`)}>{item.title}</a>
+                <span>{eventWhen(item, now).replace(/ to \d.*$/, '')}</span>
+              </li>
+            ))}
+          </ul>
+          <p><a href={url(base, 'campus/?tab=12th-man')}>All Aggie games</a></p>
+        </section>
+      )}
+      {withFood.length > 0 && (
+        <section data-side-list>
+          <h2>Food provided</h2>
+          <ul>
+            {withFood.map((item) => (
+              <li data-over-at={eventOverAt(item)}>
+                <a href={url(base, `campus/event/${item.id}/`)}>{item.title}</a>
+                <span>{eventWhen(item, now)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {topStudies.length > 0 && (
+        <section>
+          <h2>Studies that pay well</h2>
+          <ul>
+            {topStudies.map((study) => (
+              <li>
+                <a href={url(base, `studies/study/${study.slug}/`)}>{stripHtml(study.title)}</a>
+                <span>
+                  {rateIsUpTo(study.compensation) ? 'Up to ' : ''}{usd(study.effectiveHourly!)} an hour{studyTime(study.duration.totalHoursMax ?? study.duration.totalHoursMin)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p><a href={url(base, 'studies/')}>All paid studies</a></p>
+        </section>
+      )}
+    </aside>
+  </div>
 </Base>
 
 <script>
-  const allCards = [...document.querySelectorAll<HTMLElement>('[data-home-card]')];
-  const dayBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-home-day]')];
-  const catBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-home-cat]')];
-  const searchInput = document.querySelector<HTMLInputElement>('[data-home-search-input]');
-  const countEl = document.querySelector<HTMLElement>('[data-home-count]');
-  const emptyEl = document.querySelector<HTMLElement>('[data-home-empty]');
-  const moreWrap = document.querySelector<HTMLElement>('[data-home-more-wrap]');
-  const showAllBtn = document.querySelector<HTMLButtonElement>('[data-home-show-all]');
-  const resetBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-home-reset]')];
+  import '@/client/feed.ts';
 
-  let activeDay = 'next7';
-  let activeCat = 'all';
-  let query = '';
-  let expanded = false;
-  const PAGE_CAP = 20;
-
-  function matchesDay(card: HTMLElement): boolean {
-    // Switching to Paid Studies or 12th Man games searches ALL upcoming automatically if Next 7d would look empty.
-    if (activeDay === 'all') return true;
-    const rawOff = card.dataset.offset;
-    const off = rawOff === '' || rawOff === undefined ? null : Number(rawOff);
-    if (activeDay === 'today') return off === 0;
-    if (activeDay === 'tomorrow') return off === 1;
-    if (activeDay === 'next7') return off !== null && off >= 0 && off <= 7;
-    return card.dataset.day === activeDay;
+  const weather = document.querySelector<HTMLElement>('[data-home-weather]');
+  if (weather !== null) {
+    const periods = JSON.parse(weather.dataset.homeWeather ?? '[]') as { name: string; until: string; text: string }[];
+    const current = periods.find((period) => Date.parse(period.until) > Date.now());
+    if (current !== undefined) {
+      weather.textContent = `${current.name}: ${current.text}`;
+      weather.hidden = false;
+    }
   }
 
-  function apply(): void {
-    const q = query.trim().toLowerCase();
-    const isDefault = activeDay === 'next7' && activeCat === 'all' && q === '';
-    for (const btn of dayBtns) btn.classList.toggle('is-active', btn.dataset.homeDay === activeDay);
-    for (const btn of catBtns) btn.classList.toggle('is-active', btn.dataset.homeCat === activeCat);
-    for (const rb of resetBtns) rb.hidden = isDefault;
-
-    let matched = 0;
+  for (const list of document.querySelectorAll<HTMLElement>('[data-side-list]')) {
     let shown = 0;
-    const cap = expanded ? 150 : PAGE_CAP;
-
-    for (const card of allCards) {
-      const tags = (card.dataset.tags ?? '').split(',');
-      const okCat = activeCat === 'all' || tags.includes(activeCat);
-      const okDay = activeCat === 'studies' ? true : matchesDay(card);
-      const okSearch = q === '' || (card.dataset.search ?? '').includes(q);
-      if (!(okCat && okDay && okSearch)) {
-        card.hidden = true;
-        continue;
-      }
-      matched += 1;
-      const keep = shown < cap;
-      card.hidden = !keep;
-      if (keep) shown += 1;
+    for (const row of list.querySelectorAll<HTMLElement>('[data-over-at]')) {
+      const over = Date.parse(row.dataset.overAt ?? '') <= Date.now();
+      row.hidden = over || shown >= 4;
+      if (!row.hidden) shown += 1;
     }
-
-    if (countEl) {
-      const scope = activeCat === 'studies'
-        ? 'paid studies'
-        : activeDay === 'next7'
-          ? 'in the next 7 days'
-          : activeDay === 'all'
-            ? 'total'
-            : activeDay;
-      countEl.textContent = `${matched} ${matched === 1 ? 'listing' : 'listings'} ${scope}${shown < matched ? `, showing ${shown}` : ''}.`;
-    }
-    if (emptyEl) emptyEl.hidden = matched > 0;
-    if (moreWrap) moreWrap.hidden = shown >= matched;
+    list.hidden = shown === 0;
   }
-
-  for (const btn of dayBtns) {
-    btn.addEventListener('click', () => {
-      activeDay = btn.dataset.homeDay ?? 'next7';
-      expanded = false;
-      apply();
-    });
-  }
-  for (const btn of catBtns) {
-    btn.addEventListener('click', () => {
-      const cat = btn.dataset.homeCat ?? 'all';
-      activeCat = cat;
-      // 12th Man games & Paid Studies span the whole season, so auto-widen to All when picked from Next 7d.
-      if ((cat === '12th-man' || cat === 'studies') && activeDay === 'next7') activeDay = 'all';
-      expanded = false;
-      apply();
-    });
-  }
-  searchInput?.addEventListener('input', () => {
-    query = searchInput.value;
-    if (query.trim().length > 0 && activeDay === 'next7') activeDay = 'all';
-    apply();
-  });
-  showAllBtn?.addEventListener('click', () => {
-    expanded = true;
-    apply();
-  });
-  for (const rb of resetBtns) {
-    rb.addEventListener('click', () => {
-      activeDay = 'next7';
-      activeCat = 'all';
-      query = '';
-      expanded = false;
-      if (searchInput) searchInput.value = '';
-      apply();
-    });
-  }
-  apply();
 </script>

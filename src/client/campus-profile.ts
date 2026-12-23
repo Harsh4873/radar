@@ -8,7 +8,6 @@ import {
   togglePreferredCategory,
   toggleSaved,
 } from '@/client/store.ts';
-import { formatCampusWhen } from '@/lib/view.ts';
 
 interface CampusProfileEntry {
   id: string;
@@ -21,24 +20,7 @@ interface CampusProfileEntry {
   search: string;
   href: string;
   sourceHref: string;
-  endsAt?: string | null;
-  isAllDay?: boolean;
-}
-
-const CENTRAL = 'America/Chicago';
-
-function dateLabel(iso: string | null): string {
-  if (iso === null) return 'Date to be announced';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return 'Date to be announced';
-  return date.toLocaleString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: CENTRAL,
-  });
+  when: string;
 }
 
 function eventRow(entry: CampusProfileEntry, kind: 'going' | 'interested'): HTMLLIElement {
@@ -51,25 +33,23 @@ function eventRow(entry: CampusProfileEntry, kind: 'going' | 'interested'): HTML
   title.href = entry.href;
   title.textContent = entry.title;
   const meta = document.createElement('p');
-  const when = entry.isAllDay === true
-    ? formatCampusWhen(entry.startsAt, entry.endsAt ?? null, true, new Date().toISOString())
-    : dateLabel(entry.startsAt);
-  meta.textContent = [when, entry.location, entry.organizer].filter(Boolean).join(' · ');
+  meta.textContent = [entry.when, entry.location].filter(Boolean).join('. ');
   copy.append(title, meta);
 
   const actions = document.createElement('div');
   actions.className = 'profile-event-actions';
   const source = document.createElement('a');
-  source.className = 'action action-quiet';
+  source.className = 'action';
   source.href = entry.sourceHref;
   source.rel = 'noopener external';
-  source.textContent = 'View event';
+  source.textContent = 'Official page';
   const remove = document.createElement('button');
-  remove.className = 'action';
+  remove.className = 'text-button';
   remove.type = 'button';
   remove.dataset['profileEventAction'] = kind;
   remove.dataset['itemId'] = entry.id;
-  remove.textContent = kind === 'going' ? 'Not going' : 'Remove';
+  remove.textContent = 'Remove';
+  remove.setAttribute('aria-label', `Remove ${entry.title}`);
   actions.append(source, remove);
 
   row.append(copy, actions);
@@ -90,14 +70,13 @@ export function initCampusProfile(): void {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   let state = loadState();
 
-  const renderEvents = (kind: 'going' | 'interested', ids: readonly string[]): number => {
+  const renderEvents = (kind: 'going' | 'interested', ids: readonly string[]): void => {
     const list = document.querySelector<HTMLElement>(`[data-profile-event-list="${kind}"]`);
     const empty = document.querySelector<HTMLElement>(`[data-profile-empty="${kind}"]`);
-    if (list === null || empty === null) return 0;
+    if (list === null || empty === null) return;
     const current = ids.map((id) => byId.get(id)).filter((entry): entry is CampusProfileEntry => entry !== undefined);
     list.replaceChildren(...current.map((entry) => eventRow(entry, kind)));
     empty.hidden = current.length > 0;
-    return current.length;
   };
 
   const render = (): void => {
@@ -117,7 +96,7 @@ export function initCampusProfile(): void {
         name.textContent = organizer;
         const remove = document.createElement('button');
         remove.type = 'button';
-        remove.className = 'chip-remove';
+        remove.className = 'text-button';
         remove.dataset['unfollowOrganizer'] = organizer;
         remove.setAttribute('aria-label', `Stop following ${organizer}`);
         remove.textContent = 'Remove';
@@ -127,19 +106,8 @@ export function initCampusProfile(): void {
       followedEmpty.hidden = state.followedOrganizers.length > 0;
     }
 
-    const going = renderEvents('going', state.attending);
-    const interested = renderEvents('interested', state.saved);
-    const counts: Record<string, number> = {
-      going,
-      interested,
-      preferences: state.preferredCategories.length + state.campusInterests.length,
-      following: state.followedOrganizers.length,
-    };
-    for (const output of document.querySelectorAll<HTMLElement>('[data-profile-count]')) {
-      const key = output.dataset['profileCount'];
-      if (key === undefined || key === '' || !(key in counts)) continue;
-      output.textContent = String(counts[key] ?? 0);
-    }
+    renderEvents('going', state.attending);
+    renderEvents('interested', state.saved);
   };
 
   subscribeRadarState((next) => {

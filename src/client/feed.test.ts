@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyState } from './store.ts';
 
 vi.mock('./store.ts', async (importOriginal) => {
@@ -7,122 +7,136 @@ vi.mock('./store.ts', async (importOriginal) => {
   return { ...actual, subscribeRadarState: vi.fn(), saveState: vi.fn() };
 });
 
-const card = (id: string, tabs: string, search: string) => `<li data-item-id="${id}" data-tabs="${tabs}" data-search="${search}"><button data-action="save">Save</button></li>`;
+interface RowOptions {
+  day?: string;
+  endDay?: string;
+  overAt?: string;
+  category?: string;
+}
+
+const row = (id: string, tabs: string, search: string, options: RowOptions = {}) => `
+  <li data-item-id="${id}" data-tabs="${tabs}" data-search="${search}" data-category="${options.category ?? ''}"
+    data-day="${options.day ?? '2026-10-12'}" data-end-day="${options.endDay ?? options.day ?? '2026-10-12'}" data-over-at="${options.overAt ?? '2026-12-31T00:00:00Z'}">
+    <button data-action="save">Interested</button><button data-action="attend">Going</button><button data-action="dismiss">Hide</button>
+  </li>`;
+const page = (rows: string) => `
+  <button data-pick-day="all">All</button>
+  <button data-pick-day="2026-10-11"><span data-day-label>Sun</span></button>
+  <button data-pick-day="2026-10-12"><span data-day-label>Mon</span></button>
+  <button data-pick-day="2026-10-13"><span data-day-label>Tue</span></button>
+  <form data-search-form><input data-event-search><button type="button" data-clear-search hidden>Clear</button></form>
+  <button data-tab="all">All</button><button data-tab="for-you">For you</button><button data-tab="clubs">Clubs</button><button data-tab="interested">Interested</button>
+  <p data-search-summary role="status"></p><button data-show-dismissed hidden></button>
+  <div data-empty-state hidden><h2 data-empty-title></h2><p data-empty-text></p><a data-empty-picks hidden></a><button data-reset-filters>Show all</button></div>
+  <div data-feed data-default-tab="all"><section data-date-group data-date-key="2026-10-12"><h2><span data-day-label></span>Monday</h2><ul>${rows}</ul></section></div>
+  <button data-show-more hidden></button>`;
+
 const visible = () => [...document.querySelectorAll<HTMLElement>('[data-item-id]')].filter((item) => !item.hidden).map((item) => item.dataset.itemId);
 const click = (selector: string) => document.querySelector<HTMLButtonElement>(selector)!.click();
-const select = (name: string, value: string) => {
-  const input = document.querySelector<HTMLSelectElement>(`[data-feed-filter="${name}"]`)!;
-  input.value = value;
-  input.dispatchEvent(new Event('change'));
-};
+const text = (selector: string) => document.querySelector(selector)?.textContent;
 
 beforeEach(() => {
   vi.resetModules();
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-12T17:00:00Z') });
   localStorage.clear();
   window.history.replaceState({}, '', '/radar/campus/');
-  document.body.innerHTML = `
-    <form data-search-form><input data-event-search><button type="button" data-clear-search hidden>Clear</button></form>
-    <button data-tab="all" aria-pressed="true">All</button><button data-tab="clubs">Clubs</button>
-    <select data-feed-filter="when"><option value="all">Any date</option><option value="today">Today</option><option value="this-week">Week</option></select>
-    <select data-feed-filter="personal"><option value="all">All</option><option value="interested">Saved</option></select>
-    <select data-feed-filter="extra"><option value="all">Any</option><option value="online">Online</option></select>
-    <p data-search-summary role="status"></p><button data-show-dismissed aria-pressed="false">Dismissed</button>
-    <button data-reset-filters>Reset</button><div data-empty-state hidden><button data-reset-filters>Reset empty</button></div>
-    <div data-feed data-default-tab="all" data-sort="chronological"><section data-date-group>
-      <span data-date-count></span><span data-date-count-label></span><ul>
-      ${card('a', 'clubs,today,this-week,online', 'chess club')}
-      ${card('b', 'clubs,this-week', 'book club')}
-      ${card('c', 'sports,today,this-week', 'soccer match')}
-    </ul></section></div>`;
+  document.body.innerHTML = page([
+    row('a', 'clubs,online', 'chess club', { category: 'clubs' }),
+    row('b', 'clubs', 'book club', { day: '2026-10-13', category: 'clubs' }),
+    row('c', 'sports', 'soccer match', { category: 'sports' }),
+  ].join(''));
 });
 
-describe('campus discovery', () => {
-  it('restores base scores and ranking when feedback cancels out', async () => {
-    document.querySelector('[data-feed]')!.outerHTML = `
-      <ul data-feed data-default-tab="all">
-        <li data-item-id="a" data-relevance="50" data-signals="organism"><span data-score>50</span><button data-action="more">More</button></li>
-        <li data-item-id="b" data-relevance="51"><span data-score>51</span></li>
-        <li data-item-id="c" data-relevance="40" data-signals="organism"><span data-score>40</span><button data-action="less">Less</button></li>
-      </ul>`;
-    await import('./feed.ts');
-    const score = document.querySelector<HTMLElement>('[data-item-id="a"] [data-score]')!;
-    click('[data-item-id="a"] [data-action="more"]');
-    expect(score.textContent).toBe('52');
-    expect(score.classList.contains('is-adjusted')).toBe(true);
-    expect(score.title).toContain('adjusted it to 52');
-    expect(visible()).toEqual(['a', 'b', 'c']);
+afterEach(() => vi.useRealTimers());
 
-    click('[data-item-id="c"] [data-action="less"]');
-    expect(score.textContent).toBe('50');
-    expect(score.classList.contains('is-adjusted')).toBe(false);
-    expect(score.hasAttribute('title')).toBe(false);
-    expect(visible()).toEqual(['b', 'a']);
+describe('event list', () => {
+  it('names days from the visitor’s clock and drops past ones', async () => {
+    await import('./feed.ts');
+    expect(text('[data-pick-day="2026-10-12"]')).toBe('Today');
+    expect(text('[data-pick-day="2026-10-13"]')).toBe('Tomorrow');
+    expect(document.querySelector<HTMLElement>('[data-pick-day="2026-10-11"]')?.hidden).toBe(true);
+    expect(text('[data-date-group] h2')).toBe('Today, Monday');
   });
 
-  it('clears adjusted score presentation when synced preferences return to the base score', async () => {
-    const item = document.querySelector('[data-item-id="a"]')!;
-    item.setAttribute('data-relevance', '50');
-    item.setAttribute('data-signals', 'organism');
-    item.insertAdjacentHTML('beforeend', '<span data-score>50</span>');
-    localStorage.setItem('radar:v1', JSON.stringify({ ...emptyState(), signalBias: { organism: 2 } }));
+  it('hides events that finished after the page was built', async () => {
+    document.querySelector('ul')!.innerHTML = row('over', 'clubs', 'morning talk', { overAt: '2026-10-12T16:00:00Z' }) + row('later', 'clubs', 'evening talk');
     await import('./feed.ts');
-    const { subscribeRadarState } = await import('./store.ts');
-    const repaint = vi.mocked(subscribeRadarState).mock.calls.at(-1)![0];
-    const score = item.querySelector<HTMLElement>('[data-score]')!;
-    expect(score.textContent).toBe('52');
-    const state = emptyState();
-    repaint(state, { schemaVersion: 1, state, updatedAtMs: 1, clientId: 'test' });
-    expect(score.textContent).toBe('50');
-    expect(score.classList.contains('is-adjusted')).toBe(false);
-    expect(score.hasAttribute('title')).toBe(false);
+    expect(visible()).toEqual(['later']);
+    expect(text('[data-search-summary]')).toBe('1 event');
   });
 
-  it('combines interest, date, format and saved state without changing event order', async () => {
-    localStorage.setItem('radar:v1', JSON.stringify({ ...emptyState(), saved: ['a', 'b'] }));
+  it('combines kind, day and search, and keeps them in the link', async () => {
     await import('./feed.ts');
     click('[data-tab="clubs"]');
-    select('when', 'this-week');
     expect(visible()).toEqual(['a', 'b']);
-    select('extra', 'online');
-    select('personal', 'interested');
-    expect(visible()).toEqual(['a']);
-    expect(document.querySelector('[data-search-summary]')?.textContent).toBe('1 event shown.');
-    expect(new URL(location.href).searchParams.get('when')).toBe('this-week');
-    expect(document.querySelector('[data-date-count]')?.textContent).toBe('1');
-  });
+    click('[data-pick-day="2026-10-13"]');
+    expect(visible()).toEqual(['b']);
+    expect(text('[data-search-summary]')).toBe('1 event tomorrow');
+    expect(location.search).toBe('?tab=clubs&day=2026-10-13');
 
-  it('restores legacy date bookmarks and supports search and a complete keyboard-focus reset', async () => {
-    window.history.replaceState({}, '', '/radar/campus/?tab=today&q=chess');
-    await import('./feed.ts');
-    expect(visible()).toEqual(['a']);
-    expect(document.querySelector<HTMLSelectElement>('[data-feed-filter="when"]')?.value).toBe('today');
-    expect(new URL(location.href).searchParams.has('tab')).toBe(false);
-    select('when', 'this-week');
-    expect(new URL(location.href).searchParams.get('when')).toBe('this-week');
-    click('[data-show-dismissed]');
     const search = document.querySelector<HTMLInputElement>('[data-event-search]')!;
-    search.value = 'missing'; search.dispatchEvent(new Event('input'));
+    search.value = 'missing';
+    search.dispatchEvent(new Event('input'));
     expect(visible()).toEqual([]);
     expect(document.querySelector<HTMLElement>('[data-date-group]')?.hidden).toBe(true);
-    click('[data-empty-state] [data-reset-filters]');
+    expect(text('[data-empty-title]')).toBe('No events found');
+
+    click('[data-reset-filters]');
     expect(visible()).toEqual(['a', 'b', 'c']);
     expect(document.activeElement).toBe(search);
-    expect(document.querySelector('[data-show-dismissed]')?.getAttribute('aria-pressed')).toBe('false');
     expect(location.search).toBe('');
   });
 
-  it('restores combined shareable filters and reports empty snapshots', async () => {
-    window.history.replaceState({}, '', '/radar/campus/?tab=clubs&when=today&extra=online');
+  it('opens shared links, including the older ?tab=today', async () => {
+    window.history.replaceState({}, '', '/radar/campus/?tab=today&q=chess');
     await import('./feed.ts');
+    expect(visible()).toEqual(['a']);
+    expect(document.querySelector('[data-pick-day="2026-10-12"]')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('shows a multi-day event on every day it runs', async () => {
+    document.querySelector('ul')!.innerHTML = row('exhibit', 'bcs', 'exhibit', { day: '2026-10-10', endDay: '2026-10-20' });
+    window.history.replaceState({}, '', '/radar/campus/?day=2026-10-13');
+    await import('./feed.ts');
+    expect(visible()).toEqual(['exhibit']);
+  });
+
+  it('fills For you only from what the visitor picked', async () => {
+    await import('./feed.ts');
+    click('[data-tab="for-you"]');
+    expect(visible()).toEqual([]);
+    expect(text('[data-empty-title]')).toBe('Tell Radar what you like');
+    expect(document.querySelector<HTMLElement>('[data-empty-picks]')?.hidden).toBe(false);
+
+    const { subscribeRadarState } = await import('./store.ts');
+    const receive = vi.mocked(subscribeRadarState).mock.calls.at(-1)![0];
+    const state = { ...emptyState(), preferredCategories: ['sports'] };
+    receive(state, { schemaVersion: 1, state, updatedAtMs: 1, clientId: 'test' });
+    expect(visible()).toEqual(['c']);
+  });
+
+  it('saves and hides events, and can show hidden ones again', async () => {
+    await import('./feed.ts');
+    click('[data-item-id="a"] [data-action="save"]');
+    expect(document.querySelector('[data-item-id="a"] [data-action="save"]')?.getAttribute('aria-pressed')).toBe('true');
+    click('[data-item-id="c"] [data-action="dismiss"]');
+    expect(visible()).toEqual(['a', 'b']);
+    expect(text('[data-show-dismissed]')).toBe('Show hidden events (1)');
+    click('[data-show-dismissed]');
+    expect(visible()).toEqual(['a', 'b', 'c']);
+    expect(text('[data-item-id="c"] [data-action="dismiss"]')).toBe('Unhide');
+    click('[data-tab="interested"]');
     expect(visible()).toEqual(['a']);
   });
 
-  it('announces an empty feed and allows reset when a source has no events', async () => {
-    document.querySelector('[data-feed]')!.innerHTML = '';
+  it('shows long lists a page at a time', async () => {
+    document.querySelector('ul')!.innerHTML = Array.from({ length: 45 }, (_, index) => row(`e${index}`, 'clubs', 'talk')).join('');
     await import('./feed.ts');
-    expect(document.querySelector('[data-search-summary]')?.textContent).toBe('0 events shown.');
-    expect(document.querySelector<HTMLElement>('[data-empty-state]')?.hidden).toBe(false);
-    click('[data-reset-filters]');
-    expect(document.activeElement).toBe(document.querySelector('[data-event-search]'));
+    expect(visible()).toHaveLength(30);
+    expect(text('[data-search-summary]')).toBe('45 events');
+    expect(text('[data-show-more]')).toBe('Show more (15 left)');
+    click('[data-show-more]');
+    expect(visible()).toHaveLength(45);
+    expect(document.querySelector<HTMLElement>('[data-show-more]')?.hidden).toBe(true);
   });
 });

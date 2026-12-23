@@ -1,8 +1,5 @@
 ---
-/**
- * Compact sortable comparison table view for Studies.
- * Complements Cards and Deck mode so comparing 20+ studies takes 2 seconds.
- */
+/** Every study in one sortable table, for comparing pay and time. */
 import { rateIsUpTo, scaledStudyTotal, usd } from '@/studies/money-display.ts';
 import { stripHtml } from '@/studies/html.ts';
 import type { StudyRecord } from '@/studies/types.ts';
@@ -21,11 +18,10 @@ const { studies, base } = Astro.props;
       <thead>
         <tr>
           <th scope="col"><button type="button" data-sort-col="title">Study</button></th>
-          <th scope="col"><button type="button" data-sort-col="rate">$/hr</button></th>
+          <th scope="col"><button type="button" data-sort-col="rate">Per hour</button></th>
           <th scope="col"><button type="button" data-sort-col="total">Total</button></th>
           <th scope="col"><button type="button" data-sort-col="hours">Time</button></th>
-          <th scope="col">Format</th>
-          <th scope="col">Status</th>
+          <th scope="col">Where</th>
         </tr>
       </thead>
       <tbody>
@@ -36,7 +32,7 @@ const { studies, base } = Astro.props;
           const hasRate = typeof s.effectiveHourly === 'number' && s.effectiveHourly > 0;
           const online = s.tags.includes('online');
           const inperson = s.tags.includes('in-person');
-          const fmt = online && inperson ? 'Hybrid' : online ? 'Online' : inperson ? 'In person' : '—';
+          const fmt = online && inperson ? 'Either' : online ? 'Online' : 'In person';
           return (
             <tr
               data-study-row
@@ -51,19 +47,18 @@ const { studies, base } = Astro.props;
               </td>
               <td>
                 {hasRate ? (
-                  <span class="tbl-rate">{rateIsUpTo(s.compensation) ? '≤ ' : ''}{usd(s.effectiveHourly!)}/hr</span>
+                  <span class="tbl-rate">{rateIsUpTo(s.compensation) ? 'up to ' : ''}{usd(s.effectiveHourly!)}</span>
                 ) : s.compensation.raffleOnly ? (
-                  <span class="badge chance">Drawing</span>
+                  <span class="tbl-muted">Prize drawing</span>
                 ) : s.effectiveHourly === 0 ? (
                   <span class="tbl-muted">Unpaid</span>
                 ) : (
-                  <span class="tbl-muted">Unknown</span>
+                  <span class="tbl-muted">Not known</span>
                 )}
               </td>
-              <td class="tbl-num">{total !== null && total > 0 ? `${!scaled && s.compensation.guaranteedMin === null ? '≤ ' : ''}${usd(total)}` : '—'}</td>
-              <td class="tbl-num">{hrs !== null && hrs > 0 ? (hrs < 1 ? `${Math.round(hrs * 60)}m` : `${Math.round(hrs * 10) / 10}h`) : '—'}</td>
+              <td class="tbl-num">{total !== null && total > 0 ? `${!scaled && s.compensation.guaranteedMin === null ? 'up to ' : ''}${usd(total)}` : ''}</td>
+              <td class="tbl-num">{hrs !== null && hrs > 0 ? (hrs < 1 ? `${Math.round(hrs * 60)} min` : `${Math.round(hrs * 10) / 10} hr`) : ''}</td>
               <td>{fmt}</td>
-              <td><span class:list={['badge', `badge-${s.staleness}`]}>{s.staleness}</span></td>
             </tr>
           );
         })}

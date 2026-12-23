@@ -1,9 +1,5 @@
 ---
-/**
- * Shared search + tab + filter chrome for Campus, Research, and Studies listings.
- * Mobile collapses secondary selects behind a crisp Filters pill so scrolling
- * keeps maximum viewport space for actual cards.
- */
+/** Search box, filter row and result count shared by the Events and Paid studies pages. */
 import Icon from '@/components/Icon.astro';
 import TabBar from '@/components/TabBar.astro';
 import type { TabDef } from '@/lib/view.ts';
@@ -12,129 +8,32 @@ interface Props {
   searchId: string;
   searchLabel: string;
   searchPlaceholder: string;
-  heading: string;
-  headingId?: string;
-  eyebrow?: string;
-  shown: number;
-  total: number;
-  /** Singular noun used in the live status line: event, paper, study. */
-  noun: string;
+  /** Result line before any filter is used, such as "91 studies". */
+  summary: string;
   tabs: readonly TabDef[];
   activeTab?: string;
-  dismissedLabel?: string;
-  campusFilters?: boolean;
-  /** Noscript sentence for the tab strip. Each engine's server order is different. */
-  scriptNote?: string;
 }
 
-const {
-  searchId,
-  searchLabel,
-  searchPlaceholder,
-  heading,
-  headingId,
-  eyebrow = 'Filters',
-  shown,
-  total,
-  noun,
-  tabs,
-  activeTab = 'all',
-  dismissedLabel = 'Show dismissed',
-  campusFilters = false,
-  scriptNote,
-} = Astro.props;
-
-const plural = noun === 'study' ? 'studies' : `${noun}s`;
+const { searchId, searchLabel, searchPlaceholder, summary, tabs, activeTab = 'all' } = Astro.props;
 ---
 
 <div class="discovery-controls">
-  <div class="search-row">
-    <form class="event-search" role="search" data-search-form>
-      <label class="sr-only" for={searchId}>{searchLabel}</label>
-      <div class="search-field">
-        <span class="search-icon" aria-hidden="true"><Icon name="search" size={18} /></span>
-        <input
-          id={searchId}
-          type="search"
-          name="q"
-          placeholder={searchPlaceholder}
-          autocomplete="off"
-          data-event-search
-        />
-        <kbd class="search-kbd" aria-hidden="true">/</kbd>
-        <button class="action search-clear" type="button" data-clear-search hidden>Clear</button>
-      </div>
-    </form>
-
-    {campusFilters && (
-      <button
-        class="action filters-toggle-btn"
-        type="button"
-        data-filters-toggle
-        aria-expanded="false"
-      >
-        <Icon name="sliders" size={16} />
-        <span>Filters</span>
-      </button>
-    )}
-  </div>
-
-  <div class="filter-heading">
-    <div>
-      <p class="eyebrow">{eyebrow}</p>
-      <h2 id={headingId}>{heading}</h2>
+  <form class="event-search" role="search" data-search-form>
+    <label class="sr-only" for={searchId}>{searchLabel}</label>
+    <div class="search-field">
+      <span class="search-icon" aria-hidden="true"><Icon name="search" size={18} /></span>
+      <input id={searchId} type="search" name="q" placeholder={searchPlaceholder} autocomplete="off" data-event-search />
+      <button class="action search-clear" type="button" data-clear-search hidden>Clear</button>
     </div>
-    <p class="count-pill">
-      <strong data-count-for="visible">{shown}</strong>
-      <span>of {total}</span>
-    </p>
-  </div>
+  </form>
 
-  {tabs.length > 0 && <TabBar tabs={tabs} active={activeTab} note={scriptNote} />}
-
-  {campusFilters && (
-    <div class="campus-filter-panel" data-filters-panel>
-      <div class="campus-filter-grid">
-        <label class="field"><span class="field-label">When</span>
-          <select class="control" data-feed-filter="when">
-            <option value="all">Any date</option>
-            <option value="today">Today</option>
-            <option value="this-week">Next 7 days</option>
-          </select>
-        </label>
-        <label class="field"><span class="field-label">My events</span>
-          <select class="control" data-feed-filter="personal">
-            <option value="all">All events</option>
-            <option value="for-you">For you</option>
-            <option value="interested">Interested</option>
-            <option value="going">Going</option>
-          </select>
-        </label>
-        <label class="field"><span class="field-label">Preferences</span>
-          <select class="control" data-feed-filter="extra">
-            <option value="all">Any event</option>
-            <option value="free">Food provided</option>
-            <option value="online">Online option</option>
-            <option value="deadlines">Has a deadline</option>
-          </select>
-        </label>
-      </div>
-    </div>
-  )}
-
+  {tabs.length > 0 && <TabBar tabs={tabs} active={activeTab} />}
   <slot />
 
   <div class="filter-utility">
-    <p data-search-summary data-search-noun={noun} role="status" aria-live="polite">
-      {shown} {shown === 1 ? noun : plural} shown.
-    </p>
+    <p data-search-summary role="status" aria-live="polite">{summary}</p>
     <div class="utility-buttons">
-      <button class="text-button" type="button" data-show-dismissed aria-pressed="false">
-        {dismissedLabel}
-      </button>
-      {noun !== 'study' && (
-        <button class="text-button" type="button" data-reset-filters>Reset filters</button>
-      )}
+      <button class="text-button" type="button" data-show-dismissed hidden>Show hidden</button>
     </div>
   </div>
 </div>

@@ -319,11 +319,11 @@ export function classify(input: ClassifyInput): CampusCategory {
 
 /** Category labels, used for tab headings and chips. */
 export const CATEGORY_LABELS: Record<CampusCategory, string> = {
-  companies: 'Companies',
+  companies: 'Careers',
   sports: 'Sports',
   clubs: 'Clubs',
-  research: 'Research Events',
+  research: 'Research',
   academic: 'Campus',
-  deadline: 'Deadlines',
-  community: 'B/CS',
+  deadline: 'Deadline',
+  community: 'Community',
 };

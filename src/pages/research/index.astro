@@ -1,28 +1,6 @@
 ---
-/**
- * Research has been retired from Radar's UI to keep the site focused on
- * time-sensitive events, Aggie games, Bryan happenings, and paid studies.
- * Redirect cleanly to the main events feed.
- */
-import Base from '@/layouts/Base.astro';
-import { url } from '@/lib/view.ts';
-
-const base = import.meta.env.BASE_URL.replace(/\/*$/, '/');
-const home = url(base, '');
+/** Old address. */
+import Moved from '@/components/Moved.astro';
 ---
 
-<Base
-  title="Redirecting - Radar"
-  description="Radar now focuses on time-sensitive events, Aggie games, Bryan happenings, and paid studies."
-  current="home"
->
-  <meta http-equiv="refresh" content={`0;url=${home}`} />
-  <section class="standfirst" style="margin-top:2rem;text-align:center;">
-    <h1>Radar is now events &amp; studies only.</h1>
-    <p class="lede" style="margin-inline:auto;">Taking you back to the live events feed.</p>
-    <a class="action action-primary" href={home}>Go to Radar</a>
-  </section>
-  <script is:inline define:vars={{ home }}>
-    location.replace(home);
-  </script>
-</Base>
+<Moved to="research/digests/" />

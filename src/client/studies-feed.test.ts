@@ -13,7 +13,7 @@ beforeEach(() => {
   history.replaceState({}, '', '/radar/studies/');
   document.body.innerHTML = `
     <input id="f-q"><button data-clear-search hidden>Clear</button>
-    <button data-tab="all">All</button><button data-tab="ranked">Known rate</button><button data-tab="saved">Saved</button>
+    <button data-tab="all">All</button><button data-tab="saved">Saved</button>
     <select id="f-format"><option value="any">Any</option><option value="online">Online</option><option value="inperson">In person</option></select>
     <form id="filters"><details data-study-filters><summary>Filters <span data-active-study-filters></span></summary>
       <select id="f-rate"><option value="0">Any</option><option value="20">20</option></select>
@@ -38,8 +38,8 @@ describe('study discovery', () => {
     expect(visible()).toEqual(['a', 'c']);
     change('f-rate', '20');
     expect(visible()).toEqual(['a']);
-    expect(document.querySelector('[data-active-study-filters]')?.textContent).toContain('1 active');
-    expect(document.querySelector('#unknown-note')?.textContent).toContain('1 study is hidden');
+    expect(document.querySelector('[data-active-study-filters]')?.textContent).toContain('1 on');
+    expect(document.querySelector('#unknown-note')?.textContent).toContain('1 more study leaves out');
     expect(document.querySelector<HTMLDetailsElement>('[data-study-filters]')?.open).toBe(true);
     expect(new URL(window.location.href).searchParams.get('rate')).toBe('20');
     const advanced = document.querySelector<HTMLDetailsElement>('[data-study-filters]')!;
@@ -82,8 +82,8 @@ describe('study discovery', () => {
     history.replaceState({}, '', '/radar/studies/?tab=online');
     await import('./studies-feed.ts');
     expect(visible()).toEqual(['a', 'c']);
-    document.querySelector<HTMLButtonElement>('[data-tab="ranked"]')!.click();
-    expect(visible()).toEqual(['a']);
+    document.querySelector<HTMLButtonElement>('[data-tab="all"]')!.click();
+    expect(visible()).toEqual(['a', 'c']);
     expect((document.getElementById('f-format') as HTMLSelectElement).value).toBe('online');
   });
 });

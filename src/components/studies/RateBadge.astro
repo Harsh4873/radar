@@ -49,8 +49,8 @@ function pick(): Variant {
     const amount = usd(rate);
     return {
       className: `rate-${rateBucket(rate)}`,
-      value: upTo ? `up to ${amount}` : amount,
-      unit: 'per hour',
+      value: upTo ? `Up to ${amount}` : amount,
+      unit: 'an hour',
       label: upTo
         ? `Up to ${amount} per hour. The listing states a ceiling or a rising rate, not one firm hourly amount.`
         : `Effective pay ${amount} per hour of participant time.`,
@@ -71,8 +71,8 @@ function pick(): Variant {
   if (comp.raffleOnly) {
     return {
       className: 'rate-chance',
-      value: 'Drawing',
-      unit: 'entry only',
+      value: 'Prize drawing',
+      unit: 'no set pay',
       label: 'Compensation is an entry into a prize drawing. There is no guaranteed payment.',
     };
   }
@@ -83,8 +83,8 @@ function pick(): Variant {
     const capped = comp.guaranteedMin === null;
     return {
       className: 'rate-unknown',
-      value: capped ? `up to ${total}` : total,
-      unit: 'total, rate unknown',
+      value: capped ? `Up to ${total}` : total,
+      unit: 'in total',
       label: `${capped ? 'Up to ' : ''}${total} total. The time commitment is unknown, so an hourly rate cannot be calculated.`,
     };
   }
@@ -92,8 +92,8 @@ function pick(): Variant {
   // 5. Nothing usable.
   return {
     className: 'rate-unknown',
-    value: 'Pay',
-    unit: 'unclear',
+    value: 'Ask about pay',
+    unit: null,
     label: 'The compensation for this study could not be determined from the listing.',
   };
 }

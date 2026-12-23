@@ -1,28 +1,18 @@
 ---
-/**
- * Radar 2.0 Shell:
- *   - Desktop: header with the section links
- *   - Phone: 52px top bar + fixed bottom tab bar
- *   - Light theme by default, with a dark mode toggle
- *   - Global Quick-Jump palette (Cmd/Ctrl+K) + slide-over Inspector Drawer
- */
-import '@/styles/global.css';
-import '@/styles/discovery.css';
+/** Page shell: header, tab bar on phones, and the footer. */
+import '@/styles/radar.css';
 import Icon from '@/components/Icon.astro';
-import QuickDrawer from '@/components/QuickDrawer.astro';
-import VaultControl from '@/components/VaultControl.astro';
 import { url } from '@/lib/view.ts';
 
 interface Props {
   title: string;
   description: string;
-  engine?: 'research' | 'campus' | 'studies' | null;
   fetchedAt?: string | undefined;
   current?: string | undefined;
   layout?: 'default' | 'wide';
 }
 
-const { title, description, engine = null, fetchedAt, current, layout = 'default' } = Astro.props;
+const { title, description, fetchedAt, current, layout = 'default' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/*$/, '/');
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://harsh.bet').href;
 
@@ -38,47 +28,14 @@ const fetchedLabel =
       });
 
 const nav = [
-  { id: 'home', label: 'Now', href: url(base, ''), icon: 'radar' as const },
-  { id: 'campus', label: 'Campus', href: url(base, 'campus/'), icon: 'campus' as const },
-  { id: 'studies', label: 'Studies', href: url(base, 'studies/'), icon: 'studies' as const },
-  { id: 'digests', label: 'Digests', href: url(base, 'research/digests/'), icon: 'book' as const },
-];
-
-const campusLinks = [
-  { label: 'All events', path: 'campus/' },
-  { label: 'Games', path: 'campus/sports/' },
-  { label: 'Careers', path: 'campus/companies/' },
-  { label: 'Clubs', path: 'campus/clubs/' },
-  { label: 'Sources', path: 'campus/sources/' },
-];
-const studiesLinks = [
-  { label: 'Live listings', path: 'studies/' },
-  { label: 'About', path: 'studies/about/' },
-];
-
-const subNav =
-  engine === 'campus'
-    ? { label: 'Explore campus', links: campusLinks }
-    : engine === 'studies'
-      ? { label: 'Explore studies', links: studiesLinks }
-      : null;
-
-const pathname = Astro.url.pathname.replace(/\/?$/, '/');
-const paletteLinks = [
-  { label: 'Now (Home)', desc: 'Time-sensitive events, games, Bryan happenings & studies', path: '' },
-  { label: 'Campus Calendar', desc: 'Full agenda, campus map, and swipe deck', path: 'campus/' },
-  { label: 'Games & 12th Man', desc: 'Aggie Athletics matchups and home games', path: 'campus/sports/' },
-  { label: 'Careers & Companies', desc: 'Employer visits and career fairs', path: 'campus/companies/' },
-  { label: 'Clubs & Socials', desc: 'Student orgs and campus life', path: 'campus/clubs/' },
-  { label: 'Paid Studies', desc: 'Studies ranked by guaranteed $/hr', path: 'studies/' },
-  { label: 'Weekly Digests', desc: 'Saved weekly paper & campus digests', path: 'research/digests/' },
-  { label: 'Saved', desc: 'Your saved events, studies, and filters', path: 'profile/' },
-  { label: 'Sources', desc: 'What feeds Radar reads automatically', path: 'campus/sources/' },
+  { id: 'home', label: 'This week', href: url(base, ''), icon: 'radar' as const },
+  { id: 'campus', label: 'Events', href: url(base, 'campus/'), icon: 'campus' as const },
+  { id: 'studies', label: 'Paid studies', href: url(base, 'studies/'), icon: 'studies' as const },
 ];
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light" data-engine={engine ?? 'home'}>
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -86,6 +43,7 @@ const paletteLinks = [
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url(base, 'favicon.svg')} type="image/svg+xml" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -109,16 +67,13 @@ const paletteLinks = [
             <Icon name="radar" size={18} />
           </span>
           <span class="brand-wordmark">Radar</span>
-          {engine === 'research' && <span class="engine engine-research">research</span>}
-          {engine === 'campus' && <span class="engine engine-campus">campus</span>}
-          {engine === 'studies' && <span class="engine engine-studies">studies</span>}
         </a>
 
         <nav class="primary-nav" aria-label="Radar sections">
           {nav.map((entry) => (
             <a
               href={entry.href}
-              class:list={['nav-pill', `nav-tone-${entry.id}`]}
+              class="nav-pill"
               aria-current={entry.id === current ? 'page' : undefined}
             >
               <Icon name={entry.icon} size={15} />
@@ -128,48 +83,24 @@ const paletteLinks = [
         </nav>
 
         <div class="header-actions">
-          <button
-            class="icon-pill quick-jump-btn"
-            type="button"
-            data-palette-open
-            aria-label="Quick jump and search"
-            title="Quick jump (⌘K)"
-          >
-            <Icon name="search" size={15} />
-            <span class="quick-jump-label">Search</span>
-            <kbd class="kbd-hint" aria-hidden="true">⌘K</kbd>
-          </button>
-
           <a
             href={url(base, 'profile/')}
             class:list={['icon-pill profile-pill', current === 'profile' && 'is-active']}
             aria-current={current === 'profile' ? 'page' : undefined}
-            aria-label="Your Radar profile"
+            aria-label="Saved"
           >
             <Icon name="bookmark" size={15} />
             <span class="profile-pill-label">Saved</span>
-            <span class="nav-count" data-live-count="nav-total" hidden>0</span>
+            <span class="nav-count" data-saved-count hidden>0</span>
           </a>
 
-          <button class="icon-pill theme-btn" type="button" data-theme-toggle aria-label="Toggle dark mode">
+          <button class="icon-pill theme-btn" type="button" data-theme-toggle aria-label="Switch to dark mode">
             <span class="theme-icon-sun"><Icon name="sun" size={16} /></span>
             <span class="theme-icon-moon"><Icon name="moon" size={16} /></span>
           </button>
         </div>
       </div>
 
-      {subNav !== null && (
-        <nav class="subnav-pills" aria-label={subNav.label}>
-          {subNav.links.map((entry) => (
-            <a
-              href={url(base, entry.path)}
-              aria-current={pathname === url(base, entry.path) ? 'page' : undefined}
-            >
-              {entry.label}
-            </a>
-          ))}
-        </nav>
-      )}
     </header>
 
     <div class="content-frame">
@@ -179,40 +110,19 @@ const paletteLinks = [
         </div>
       </main>
 
-      <details class="sync-settings wrap wrap-wide">
-        <summary>Private sync &amp; owner vault</summary>
-        <VaultControl />
-      </details>
-
       <footer class="site-footer">
         <div class="wrap wrap-wide footer-grid">
-          <div class="footer-brand">
-            <div class="footer-logo">
-              <span class="brand-glyph brand-glyph-sm" aria-hidden="true"><Icon name="radar" size={14} /></span>
-              <strong>Radar</strong>
-            </div>
-            <span>Campus events, Aggie games, Bryan events and paid studies.</span>
-          </div>
-          <div class="footer-copy">
-            <p class="footer-engines">
-              <a href={url(base, '')}>Now</a>
-              <a href={url(base, 'campus/')}>Campus</a>
-              <a href={url(base, 'studies/')}>Studies</a>
-              <a href={url(base, 'research/digests/')}>Digests</a>
-              <a href={url(base, 'campus/sources/')}>Sources</a>
-              <a href={url(base, 'profile/')}>Saved</a>
-            </p>
-            <p>
-              Data comes from public campus, 12thman.com, Destination Bryan, weather and paid-study feeds.
-              Saved items stay in your browser.
-            </p>
-          </div>
-          {fetchedLabel !== null && (
-            <p class="footer-freshness">
-              <span class="fresh-dot" aria-hidden="true"></span>
-              <span>{fetchedLabel} CT</span>
-            </p>
-          )}
+          <p class="footer-about">
+            Radar lists public events and paid studies around Texas A&amp;M and Bryan. The university
+            doesn’t run it, so check the official page before you go.
+          </p>
+          <p class="footer-links">
+            <a href={url(base, 'documentation/')}>Help</a>
+            <a href={url(base, 'campus/sources/')}>Where listings come from</a>
+            <a href={url(base, 'research/digests/')}>TB and evolution papers</a>
+            <a href="https://harsh.bet/">Other apps</a>
+          </p>
+          {fetchedLabel !== null && <p class="footer-freshness">Last checked {fetchedLabel}</p>}
         </div>
       </footer>
     </div>
@@ -238,45 +148,6 @@ const paletteLinks = [
         <span>Saved</span>
       </a>
     </nav>
-
-    <dialog id="radar-palette" class="palette-dialog" data-base={base} aria-label="Quick jump">
-      <div class="palette-head">
-        <Icon name="search" size={18} />
-        <input type="search" data-palette-input placeholder="Jump anywhere or search Radar…" autocomplete="off" />
-        <button class="icon-circle" type="button" data-palette-close aria-label="Close">
-          <Icon name="x" size={18} />
-        </button>
-      </div>
-      <div class="palette-body">
-        <p class="palette-group-label">Search directly</p>
-        <div class="palette-search-row">
-          <a href={url(base, 'campus/')} data-palette-search="campus/" class="palette-chip">
-            <Icon name="campus" size={14} />
-            <span>Campus: <strong data-palette-query-text>all listings</strong></span>
-          </a>
-          <a href={url(base, 'studies/')} data-palette-search="studies/" class="palette-chip">
-            <Icon name="studies" size={14} />
-            <span>Studies: <strong data-palette-query-text>all listings</strong></span>
-          </a>
-        </div>
-        <p class="palette-group-label">Go to</p>
-        <div class="palette-list">
-          {paletteLinks.map((link) => (
-            <a
-              href={url(base, link.path)}
-              class="palette-item"
-              data-palette-item
-              data-search={`${link.label} ${link.desc}`.toLowerCase()}
-            >
-              <strong>{link.label}</strong>
-              <span>{link.desc}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-    </dialog>
-
-    <QuickDrawer />
 
     <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top">
       <Icon name="arrow-up" size={18} />

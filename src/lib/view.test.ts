@@ -2,18 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { mapEvent } from '@/campus/sources/tamu-calendar.ts';
 import { normalizeItem } from '@/core/normalize.ts';
 import {
-  CAMPUS_TABS,
-  ENDED_AGENDA_SUFFIX,
-  IN_PROGRESS_AGENDA_SUFFIX,
-  STUDIES_TABS,
   agendaDayContext,
   byCampusDate,
+  CAMPUS_TABS,
   campusAgendaGroup,
   campusDayKey,
   compareCampusAgenda,
+  ENDED_AGENDA_SUFFIX,
+  eventOverAt,
+  eventTime,
+  eventWhen,
   formatCampusWhen,
   formatRange,
   googleCalendarDates,
+  IN_PROGRESS_AGENDA_SUFFIX,
+  STUDIES_TABS,
   tabsFor,
 } from '@/lib/view.ts';
 import type { RadarItem } from '@/types.ts';
@@ -41,8 +44,24 @@ describe('campus agenda view', () => {
 
   it('exposes studies listing tabs that match the campus filter chrome', () => {
     expect(STUDIES_TABS.map((tab) => tab.id)).toEqual([
-      'all', 'ranked', 'online', 'inperson', 'saved',
+      'all', 'online', 'inperson', 'saved',
     ]);
+  });
+
+  it('lists the time only when the source gives one', () => {
+    const now = '2026-10-12T17:00:00.000Z';
+    const game = event('game', 'Baseball vs. SFA', '2026-10-20T05:00:00.000Z');
+    expect(eventTime(game, now).start).toBe('Time TBA');
+    const trivia = event('trivia', 'Trivia night', '2026-10-12T05:00:00.000Z');
+    trivia.campus!.isAllDay = true;
+    trivia.sources = [{ ...trivia.sources[0]!, source: 'destination-bryan' }];
+    expect(eventTime(trivia, now).start).toBe('Check time');
+    expect(eventWhen(trivia, now)).toBe('Mon, Oct 12, see the official page for the time');
+    // With no time to go by, it stays listed until the day is over.
+    expect(Date.parse(eventOverAt(trivia))).toBeGreaterThan(Date.parse('2026-10-13T04:00:00.000Z'));
+    const talk = event('talk', 'Talk', '2026-10-12T18:00:00.000Z');
+    expect(eventTime(talk, now).start).toBe('1:00 PM');
+    expect(eventOverAt(talk)).toBe('2026-10-12T21:00:00.000Z');
   });
 
   it('sorts campus events strictly by start time before relevance', () => {
@@ -128,19 +147,21 @@ describe('campus agenda view', () => {
   it('shows all-day listings without a midnight clock', () => {
     const now = '2026-10-12T16:00:00.000Z';
     const single = formatCampusWhen('2026-10-12T05:00:00.000Z', null, true, now);
-    expect(single).toBe('Oct 12, 2026 · All day');
+    expect(single).toBe('Mon, Oct 12, all day');
     expect(single).not.toMatch(/AM|PM|ago/);
 
     const season = formatCampusWhen('2026-10-12T05:00:00.000Z', '2026-11-01T04:59:59.000Z', true, now);
-    expect(season).toBe('Through Oct 31, 2026');
+    expect(season).toBe('Through Sat, Oct 31');
     expect(season).not.toMatch(/AM|PM|ago/);
 
     const upcoming = formatCampusWhen('2026-11-01T05:00:00.000Z', '2026-11-08T04:59:59.000Z', true, now);
-    expect(upcoming).toBe('Nov 1, 2026 – Nov 7, 2026');
+    expect(upcoming).toBe('Sun, Nov 1 to Sat, Nov 7');
 
     const talk = formatCampusWhen('2026-10-12T18:00:00.000Z', '2026-10-12T21:00:00.000Z', false, now);
-    expect(talk).toContain('1:00 PM');
-    expect(talk).toContain('4:00 PM');
+    expect(talk).toBe('Mon, Oct 12, 1:00 PM to 4:00 PM');
+
+    // Midnight is how the athletics calendar writes a game with no time yet.
+    expect(formatCampusWhen('2027-03-02T06:00:00.000Z', '2027-03-02T08:30:00.000Z', false, now)).toBe('Tue, Mar 2, time not announced yet');
 
     // Same civil day with a clock on both ends. Series count must not bring the clock back.
     const sameDaySeries = formatCampusWhen(
@@ -150,7 +171,7 @@ describe('campus agenda view', () => {
       now,
       2,
     );
-    expect(sameDaySeries).toBe('Oct 12, 2026 · All day');
+    expect(sameDaySeries).toBe('Mon, Oct 12, all day');
     const ongoingSeries = formatCampusWhen(
       '2026-10-12T05:00:00.000Z',
       '2026-11-01T04:59:59.000Z',
@@ -158,7 +179,7 @@ describe('campus agenda view', () => {
       now,
       3,
     );
-    expect(ongoingSeries).toBe('Through Oct 31, 2026');
+    expect(ongoingSeries).toBe('Through Sat, Oct 31');
   });
 
   it('sends all-day events to calendar as all-day holds', () => {

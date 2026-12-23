@@ -23,7 +23,34 @@ import snapshotJson from '@/data/radar.json';
 import studiesJson from '@/data/studies.json';
 import studiesTaxonomiesJson from '@/data/studies-taxonomies.json';
 
-export const snapshot = snapshotJson as unknown as RadarSnapshot;
+const loaded = snapshotJson as unknown as RadarSnapshot;
+
+/**
+ * Small clean-ups for reading: Markdown stars in calendar titles, places joined
+ * with dots, and "Aggie Baseball: vs. SFA" as "Baseball vs. SFA".
+ */
+function tidyEvents(items: RadarItem[]): RadarItem[] {
+  return items.map((item) => ({
+    ...item,
+    title: item.title.replace(/\*+/g, '').replace(/^Aggie (.+?): (vs\.|at) /, '$1 $2 ').trim(),
+    ...(item.campus === undefined
+      ? {}
+      : { campus: { ...item.campus, location: item.campus.location?.replace(/ · /g, ', ') ?? null } }),
+  }));
+}
+
+/** Some journal names arrive with their ampersand still encoded. */
+function tidyPapers(items: RadarItem[]): RadarItem[] {
+  return items.map((item) => (item.research?.journal?.includes('&amp;')
+    ? { ...item, research: { ...item.research, journal: item.research.journal.replace(/&amp;/g, '&') } }
+    : item));
+}
+
+export const snapshot: RadarSnapshot = {
+  ...loaded,
+  research: { ...loaded.research, items: tidyPapers(loaded.research.items) },
+  campus: { ...loaded.campus, items: tidyEvents(loaded.campus.items) },
+};
 
 export const research = snapshot.research;
 export const campus = snapshot.campus;

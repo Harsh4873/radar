@@ -56,7 +56,7 @@ const sectionRanked = $<HTMLElement>('section-ranked');
 const sectionUnrated = $<HTMLElement>('section-unrated');
 const expiredBlock = $<HTMLDetailsElement>('expired-block');
 const dismissedToggle = document.querySelector<HTMLElement>('[data-show-dismissed]');
-const TAB_IDS = new Set(['all', 'ranked', 'online', 'inperson', 'saved']);
+const TAB_IDS = new Set(['all', 'online', 'inperson', 'saved']);
 let studyTab = 'all';
 let showDismissed = false;
 
@@ -84,8 +84,16 @@ function paintPersonalState(state: StudiesPersonalState): void {
     card.classList.toggle('is-dismissed', dismissed);
     card.querySelector<HTMLElement>('[data-study-action="save"]')
       ?.setAttribute('aria-pressed', saved ? 'true' : 'false');
-    card.querySelector<HTMLElement>('[data-study-action="dismiss"]')
-      ?.setAttribute('aria-pressed', dismissed ? 'true' : 'false');
+    const hide = card.querySelector<HTMLElement>('[data-study-action="dismiss"]');
+    if (hide !== null) {
+      hide.setAttribute('aria-pressed', dismissed ? 'true' : 'false');
+      hide.textContent = dismissed ? 'Unhide' : 'Hide';
+    }
+  }
+  if (dismissedToggle !== null) {
+    const hidden = liveCards.filter((card) => state.dismissed.includes(card.dataset.id ?? '')).length;
+    dismissedToggle.hidden = hidden === 0 && !showDismissed;
+    dismissedToggle.textContent = showDismissed ? 'Stop showing hidden studies' : `Show hidden studies (${hidden})`;
   }
 }
 
@@ -160,7 +168,7 @@ function applyProfile(profile: UserProfile | null): void {
       // every card would train the eye to ignore the message.
       if (status === 'ineligible') {
         target.className = 'verdict verdict-ineligible';
-        target.textContent = `Probably not eligible: ${reason}`;
+        target.textContent = `You probably can’t join: ${reason}`;
         target.hidden = false;
       } else {
         target.hidden = true;
@@ -175,8 +183,8 @@ function applyProfile(profile: UserProfile | null): void {
   }
   if (eligibleHint !== null) {
     eligibleHint.textContent = profileAnswered
-      ? 'Based on the screening profile saved in this browser. Studies that cannot be checked stay visible.'
-      : 'Answer the screening questions on the Profile tab first. They stay local unless you sign in to the private owner vault.';
+      ? 'Uses your answers on the Saved page. Studies that can’t be checked stay in the list.'
+      : 'Answer the questions on the Saved page first.';
   }
   apply();
 }
@@ -193,7 +201,6 @@ function matches(card: HTMLElement, words: string[], count: boolean): boolean {
   const haystack = card.dataset.search ?? '';
   for (const w of words) if (!haystack.includes(w)) return false;
 
-  if (studyTab === 'ranked' && card.dataset.rate === '') return false;
   if (formatSel?.value === 'online' && card.dataset.online !== '1') return false;
   if (formatSel?.value === 'inperson' && card.dataset.inperson !== '1') return false;
   if (studyTab === 'saved' && !personalState.saved.includes(card.dataset.id ?? '')) return false;
@@ -276,8 +283,8 @@ function apply(): void {
   document.querySelector('[data-clear-search]')?.toggleAttribute('hidden', query.length === 0);
   for (const status of document.querySelectorAll<HTMLElement>('[data-search-summary]')) {
     status.textContent = query.length > 0
-      ? `${visibleLive} ${noun} match “${query}”.`
-      : `${visibleLive} ${noun} shown.`;
+      ? `${visibleLive} ${noun} for “${query}”`
+      : `${visibleLive} ${noun}`;
   }
   if (summary !== null) summary.textContent = `${visibleLive} shown`;
   const activeFilters = [
@@ -286,7 +293,7 @@ function apply(): void {
     selectedTags.size > 0, eligibleBox?.checked === true,
   ].filter(Boolean).length;
   const filterCount = document.querySelector<HTMLElement>('[data-active-study-filters]');
-  if (filterCount !== null) filterCount.textContent = activeFilters > 0 ? `(${activeFilters} active)` : '';
+  if (filterCount !== null) filterCount.textContent = activeFilters > 0 ? `(${activeFilters} on)` : '';
   const advanced = document.querySelector<HTMLDetailsElement>('[data-study-filters]');
   // Open when a pay, time, or study-type filter turns on. Later updates
   // (search, save, tab) must not pop the disclosure back open.
@@ -300,9 +307,8 @@ function apply(): void {
     if (hiddenForUnknown > 0) {
       unknownNote.hidden = false;
       unknownNote.textContent =
-        `${hiddenForUnknown} ${hiddenForUnknown === 1 ? 'study is' : 'studies are'} hidden ` +
-        'only because the listing never stated a figure the pay or time filter could check. ' +
-        'They are not necessarily bad deals. Clear those filters to see them.';
+        `${hiddenForUnknown} more ${hiddenForUnknown === 1 ? 'study leaves' : 'studies leave'} out the pay or the time, ` +
+        'so these filters can’t check them. Clear the filters to see them.';
     } else {
       unknownNote.hidden = true;
     }
@@ -313,8 +319,8 @@ function apply(): void {
     if (label !== null) {
       label.textContent =
         visibleDead === deadCards.length
-          ? `Show ${deadCards.length} expired postings`
-          : `Show ${visibleDead} of ${deadCards.length} expired postings (filtered)`;
+          ? `Past studies (${deadCards.length})`
+          : `Past studies (${visibleDead} of ${deadCards.length})`;
     }
     expiredBlock.hidden = deadCards.length === 0;
   }
@@ -530,14 +536,14 @@ document.getElementById('results')?.addEventListener('click', (event) => {
   document.dispatchEvent(new CustomEvent('radar:state-changed'));
   if (isDismiss) {
     const dismissed = personalState.dismissed.includes(id);
-    showToast(dismissed ? 'Study dismissed' : 'Study restored', {
+    showToast(dismissed ? 'Hidden' : 'Back in the list', {
       onUndo: () => {
         personalState = toggleStudyDismissed(id);
         document.dispatchEvent(new CustomEvent('radar:state-changed'));
       },
     });
   } else {
-    showToast(personalState.saved.includes(id) ? 'Study saved' : 'Removed from saved');
+    showToast(personalState.saved.includes(id) ? 'Saved' : 'Removed from Saved');
   }
 });
 

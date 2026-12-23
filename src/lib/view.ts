@@ -149,11 +149,17 @@ export function campusAgendaGroup(item: RadarItem, now: string): {
   return { key: campusDayKey(startsAt), startsAt, inProgress: false, ended: false };
 }
 
+/** Within a day: events with a set time, then all-day ones, then ones with no time listed. */
+export function timeRank(item: RadarItem): number {
+  if (timeIsMissing(item)) return 2;
+  return item.campus?.isAllDay === true ? 1 : 0;
+}
+
 export function compareCampusAgenda(a: RadarItem, b: RadarItem, now: string): number {
   const aGroup = campusAgendaGroup(a, now);
   const bGroup = campusAgendaGroup(b, now);
   if (aGroup.key !== bGroup.key) return aGroup.key.localeCompare(bGroup.key);
-  return byCampusDate(a, b);
+  return timeRank(a) - timeRank(b) || byCampusDate(a, b);
 }
 
 /**
@@ -178,42 +184,101 @@ export function formatRange(startIso: string | null, endIso: string | null): str
   return `${formatDate(startIso)} – ${formatDate(endIso)}`;
 }
 
+/** "Tue, Dec 29", with the year only when it could be mistaken for a nearer date. */
+function formatDay(iso: string, now: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'Date not announced';
+  const daysAway = Math.abs(date.getTime() - Date.parse(now)) / 86_400_000;
+  return date.toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    ...(daysAway < 270 ? {} : { year: 'numeric' as const }),
+    timeZone: TZ,
+  });
+}
+
+/** Sources write midnight when a start time hasn't been announced. */
+export function startTimeUnknown(startsAt: string | null, isAllDay: boolean): boolean {
+  if (startsAt === null || isAllDay) return false;
+  return formatTime(startsAt) === '12:00 AM';
+}
+
 /**
- * When line for a campus card or event page.
+ * When line for a campus card or event page, such as "Tue, Dec 29, 7:00 PM to 9:30 PM".
  *
- * All-day listings (including in-season intramurals pinned to midnight so the
- * agenda can group them) must not show a clock or "hours ago". That instant
- * is a bucket, not a start time.
+ * It never says "in 3 hours": pages are built twice a day, so a relative time
+ * would be wrong for most visitors.
  */
 export function formatCampusWhen(
   startsAt: string | null,
   endsAt: string | null,
   isAllDay: boolean,
   now: string,
-  seriesCount = 1,
+  _seriesCount = 1,
 ): string {
-  if (startsAt === null) return 'Open listing';
-  // Series collapse used to run first. An all-day series then went through
-  // formatRange, which prints a clock whenever the civil dates match.
-  if (isAllDay) {
-    const startDay = civilDate(startsAt);
-    const endDay = endsAt === null ? null : civilDate(endsAt);
-    if (endDay !== null && startDay !== null && endDay !== startDay && endsAt !== null) {
-      // Ongoing seasons are pinned to midnight today so the agenda can group
-      // them. That pin is not a start time, so the line names the end only.
-      const days = calendarDaysUntil(startsAt, now);
-      if (days !== null && days <= 0) return `Through ${formatDate(endsAt)}`;
-      return `${formatDate(startsAt)} – ${formatDate(endsAt)}`;
-    }
-    return `${formatDate(startsAt)} · All day`;
+  if (startsAt === null) return 'No fixed date';
+  const startDay = civilDate(startsAt);
+  const endDay = endsAt === null ? null : civilDate(endsAt);
+  if (endsAt !== null && startDay !== null && endDay !== null && endDay !== startDay) {
+    // Seasons that already started are pinned to today, so only the end means anything.
+    const days = calendarDaysUntil(startsAt, now);
+    if (isAllDay && days !== null && days <= 0) return `Through ${formatDay(endsAt, now)}`;
+    return `${formatDay(startsAt, now)} to ${formatDay(endsAt, now)}`;
   }
-  if (seriesCount > 1) return formatRange(startsAt, endsAt);
-  const spansDays = endsAt !== null && civilDate(startsAt) !== civilDate(endsAt);
-  if (spansDays) return `${formatRange(startsAt, endsAt)} · ${relative(startsAt, now)}`;
-  if (endsAt !== null && formatTime(startsAt) !== formatTime(endsAt)) {
-    return `${formatDateTime(startsAt)} – ${formatTime(endsAt)} · ${relative(startsAt, now)}`;
+  const day = formatDay(startsAt, now);
+  if (isAllDay) return `${day}, all day`;
+  if (startTimeUnknown(startsAt, isAllDay)) return `${day}, time not announced yet`;
+  const start = formatTime(startsAt);
+  const end = endsAt === null ? start : formatTime(endsAt);
+  return start === end ? `${day}, ${start}` : `${day}, ${start} to ${end}`;
+}
+
+/** Destination Bryan and some game listings give a date but no start time. */
+export function timeIsMissing(item: RadarItem): boolean {
+  const campus = item.campus;
+  if (campus === undefined || campus.startsAt === null) return false;
+  if (campus.isAllDay) return item.sources.every((source) => source.source === 'destination-bryan');
+  return startTimeUnknown(campus.startsAt, false);
+}
+
+/** Full date and time for one event, for its page, the map and the swipe view. */
+export function eventWhen(item: RadarItem, now: string): string {
+  const campus = item.campus;
+  if (campus === undefined) return '';
+  if (campus.isAllDay && campus.startsAt !== null && timeIsMissing(item)) {
+    return `${formatDay(campus.startsAt, now)}, see the official page for the time`;
   }
-  return `${formatDateTime(startsAt)} · ${relative(startsAt, now)}`;
+  return formatCampusWhen(campus.startsAt, campus.endsAt, campus.isAllDay, now, campus.seriesCount);
+}
+
+/** Just the time, for lists that already show the date. */
+export function eventTime(item: RadarItem, now: string): { start: string; end: string } {
+  const campus = item.campus;
+  if (campus === undefined || campus.startsAt === null) return { start: 'Any time', end: '' };
+  const lastDay = campus.endsAt === null ? null : civilDate(campus.endsAt);
+  if (campus.endsAt !== null && lastDay !== null && lastDay !== civilDate(campus.startsAt)) {
+    return { start: campus.isAllDay ? 'All day' : formatTime(campus.startsAt), end: `until ${formatDay(campus.endsAt, now)}` };
+  }
+  if (timeIsMissing(item)) return { start: campus.isAllDay ? 'Check time' : 'Time TBA', end: '' };
+  if (campus.isAllDay) return { start: 'All day', end: '' };
+  const start = formatTime(campus.startsAt);
+  const end = campus.endsAt === null ? start : formatTime(campus.endsAt);
+  return { start, end: end === start ? '' : `to ${end}` };
+}
+
+/** When an event is over, so finished ones can be hidden between updates. */
+export function eventOverAt(item: RadarItem): string {
+  const campus = item.campus;
+  if (campus === undefined || campus.startsAt === null) return '';
+  const last = campus.endsAt ?? campus.startsAt;
+  // No usable end time: keep it listed until that day is over (6 AM UTC is midnight or 1 AM here).
+  if (campus.isAllDay || timeIsMissing(item)) {
+    const day = civilDate(last);
+    return day === null ? '' : new Date(Date.parse(`${day}T06:00:00Z`) + 86_400_000).toISOString();
+  }
+  if (campus.endsAt !== null && campus.endsAt !== campus.startsAt) return campus.endsAt;
+  return new Date(Date.parse(campus.startsAt) + 3 * 3_600_000).toISOString();
 }
 
 /** Google Calendar `dates` value. All-day holds use exclusive civil end dates. */
@@ -278,30 +343,29 @@ export const RESEARCH_TABS: readonly TabDef[] = [
 
 export const STUDIES_TABS: readonly TabDef[] = [
   { id: 'all', label: 'All', hint: 'Every live posting in the current snapshot' },
-  { id: 'ranked', label: 'Ranked', hint: 'Guaranteed $/hour could be calculated' },
   { id: 'online', label: 'Online', hint: 'Studies that can be done remotely' },
   { id: 'inperson', label: 'In person', hint: 'Studies that require a campus visit' },
-  { id: 'saved', label: 'Saved', hint: 'Listings you kept on your Radar profile' },
+  { id: 'saved', label: 'Saved', hint: 'Studies you saved' },
 ];
 
 export const CAMPUS_TABS: readonly TabDef[] = [
-  { id: 'all', label: 'All', hint: 'Every upcoming listing in chronological order' },
-  { id: 'for-you', label: 'For you', hint: 'Top matches plus events matching your Radar profile' },
+  { id: 'all', label: 'All', hint: 'Every upcoming event by date' },
+  { id: 'for-you', label: 'For you', hint: 'Events that match what you picked on the Saved page' },
   { id: 'today', label: 'Today', hint: 'Events happening today' },
   { id: 'this-week', label: 'Next 7 days', hint: 'Events happening in the next seven calendar days' },
-  { id: '12th-man', label: '12th Man & Games', hint: 'Aggie home games eligible for 12th Man Rewards and athletics matchups' },
-  { id: 'intramurals', label: 'Intramurals', hint: 'Official registrations, leagues, tournaments, and events' },
-  { id: 'campus', label: 'Workshops & learning', hint: 'Departments, seminars, workshops, research centres' },
-  { id: 'companies', label: 'Careers', hint: 'Employers, info sessions, career fairs' },
+  { id: '12th-man', label: 'Aggie games', hint: 'Aggie athletics, home and away' },
+  { id: 'intramurals', label: 'Intramurals', hint: 'Intramural leagues, tournaments and sign-ups' },
+  { id: 'campus', label: 'Workshops', hint: 'Workshops, training and department events' },
+  { id: 'companies', label: 'Careers', hint: 'Info sessions, career fairs and recruiting' },
   { id: 'sports', label: 'Sports', hint: 'Aggie athletics and rec sports' },
-  { id: 'clubs', label: 'Clubs & socials', hint: 'Student organizations and social events' },
-  { id: 'research-events', label: 'Talks & research', hint: 'Seminars, symposia, labs, and research organizations' },
-  { id: 'free', label: 'Food provided', hint: 'Only events with explicit food evidence' },
+  { id: 'clubs', label: 'Clubs', hint: 'Student organizations and socials' },
+  { id: 'research-events', label: 'Research talks', hint: 'Seminars, symposia and defenses' },
+  { id: 'free', label: 'Food provided', hint: 'The listing says there will be food' },
   { id: 'online', label: 'Online', hint: 'Events with an online option' },
   { id: 'deadlines', label: 'Deadlines', hint: 'Applications, registration, scholarships' },
-  { id: 'bcs', label: 'Community', hint: 'Bryan/College Station, beyond campus' },
-  { id: 'interested', label: 'Interested', hint: 'Events you marked Interested on your Radar profile' },
-  { id: 'going', label: 'Going', hint: 'Events you marked as attending' },
+  { id: 'bcs', label: 'Bryan and beyond', hint: 'Off campus and community events' },
+  { id: 'interested', label: 'Interested', hint: 'Events you marked Interested' },
+  { id: 'going', label: 'Going', hint: 'Events you marked Going' },
 ];
 
 /** The For You cut. Matches `FOR_YOU_THRESHOLD` in `src/core/rank.ts`. */

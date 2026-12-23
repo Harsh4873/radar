@@ -150,7 +150,7 @@ describe('scrubEmails', () => {
 describe('buildInquiryEmail - subject and structure', () => {
   it('names the study and the IRB number in the subject', () => {
     const { subject } = buildInquiryEmail(stub({}), profile({}));
-    expect(subject).toBe('Participant interest - A Study Of Things (STUDY2025-0001)');
+    expect(subject).toBe('Volunteering for A Study Of Things (STUDY2025-0001)');
   });
 
   it('truncates a long title but keeps the IRB number intact', () => {
@@ -161,16 +161,21 @@ describe('buildInquiryEmail - subject and structure', () => {
     expect(subject).toContain('STUDY2025-0001');
   });
 
+  it('only says the sender is a student when they said so', () => {
+    expect(buildInquiryEmail(stub({}), profile({})).body).not.toMatch(/student/i);
+    expect(buildInquiryEmail(stub({}), profile({ isTamuStudent: true })).body).toContain('I am a Texas A&M student and I would like to take part');
+  });
+
   it('always asks whether recruitment is still open', () => {
     for (const s of studies) {
       const { body } = buildInquiryEmail(s, profile({ age: 30 }));
-      expect(body).toMatch(/is this study still recruiting\?/i);
+      expect(body).toMatch(/are you still looking for participants\?/i);
     }
   });
 
   it('mentions the expiry date when the posting has already lapsed', () => {
     const expired = { ...stub({}), isExpired: true, expirationDate: '2025-01-02T00:00:00.000Z' };
-    expect(buildInquiryEmail(expired, profile({})).body).toContain('2025-01-02');
+    expect(buildInquiryEmail(expired, profile({})).body).toContain('January 2, 2025');
   });
 
   it('falls back to a generic salutation when the name field holds an address', () => {
@@ -217,7 +222,7 @@ const DISCLOSURE_CASES: {
     name: 'MRI safety',
     eligibility: { requiresMriSafe: true },
     profile: { mriSafe: false },
-    expect: /cannot undergo MRI safely/i,
+    expect: /cannot safely have an MRI/i,
   },
   {
     name: 'handedness',
@@ -247,13 +252,13 @@ const DISCLOSURE_CASES: {
     name: 'sex restriction',
     eligibility: { sexRestriction: 'female' },
     profile: { sex: 'male' },
-    expect: /enrols female participants only, and I am male/i,
+    expect: /asks for female participants only, and I am male/i,
   },
   {
     name: 'student status vs a non-students-only study',
     eligibility: { flags: ['non-students only'] },
     profile: { isTamuStudent: true },
-    expect: /I am a Texas A&M student, and I see the listing asks for non-students/i,
+    expect: /I am a Texas A&M student, and the listing asks for non-students/i,
   },
   // Ambiguous mentions the parser could not resolve still get disclosed.
   {
@@ -276,7 +281,7 @@ const DISCLOSURE_CASES: {
       flags: ['implanted medical device screening required (no MRI mentioned)'],
     },
     profile: { mriSafe: false },
-    expect: /cannot undergo MRI safely/i,
+    expect: /cannot safely have an MRI/i,
   },
 ];
 
@@ -295,7 +300,7 @@ describe('buildInquiryEmail - never hides a declared condition', () => {
   it('places disclosures before the ask, never after it', () => {
     const mail = buildInquiryEmail(stub({ excludesPregnancy: true }), profile({ isPregnant: true }));
     expect(mail.body.indexOf('I am currently pregnant')).toBeLessThan(
-      mail.body.indexOf('what would the next step be'),
+      mail.body.indexOf('What would the next step be'),
     );
   });
 
@@ -326,7 +331,7 @@ describe('buildInquiryEmail - never hides a declared condition', () => {
         checked += 1;
       }
       if (e.requiresMriSafe) {
-        expect(body).toMatch(/cannot undergo MRI safely/i);
+        expect(body).toMatch(/cannot safely have an MRI/i);
         checked += 1;
       }
       if (e.requiresRightHanded) {
@@ -419,8 +424,10 @@ describe('buildInquiryEmail - href', () => {
       }),
     );
     expect(loaded.disclosures).toHaveLength(6);
-    expect(loaded.isLong).toBe(true);
     // Flagged, not shortened - the full text is still there for the fallback.
+    const longTitle = buildInquiryEmail({ ...stub({}), title: 'A very long study title '.repeat(80) }, profile({}));
+    expect(longTitle.isLong).toBe(true);
+    expect(longTitle.body).toContain('[your name]');
     expect(decodeURIComponent(loaded.href)).toContain('I am currently pregnant');
   });
 

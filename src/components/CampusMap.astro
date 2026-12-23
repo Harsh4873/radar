@@ -1,12 +1,10 @@
 ---
 /**
- * Interactive TAMU Campus Radar Map.
- * Pure SVG coordinate projection (no external tile CDN needed) plotting every
- * campus event that carries verified [lat, lon] coordinates from LiveWhale.
+ * Events on a street map. Leaflet and the OpenStreetMap tiles only load when
+ * someone opens the map, and the pins follow whatever the list is filtered to.
  */
 import type { RadarItem } from '@/types.ts';
-import { CATEGORY_LABELS } from '@/campus/classify.ts';
-import { formatCampusWhen, url } from '@/lib/view.ts';
+import { eventWhen, url } from '@/lib/view.ts';
 
 interface Props {
   items: readonly RadarItem[];
@@ -16,168 +14,144 @@ interface Props {
 
 const { items, now, base } = Astro.props;
 
-// Tight bounds around Texas A&M main campus (College Station).
-const LAT_MIN = 30.600;
-const LAT_MAX = 30.628;
-const LON_MIN = -96.356;
-const LON_MAX = -96.326;
-const W = 760;
-const H = 430;
-
-function project(lat: number, lon: number): { x: number; y: number } | null {
-  if (lat < LAT_MIN - 0.015 || lat > LAT_MAX + 0.015 || lon < LON_MIN - 0.02 || lon > LON_MAX + 0.02) {
-    return null;
-  }
-  const x = Math.max(36, Math.min(W - 36, ((lon - LON_MIN) / (LON_MAX - LON_MIN)) * (W - 72) + 36));
-  const y = Math.max(36, Math.min(H - 36, ((LAT_MAX - lat) / (LAT_MAX - LAT_MIN)) * (H - 72) + 36));
-  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
-}
-
-const landmarks = [
-  { name: 'Zachry', lat: 30.6211, lon: -96.3405 },
-  { name: 'Evans Lib.', lat: 30.6169, lon: -96.3389 },
-  { name: 'MSC', lat: 30.6123, lon: -96.3414 },
-  { name: 'Kyle Field', lat: 30.6099, lon: -96.3404 },
-  { name: 'Reed Arena', lat: 30.6054, lon: -96.3461 },
-  { name: 'Rec Center', lat: 30.6063, lon: -96.3430 },
-  { name: 'ILCB', lat: 30.6120, lon: -96.3443 },
-  { name: 'West Campus', lat: 30.6125, lon: -96.3515 },
-].map((lm) => ({ ...lm, ...(project(lm.lat, lm.lon) ?? { x: 0, y: 0 }) }));
-
-// Group stacked pins by rounded coordinate so multiple events at one building spread cleanly.
-const bucketCounts = new Map<string, number>();
-const pins = items
-  .filter((item) => Array.isArray(item.campus?.coordinates) && item.campus.coordinates.length === 2)
-  .map((item) => {
-    const [lat, lon] = item.campus!.coordinates!;
-    const p = project(lat, lon);
-    if (p === null) return null;
-    const key = `${Math.round(p.x / 10)}:${Math.round(p.y / 10)}`;
-    const idx = bucketCounts.get(key) ?? 0;
-    bucketCounts.set(key, idx + 1);
-    const angle = idx * 2.1;
-    const radius = idx === 0 ? 0 : Math.min(28, 10 + idx * 3.5);
-    return {
-      id: item.id,
-      x: Math.round((p.x + Math.cos(angle) * radius) * 10) / 10,
-      y: Math.round((p.y + Math.sin(angle) * radius) * 10) / 10,
-      title: item.title,
-      category: item.campus!.category,
-      categoryLabel: CATEGORY_LABELS[item.campus!.category],
-      location: item.campus!.location ?? 'Texas A&M Campus',
-      when: formatCampusWhen(item.campus!.startsAt, item.campus!.endsAt, item.campus!.isAllDay, now, item.campus!.seriesCount),
-      href: url(base, `campus/event/${item.id}/`),
-      sourceHref: item.url,
-    };
-  })
-  .filter((pin): pin is NonNullable<typeof pin> => pin !== null);
-
-const firstPin = pins[0];
+const places = items.flatMap((item) => {
+  const point = item.campus?.coordinates;
+  if (!Array.isArray(point) || point.length !== 2) return [];
+  return [{
+    id: item.id,
+    lat: point[0],
+    lon: point[1],
+    title: item.title,
+    place: item.campus?.location ?? 'Texas A&M',
+    when: eventWhen(item, now),
+    href: url(base, `campus/event/${item.id}/`),
+  }];
+});
+const placesJson = JSON.stringify(places).replace(/</g, '\\u003c');
 ---
 
-<section class="campus-map-panel" data-campus-map hidden>
-  <div class="map-head">
-    <div>
-      <h3>Campus Event Radar</h3>
-      <p>{pins.length} upcoming events with verified building coordinates across Aggieland. Tap any pin to inspect.</p>
-    </div>
-    <div class="map-legend">
-      <span class="mp-leg mp-companies">Careers</span>
-      <span class="mp-leg mp-research">Research</span>
-      <span class="mp-leg mp-academic">Academic</span>
-      <span class="mp-leg mp-community">Community</span>
-      <span class="mp-leg mp-sports">Sports</span>
-    </div>
-  </div>
-
-  <div class="map-layout">
-    <div class="map-stage">
-      <svg viewBox={`0 0 ${W} ${H}`} class="campus-map-svg" role="img" aria-label="Interactive Texas A&M campus event map">
-        <defs>
-          <pattern id="campus-grid" width="38" height="38" patternUnits="userSpaceOnUse">
-            <path d="M 38 0 L 0 0 0 38" fill="none" class="map-grid-line" stroke-width="1" />
-          </pattern>
-        </defs>
-        <rect width={W} height={H} rx="18" class="map-bg" />
-        <rect width={W} height={H} rx="18" fill="url(#campus-grid)" />
-        <!-- Campus road & corridor silhouettes for instant spatial orientation -->
-        <path d="M36,155 L724,185" class="map-corridor" stroke-width="6" />
-        <path d="M405,36 L430,394" class="map-corridor" stroke-width="5" />
-        <path d="M180,36 L265,394" class="map-corridor" stroke-width="4" stroke-dasharray="6 8" />
-        {landmarks.map((lm) => (
-          <g transform={`translate(${lm.x}, ${lm.y})`} class="map-landmark">
-            <rect x="-4" y="-4" width="8" height="8" rx="2" />
-            <text x="8" y="4">{lm.name}</text>
-          </g>
-        ))}
-        {pins.map((pin, idx) => (
-          <g
-            transform={`translate(${pin.x}, ${pin.y})`}
-            class:list={['map-pin', `pin-${pin.category}`, idx === 0 && 'is-active']}
-            tabindex="0"
-            role="button"
-            aria-label={`${pin.title} at ${pin.location}`}
-            data-map-pin
-            data-title={pin.title}
-            data-cat={pin.categoryLabel}
-            data-cat-id={pin.category}
-            data-loc={pin.location}
-            data-when={pin.when}
-            data-href={pin.href}
-            data-source={pin.sourceHref}
-          >
-            <circle r="13" class="pin-halo" />
-            <circle r="6.5" class="pin-dot" />
-          </g>
-        ))}
-      </svg>
-    </div>
-
-    <aside class="map-inspector" data-map-inspector aria-live="polite">
-      {firstPin ? (
-        <>
-          <span class:list={['badge', `cat-pill-${firstPin.category}`]} data-mi-cat>{firstPin.categoryLabel}</span>
-          <h4 data-mi-title>{firstPin.title}</h4>
-          <p class="mi-meta" data-mi-when>{firstPin.when}</p>
-          <p class="mi-meta" data-mi-loc>{firstPin.location}</p>
-          <div class="mi-actions">
-            <a class="action action-primary" href={firstPin.href} data-mi-href>Event details</a>
-            <a class="action" href={firstPin.sourceHref} rel="noopener external" data-mi-source>Official page</a>
-          </div>
-        </>
-      ) : (
-        <p class="muted">No geocoded events in the current snapshot.</p>
-      )}
-    </aside>
-  </div>
+<section class="campus-map-panel" data-campus-map aria-label="Map of events" hidden>
+  <div class="campus-map" data-map-canvas></div>
+  <p class="map-note" data-map-note role="status"></p>
 </section>
+<script is:inline type="application/json" id="map-places" set:html={placesJson} />
 
 <script>
-  for (const mapRoot of document.querySelectorAll<HTMLElement>('[data-campus-map]')) {
-    const pins = [...mapRoot.querySelectorAll<SVGGElement>('[data-map-pin]')];
-    const cat = mapRoot.querySelector<HTMLElement>('[data-mi-cat]');
-    const title = mapRoot.querySelector<HTMLElement>('[data-mi-title]');
-    const when = mapRoot.querySelector<HTMLElement>('[data-mi-when]');
-    const loc = mapRoot.querySelector<HTMLElement>('[data-mi-loc]');
-    const href = mapRoot.querySelector<HTMLAnchorElement>('[data-mi-href]');
-    const source = mapRoot.querySelector<HTMLAnchorElement>('[data-mi-source]');
-    const selectPin = (pin: SVGGElement): void => {
-      for (const other of pins) other.classList.remove('is-active');
-      pin.classList.add('is-active');
-      if (cat) {
-        cat.className = `badge cat-pill-${pin.dataset.catId ?? 'community'}`;
-        cat.textContent = pin.dataset.cat ?? '';
-      }
-      if (title) title.textContent = pin.dataset.title ?? '';
-      if (when) when.textContent = pin.dataset.when ?? '';
-      if (loc) loc.textContent = pin.dataset.loc ?? '';
-      if (href) href.href = pin.dataset.href ?? '#';
-      if (source) source.href = pin.dataset.source ?? '#';
-    };
-    for (const pin of pins) {
-      pin.addEventListener('pointerenter', () => selectPin(pin));
-      pin.addEventListener('click', () => selectPin(pin));
-      pin.addEventListener('focus', () => selectPin(pin));
+  import type { LayerGroup, Map as LeafletMap } from 'leaflet';
+
+  interface Place {
+    id: string;
+    lat: number;
+    lon: number;
+    title: string;
+    place: string;
+    when: string;
+    href: string;
+  }
+
+  const panel = document.querySelector<HTMLElement>('[data-campus-map]');
+  const canvas = panel?.querySelector<HTMLElement>('[data-map-canvas]');
+  const note = panel?.querySelector<HTMLElement>('[data-map-note]');
+  const places = JSON.parse(document.querySelector('#map-places')?.textContent ?? '[]') as Place[];
+  let map: LeafletMap | null = null;
+  let pins: LayerGroup | null = null;
+  let leaflet: typeof import('leaflet') | null = null;
+
+  /** Events at the same building share one pin. */
+  function visibleSpots(): { lat: number; lon: number; place: string; events: Place[] }[] {
+    const shown = new Set([...document.querySelectorAll<HTMLElement>('[data-feed] [data-match]')].map((row) => row.dataset.itemId));
+    const spots = new Map<string, { lat: number; lon: number; place: string; events: Place[] }>();
+    for (const event of places) {
+      if (!shown.has(event.id)) continue;
+      const key = `${event.lat.toFixed(4)},${event.lon.toFixed(4)}`;
+      const spot = spots.get(key) ?? { lat: event.lat, lon: event.lon, place: event.place, events: [] };
+      spot.events.push(event);
+      spots.set(key, spot);
+    }
+    return [...spots.values()];
+  }
+
+  function popup(spot: { lat: number; lon: number; place: string; events: Place[] }): HTMLElement {
+    const box = document.createElement('div');
+    box.className = 'map-popup';
+    const heading = document.createElement('strong');
+    heading.textContent = spot.place;
+    const list = document.createElement('ul');
+    for (const event of spot.events.slice(0, 6)) {
+      const row = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = event.href;
+      link.textContent = event.title;
+      const when = document.createElement('span');
+      when.textContent = event.when;
+      row.append(link, when);
+      list.append(row);
+    }
+    box.append(heading, list);
+    if (spot.events.length > 6) {
+      const more = document.createElement('p');
+      more.textContent = `and ${spot.events.length - 6} more`;
+      box.append(more);
+    }
+    const directions = document.createElement('a');
+    directions.href = `https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lon}`;
+    directions.rel = 'noopener external';
+    directions.target = '_blank';
+    directions.textContent = 'Directions';
+    box.append(directions);
+    return box;
+  }
+
+  function drawPins(): void {
+    if (map === null || pins === null || leaflet === null) return;
+    const L = leaflet;
+    pins.clearLayers();
+    const spots = visibleSpots();
+    for (const spot of spots) {
+      const count = spot.events.length;
+      const icon = L.divIcon({
+        className: 'map-pin',
+        html: `<span>${count}</span>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+      });
+      L.marker([spot.lat, spot.lon], { icon, title: `${spot.place}: ${count} ${count === 1 ? 'event' : 'events'}`, keyboard: true })
+        .bindPopup(() => popup(spot), { maxWidth: 280 })
+        .addTo(pins);
+    }
+    const shown = document.querySelectorAll('[data-feed] [data-match]').length;
+    const mapped = spots.reduce((sum, spot) => sum + spot.events.length, 0);
+    if (note) {
+      note.textContent = mapped === shown
+        ? 'Numbers show how many events are at each place.'
+        : `${mapped} of ${shown} events give a location Radar can place on the map. The rest are in the list.`;
     }
   }
+
+  panel?.addEventListener('radar:map-open', () => {
+    void (async () => {
+      if (!canvas) return;
+      if (map === null) {
+        try {
+          const [module] = await Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]);
+          leaflet = (module.default ?? module) as typeof import('leaflet');
+        } catch {
+          if (note) note.textContent = 'The map could not load. Check your connection and try again.';
+          return;
+        }
+        // Campus fills the first view; events in Bryan, Houston or San Antonio are a zoom away.
+        map = leaflet.map(canvas, { scrollWheelZoom: false, zoomControl: false }).setView([30.6115, -96.3435], 15);
+        leaflet.control.zoom({ position: 'bottomleft' }).addTo(map);
+        map.attributionControl.setPrefix(false);
+        leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }).addTo(map);
+        pins = leaflet.layerGroup().addTo(map);
+      }
+      map.invalidateSize();
+      drawPins();
+    })();
+  });
+  document.addEventListener('radar:filtered', drawPins);
 </script>

@@ -1,38 +1,6 @@
 ---
-/**
- * /radar/campus/research - research organizations and academic events.
- * Participant-recruitment studies live under /radar/studies/.
- */
-import Base from '@/layouts/Base.astro';
-import CategoryFeed from '@/components/CategoryFeed.astro';
-import { campus, fetchedAt, now } from '@/lib/data.ts';
-import { byCategory } from '@/lib/view.ts';
-
-const items = byCategory(campus.items, 'research');
-const onlineCount = items.filter((item) => item.campus?.isOnline === true).length;
+/** This page is now a filter on the Events page. */
+import Moved from '@/components/Moved.astro';
 ---
 
-<Base
-  title="Research events - Radar"
-  description="Research organizations, seminars, symposia, sponsors, and academic events at Texas A&M."
-  engine="campus"
-  fetchedAt={fetchedAt}
-  current="campus"
->
-  <CategoryFeed
-    heading="Research Events"
-    lede="Seminars, symposia, research organizations, sponsors, and academic events from the university calendar. Paid participant studies are listed separately under Studies."
-    items={items}
-    now={now}
-    tally={[
-      { label: 'talks & events', value: items.length, tone: 'core' },
-      { label: 'with online option', value: onlineCount, tone: 'methods' },
-    ]}
-    emptyMessage="No research listings in the current window."
-  />
-
-</Base>
-
-<script>
-  import '@/client/feed.ts';
-</script>
+<Moved to="campus/?tab=research-events" />

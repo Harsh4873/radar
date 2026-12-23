@@ -134,14 +134,8 @@ const NULL_PROFILE: UserProfile = {
   isTamuStudent: null,
 };
 
-/**
- * The real site owner, as specified: 24, handedness NOT answered, HAS a
- * cardiovascular condition (high blood pressure), not pregnant, no seizure
- * history. Everything else deliberately left unanswered - that is what a
- * partly-filled form looks like, and it is where the conservative-on-unknown
- * behaviour has to hold.
- */
-const OWNER: UserProfile = {
+/** A sample volunteer with some answers filled in, one of which rules out a few studies. */
+const VOLUNTEER: UserProfile = {
   ...NULL_PROFILE,
   age: 24,
   hasCardiovascularCondition: true,
@@ -170,7 +164,7 @@ function eligibilityOf(overrides: Partial<ParsedEligibility> = {}): ParsedEligib
 }
 
 const FRAMING =
-  'This is a filtering hint based on the wording of the listing, not medical advice. The study team makes the final call.';
+  'This is only a guess from the listing’s wording. The study team decides.';
 
 // ===========================================================================
 // 1. Fixture sanity - if these fail, every expectation below is suspect
@@ -730,26 +724,20 @@ describe('parseEligibility - corpus invariants', () => {
 });
 
 // ===========================================================================
-// 6. checkEligibility - the owner profile, as specified
+// 6. checkEligibility - a sample volunteer
 // ===========================================================================
 
-describe('checkEligibility - the site owner (24, handedness unanswered, high blood pressure)', () => {
-  it('marks the spaceflight study INELIGIBLE and names the blood-pressure conflict', () => {
+describe('checkEligibility - a sample volunteer', () => {
+  it('marks the spaceflight study INELIGIBLE and says why', () => {
     // id 6995 "Validation of a new analog for neurovestibular challenges
     // associated with spaceflight" - "I have history of cardiovascular disease".
-    const verdict = checkEligibility(parsed(6995), OWNER);
+    const verdict = checkEligibility(parsed(6995), VOLUNTEER);
 
     expect(verdict.status).toBe('ineligible');
     expect(verdict.eligible).toBe(false);
 
-    const cardioReason = verdict.reasons.find((r) => /cardiovascular/i.test(r) && /your profile/i.test(r));
-    expect(cardioReason, 'no reason named the cardiovascular conflict').toBeDefined();
-    // The reason must actually say "blood pressure", not just "cardiovascular" -
-    // the owner declared high blood pressure and needs to recognise themselves
-    // in the explanation.
-    expect(cardioReason).toMatch(/blood pressure/i);
-    expect(cardioReason).toBe(
-      'This study screens out cardiovascular conditions and your profile lists one, such as heart disease or high blood pressure.',
+    expect(verdict.reasons).toContain(
+      'This study isn’t open to people with a heart or blood pressure condition, and you said you have one.',
     );
   });
 
@@ -757,18 +745,18 @@ describe('checkEligibility - the site owner (24, handedness unanswered, high blo
     // id 11901 "Green Campus and Health": a 20-30 minute Qualtrics questionnaire,
     // $10 Amazon e-gift card, ages 18+, no screening criteria of any kind.
     expect(parsed(11901).flags).toEqual([]);
-    const verdict = checkEligibility(parsed(11901), OWNER);
+    const verdict = checkEligibility(parsed(11901), VOLUNTEER);
 
     expect(verdict.status).toBe('eligible');
     expect(verdict.eligible).toBe(true);
     expect(verdict.reasons).toEqual([
-      "Your age (24) is inside the study's 18 and over range.",
+      "Your age (24) fits the 18 and over range.",
       FRAMING,
     ]);
   });
 
   it('marks a second plain online study ELIGIBLE (id 12764, "Online Only")', () => {
-    const verdict = checkEligibility(parsed(12764), OWNER);
+    const verdict = checkEligibility(parsed(12764), VOLUNTEER);
     expect(verdict.status).toBe('eligible');
   });
 
@@ -776,63 +764,63 @@ describe('checkEligibility - the site owner (24, handedness unanswered, high blo
     // id 8406 "Brain Connectivity and Behavior": "Inclusion criteria: ages
     // 18-30, right-handed, and fluent in English".
     expect(parsed(8406).requiresRightHanded).toBe(true);
-    const verdict = checkEligibility(parsed(8406), OWNER);
+    const verdict = checkEligibility(parsed(8406), VOLUNTEER);
 
     expect(verdict.status).toBe('unknown');
     expect(verdict.eligible).toBe(false);
     expect(verdict.reasons).toContain(
-      'This study requires right-handed participants and your profile does not say.',
+      'This study needs right-handed participants. Are you right-handed?',
     );
   });
 
   it('isolates handedness as the ONLY unresolved criterion once MRI safety is answered', () => {
     // Same record, but the profile now answers the MRI question. The verdict
     // must still be 'unknown', driven by handedness alone.
-    const verdict = checkEligibility(parsed(8406), { ...OWNER, mriSafe: true });
+    const verdict = checkEligibility(parsed(8406), { ...VOLUNTEER, mriSafe: true });
 
     expect(verdict.status).toBe('unknown');
     expect(verdict.reasons).toEqual([
-      "Your age (24) is inside the study's 18-30 range.",
-      'This study requires right-handed participants and your profile does not say.',
-      'This study uses MRI or magnetic equipment; your profile says you can be scanned safely, but the lab will still run its own safety screen.',
+      "Your age (24) fits the 18-30 range.",
+      'This study needs right-handed participants. Are you right-handed?',
+      'This study uses MRI or magnets. You said you can be scanned, and the lab will check too.',
       FRAMING,
     ]);
   });
 
   it('flips to ELIGIBLE only once handedness is actually answered', () => {
-    const verdict = checkEligibility(parsed(8406), { ...OWNER, mriSafe: true, rightHanded: true });
+    const verdict = checkEligibility(parsed(8406), { ...VOLUNTEER, mriSafe: true, rightHanded: true });
     expect(verdict.status).toBe('eligible');
     expect(verdict.reasons).toContain(
-      'This study requires right-handed participants, which matches your profile.',
+      'This study needs right-handed participants, and you are.',
     );
   });
 
   it('flips to INELIGIBLE when handedness is answered the other way', () => {
-    const verdict = checkEligibility(parsed(8406), { ...OWNER, mriSafe: true, rightHanded: false });
+    const verdict = checkEligibility(parsed(8406), { ...VOLUNTEER, mriSafe: true, rightHanded: false });
     expect(verdict.status).toBe('ineligible');
     expect(verdict.reasons).toContain(
-      'This study requires right-handed participants and your profile says you are not right-handed.',
+      'This study needs right-handed participants and you said you are not.',
     );
   });
 
   it('is out of the age range for the 60-80 metabolic study (id 9815)', () => {
-    const verdict = checkEligibility(parsed(9815), OWNER);
+    const verdict = checkEligibility(parsed(9815), VOLUNTEER);
     expect(verdict.status).toBe('ineligible');
     expect(verdict.reasons[0]).toBe(
-      'This study enrols ages 60-80 and your profile says you are 24, which is below the minimum.',
+      'This study takes ages 60-80 and you said you are 24.',
     );
   });
 
   it('always ends the reasons with the not-medical-advice framing line', () => {
     for (const raw of RECORDS) {
-      const verdict = checkEligibility(parseEligibility(raw), OWNER);
+      const verdict = checkEligibility(parseEligibility(raw), VOLUNTEER);
       expect(verdict.reasons.at(-1), `record ${raw.id}`).toBe(FRAMING);
     }
   });
 
   it('produces the expected verdict spread over the whole corpus', () => {
     const tally = { eligible: 0, ineligible: 0, unknown: 0 };
-    for (const raw of RECORDS) tally[checkEligibility(parseEligibility(raw), OWNER).status] += 1;
+    for (const raw of RECORDS) tally[checkEligibility(parseEligibility(raw), VOLUNTEER).status] += 1;
     expect(tally).toEqual({ eligible: 36, ineligible: 22, unknown: 28 });
   });
 });
@@ -893,7 +881,7 @@ describe('checkEligibility - conservative on unknown (safety property)', () => {
     });
     expect(verdict.status).toBe('ineligible');
     expect(verdict.reasons).toContain(
-      'This study uses MRI or magnetic equipment and your profile says you are not able to be scanned safely.',
+      'This study uses MRI or magnets and you said you can’t be scanned safely.',
     );
   });
 
@@ -921,7 +909,7 @@ describe('checkEligibility - conservative on unknown (safety property)', () => {
 
   it('`eligible` is true if and only if status is "eligible"', () => {
     for (const raw of RECORDS) {
-      for (const profile of [NULL_PROFILE, OWNER, { ...OWNER, mriSafe: true, rightHanded: true }]) {
+      for (const profile of [NULL_PROFILE, VOLUNTEER, { ...VOLUNTEER, mriSafe: true, rightHanded: true }]) {
         const v = checkEligibility(parseEligibility(raw), profile);
         expect(v.eligible, `record ${raw.id}`).toBe(v.status === 'eligible');
       }
@@ -933,7 +921,7 @@ describe('checkEligibility - conservative on unknown (safety property)', () => {
     const verdict = checkEligibility(e, { ...NULL_PROFILE, age: 24 });
     expect(verdict.status).toBe('unknown');
     expect(verdict.reasons).toContain(
-      'The listing is ambiguous: pregnancy is mentioned but not clearly a criterion.',
+      'Mentions pregnancy, so ask whether it matters.',
     );
   });
 });
@@ -956,12 +944,12 @@ describe('checkEligibility - age boundaries', () => {
     expect(checkEligibility(range, { ...NULL_PROFILE, age }).status).toBe(expected);
   });
 
-  it('names the direction of the age failure', () => {
+  it('says which ages the study takes', () => {
     expect(checkEligibility(range, { ...NULL_PROFILE, age: 17 }).reasons[0]).toBe(
-      'This study enrols ages 18-30 and your profile says you are 17, which is below the minimum.',
+      'This study takes ages 18-30 and you said you are 17.',
     );
     expect(checkEligibility(range, { ...NULL_PROFILE, age: 31 }).reasons[0]).toBe(
-      'This study enrols ages 18-30 and your profile says you are 31, which is above the maximum.',
+      'This study takes ages 18-30 and you said you are 31.',
     );
   });
 
@@ -981,7 +969,7 @@ describe('checkEligibility - age boundaries', () => {
   it('an unanswered age against a real range is unknown, not ineligible', () => {
     const verdict = checkEligibility(range, NULL_PROFILE);
     expect(verdict.status).toBe('unknown');
-    expect(verdict.reasons).toContain('This study enrols ages 18-30. Add your age to check whether you fit.');
+    expect(verdict.reasons).toContain('This study takes ages 18-30. Add your age to check.');
   });
 
   it('an unreadable age is unknown rather than a silent pass', () => {
@@ -1004,7 +992,7 @@ describe('checkEligibility - sex restriction', () => {
   it('conflicts with a male profile', () => {
     const v = checkEligibility(femaleOnly, { ...NULL_PROFILE, age: 24, sex: 'male' });
     expect(v.status).toBe('ineligible');
-    expect(v.reasons).toContain('This study enrols female participants only and your profile says male.');
+    expect(v.reasons).toContain('This study takes female participants only and you said male.');
   });
 
   it('is unknown, not ineligible, for "other"', () => {
@@ -1035,14 +1023,14 @@ describe('checkEligibility - unanswerable criteria', () => {
       isTamuStudent: true,
     });
     expect(v.status).toBe('unknown');
-    expect(v.reasons.some((r) => /only enrols people with diagnosed diabetes/i.test(r))).toBe(true);
+    expect(v.reasons.some((r) => /for people with diagnosed diabetes/i.test(r))).toBe(true);
   });
 
   it('a parent-and-child study is unknown for a lone adult', () => {
     const v = checkEligibility(eligibilityOf({ requiresParentOrChild: true }), { ...NULL_PROFILE, age: 34 });
     expect(v.status).toBe('unknown');
     expect(v.reasons).toContain(
-      'This study needs a parent and child taking part together, not a lone adult volunteer.',
+      'This study needs a parent and child together.',
     );
   });
 
@@ -1075,7 +1063,7 @@ describe('checkEligibility - unanswerable criteria', () => {
     const v = checkEligibility(eligibilityOf({ excludesNeurological: true }), { ...NULL_PROFILE, age: 24 });
     expect(v.status).toBe('eligible');
     expect(v.reasons).toContain(
-      'This study screens out neurological conditions such as stroke or traumatic brain injury. The profile does not cover this, so the study team will check.',
+      'This study isn’t open to people with a neurological condition such as a stroke or brain injury. The study team will ask.',
     );
 
     // Same shape of criterion, opposite handling:
@@ -1090,6 +1078,6 @@ describe('checkEligibility - unanswerable criteria', () => {
   it('real record 12780 is reported "eligible" to the owner despite excluding neurological conditions', () => {
     // The concrete consequence of the asymmetry above, on real data.
     expect(parsed(12780).excludesNeurological).toBe(true);
-    expect(checkEligibility(parsed(12780), OWNER).status).toBe('eligible');
+    expect(checkEligibility(parsed(12780), VOLUNTEER).status).toBe('eligible');
   });
 });

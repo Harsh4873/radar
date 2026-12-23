@@ -9,21 +9,15 @@
  * Honesty rules encoded here:
  *   - guaranteed pay and raffle prizes are rendered by different components in
  *     different colours, and the raffle line always says "not guaranteed";
- *   - an unparsed field says so, rather than being filled with a plausible
- *     default;
- *   - anything the parser flagged as low confidence exposes its own reasoning
- *     and the original wording from the listing.
+ *   - a missing field says so, rather than being filled with a likely value;
+ *     the study page shows the listing's own wording.
  */
 import RateBadge from '@/components/studies/RateBadge.astro';
-import Icon from '@/components/Icon.astro';
 import { decodeEntities, stripHtml } from '@/studies/html.ts';
 import { scrubEmails } from '@/studies/mailto.ts';
 import { scaledStudyTotal, usd } from '@/studies/money-display.ts';
-import {
-  combinedStudyLocations,
-  studySourceLabel,
-  studySourceReferences,
-} from '@/studies/source-display.ts';
+import { combinedStudyLocations, studySourceReferences } from '@/studies/source-display.ts';
+import { plainCriterion, plainPlace, postedLine } from '@/studies/plain.ts';
 import type { StudyRecord } from '@/studies/types.ts';
 
 interface Props {
@@ -47,7 +41,7 @@ const elig = study.eligibility;
 function hours(h: number): string {
   if (h < 1) return `${Math.round(h * 60)} min`;
   const rounded = Math.round(h * 10) / 10;
-  return `${rounded}h`;
+  return `${rounded} ${rounded === 1 ? 'hour' : 'hours'}`;
 }
 
 function weeks(w: number): string {
@@ -61,7 +55,7 @@ const CURRENCY_SUFFIX: Record<string, string> = {
   cash: 'in cash',
   giftcard: 'in gift cards',
   credit: 'as course credit',
-  mixed: 'in cash and/or gift cards',
+  mixed: 'in cash or gift cards',
   unknown: '',
 };
 
@@ -76,14 +70,14 @@ function payLine(): { text: string; unknown: boolean } {
   if (wholeStudyTotal !== null) return { text: `${usd(wholeStudyTotal)}${tail}`, unknown: false };
 
   if (typeof hi === 'number' && hi > 0) {
-    if (lo === null) return { text: `up to ${usd(hi)}${tail}`, unknown: false };
+    if (lo === null) return { text: `Up to ${usd(hi)}${tail}`, unknown: false };
     if (lo === hi) return { text: `${usd(hi)}${tail}`, unknown: false };
-    return { text: `${usd(lo)}–${usd(hi)}${tail}`, unknown: false };
+    return { text: `${usd(lo)} to ${usd(hi)}${tail}`, unknown: false };
   }
-  if (typeof lo === 'number' && lo > 0) return { text: `at least ${usd(lo)}${tail}`, unknown: false };
-  if (comp.raffleOnly) return { text: 'prize drawing entry only', unknown: true };
-  if (hi === 0 || /^\s*none\s*$/i.test(comp.raw)) return { text: 'none listed', unknown: true };
-  return { text: 'not stated in the listing', unknown: true };
+  if (typeof lo === 'number' && lo > 0) return { text: `At least ${usd(lo)}${tail}`, unknown: false };
+  if (comp.raffleOnly) return { text: 'A prize drawing entry only', unknown: true };
+  if (hi === 0 || /^\s*none\s*$/i.test(comp.raw)) return { text: 'None', unknown: true };
+  return { text: 'Not listed, so ask', unknown: true };
 }
 
 /** "2 sessions, ~4h total, over 1 week". */
@@ -97,24 +91,25 @@ function timeLine(): { text: string; unknown: boolean } {
   const lo = dur.totalHoursMin;
   const hi = dur.totalHoursMax;
   if (typeof hi === 'number' && hi > 0) {
-    parts.push(typeof lo === 'number' && lo > 0 && lo !== hi ? `~${hours(lo)}–${hours(hi)}` : `~${hours(hi)}`);
+    parts.push(typeof lo === 'number' && lo > 0 && lo !== hi ? `about ${hours(lo)} to ${hours(hi)}` : `about ${hours(hi)}`);
   } else if (typeof lo === 'number' && lo > 0) {
-    parts.push(`~${hours(lo)}`);
+    parts.push(`about ${hours(lo)}`);
   }
 
   if (typeof dur.spanWeeks === 'number' && dur.spanWeeks > 0) {
     parts.push(`over ${weeks(dur.spanWeeks)}`);
   }
 
-  if (parts.length === 0) return { text: 'not stated in the listing', unknown: true };
-  return { text: parts.join(', '), unknown: false };
+  if (parts.length === 0) return { text: 'Not listed, so ask', unknown: true };
+  const line = parts.join(', ');
+  return { text: line.charAt(0).toUpperCase() + line.slice(1), unknown: false };
 }
 
 function ageLine(): string {
   const { minAge: lo, maxAge: hi } = elig;
-  if (hi === null) return lo > 0 ? `${lo} and over` : 'any age';
+  if (hi === null) return lo > 0 ? `${lo} and over` : 'Any age';
   if (lo <= 0) return `${hi} and under`;
-  return `${lo}–${hi}`;
+  return `${lo} to ${hi}`;
 }
 
 const TAG_LABEL: Record<string, string> = {
@@ -130,13 +125,6 @@ const TAG_LABEL: Record<string, string> = {
   hci: 'Human-computer interaction',
 };
 
-const STALENESS_BADGE: Record<string, { text: string; title: string }> = {
-  fresh: { text: 'Fresh', title: 'An official source recently confirmed or updated this study.' },
-  aging: { text: 'Aging', title: 'The official record is 9-18 months old. Confirm the study is still recruiting.' },
-  stale: { text: 'Stale', title: 'The official record is over 18 months old. Confirm recruitment before planning around it.' },
-  expired: { text: 'Posting expired', title: 'The listing’s own expiration date has passed and no current registry confirmation overrides it.' },
-};
-
 // ---------------------------------------------------------------------------
 // Derived display values
 // ---------------------------------------------------------------------------
@@ -146,7 +134,6 @@ const summary = stripHtml(study.summary);
 const wholeStudyTotal = scaledStudyTotal(comp, dur);
 const pay = payLine();
 const time = timeLine();
-const badge = STALENESS_BADGE[study.staleness] ?? STALENESS_BADGE.expired!;
 
 const hasRaffle = typeof comp.raffleMax === 'number' && comp.raffleMax > 0;
 
@@ -154,43 +141,24 @@ const perks: string[] = [];
 if (comp.perVisit !== null) {
   perks.push(
     comp.visitCount !== null
-      ? `${usd(comp.perVisit)} per visit × ${comp.visitCount}`
+      ? `${usd(comp.perVisit)} for each of ${comp.visitCount} visits`
       : `${usd(comp.perVisit)} per visit`,
   );
 }
 if (comp.completionBonus !== null && comp.completionBonus > 0) {
-  perks.push(`${usd(comp.completionBonus)} completion bonus`);
+  perks.push(`${usd(comp.completionBonus)} for finishing`);
 }
-if (comp.hasNonCashPerk) perks.push('plus a non-cash perk');
-if (comp.sonaCreditOption) perks.push('SONA credit alternative');
+if (comp.hasNonCashPerk) perks.push('plus extras such as parking or a meal');
+if (comp.sonaCreditOption) perks.push('or course credit');
 
-const place = combinedStudyLocations(study, locations).map(decodeEntities).join(', ');
+const place = [...new Set(combinedStudyLocations(study, locations).map(decodeEntities).map(plainPlace))].join('; ');
 const sessions = [...new Set(sessionTypes.map(decodeEntities))].join(', ');
 const officialSources = studySourceReferences(study);
-const recordLabel = study.irbNumber
-  ?? officialSources.find((source) => source.source === 'clinicaltrials-gov')?.externalId
-  ?? 'Official record';
-
-// Flags that describe a hard requirement get the amber chip; the rest are grey.
-const REQUIREMENT_RE = /(required|excludes|only|condition-gated|screening|must|no\b)/i;
-const MAX_FLAGS = 6;
-const shownFlags = elig.flags.slice(0, MAX_FLAGS);
-const extraFlags = elig.flags.length - shownFlags.length;
-
-// ARV `raw` text can carry `<br>` and `<u>` tags; registry-only records leave
-// it blank because ClinicalTrials.gov does not publish participant pay/time.
-// stripHtml maps block tags to a space so amounts never fuse together.
-// scrubEmails keeps coordinators' personal addresses out of the static HTML,
-// matching the policy ContactButton enforces - free-text fields occasionally
-// carry an address even though none do in the current snapshot.
-const rawComp = scrubEmails(stripHtml(comp.raw)).trim();
-const rawDur = scrubEmails(stripHtml(dur.raw)).trim();
+const needs = elig.flags.map(plainCriterion).filter((line) => !/so ask|SONA/.test(line)).slice(0, 3);
+const posted = postedLine(study.postedDate, study.staleness);
 
 /** Local detail page for this study. Lives under /radar/studies/. */
 const detailHref = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/studies/study/${study.slug}/`;
-
-const showParseNote =
-  comp.confidence !== 'high' || dur.confidence === 'low' || comp.notes.length > 0 || comp.raw.length > 140;
 
 // -- filter payload ---------------------------------------------------------
 const hoursForFilter = dur.totalHoursMax ?? dur.totalHoursMin;
@@ -236,124 +204,59 @@ const searchText = scrubEmails(
 >
   <div class="card-top">
     <div class="card-title-col">
-      <p class="card-kicker">
-        <span class:list={['badge', `badge-${study.staleness}`]} title={badge.title}>{badge.text}</span>
-        {isOnline && <span class="badge cat-pill-academic">Online</span>}
-        {isInPerson && <span class="badge cat-pill-clubs">In person</span>}
+      <h3 class="card-title"><a href={detailHref}>{title}</a></h3>
+      <p class="row-place">
+        {isOnline && isInPerson ? 'Online and in person' : isOnline ? 'Online' : 'In person'}{posted !== '' && `. ${posted}`}
       </p>
-      <h3 class="card-title">
-        <a href={detailHref}>{title}</a>
-      </h3>
     </div>
     <RateBadge rate={study.effectiveHourly} compensation={comp} />
   </div>
-
-  {typeof study.effectiveHourly === 'number' && study.effectiveHourly > 0 && (
-    <div class="pay-meter" aria-hidden="true">
-      <i style={`width:${Math.min(100, Math.max(8, Math.round((study.effectiveHourly / 60) * 100)))}%`}></i>
-    </div>
-  )}
 
   {summary !== '' && <p class="card-summary">{summary}</p>}
 
   <dl class="facts">
     <div>
-      <dt><Icon name="dollar" size={14} /><span>Pay</span></dt>
-      <dd class:list={[pay.unknown ? 'money-unknown' : 'money']}>
-        {pay.text}
-        {perks.length > 0 && <span class="money-unknown"> ({perks.join('; ')})</span>}
-      </dd>
+      <dt>Pay</dt>
+      <dd>{pay.text}{perks.length > 0 && ` (${perks.join(', ')})`}</dd>
     </div>
     <div>
-      <dt><Icon name="clock" size={14} /><span>Time</span></dt>
-      <dd class:list={[time.unknown && 'money-unknown']}>{time.text}</dd>
+      <dt>Time</dt>
+      <dd>{time.text}</dd>
     </div>
     <div>
-      <dt><Icon name="users" size={14} /><span>Ages</span></dt>
+      <dt>Ages</dt>
       <dd>{ageLine()}</dd>
     </div>
-    {
-      place !== '' && (
-        <div>
-          <dt><Icon name="map-pin" size={14} /><span>Where</span></dt>
-          <dd>{place}{sessions !== '' && <> &middot; {sessions}</>}</dd>
-        </div>
-      )
-    }
+    {place !== '' && place !== 'Online' && (
+      <div>
+        <dt>Where</dt>
+        <dd>{place}</dd>
+      </div>
+    )}
+    {needs.length > 0 && (
+      <div>
+        <dt>Needs</dt>
+        <dd>{needs.join('. ')}</dd>
+      </div>
+    )}
   </dl>
 
-  {
-    hasRaffle && (
-      <p class="chance">
-        <b>Prize drawing: up to {usd(comp.raffleMax as number)}</b>
-        <span class="chance-caveat">
-          &mdash; a chance, not guaranteed pay{comp.raffleOnly ? ', and the only compensation offered' : ''}.
-        </span>
-      </p>
-    )
-  }
+  {hasRaffle && (
+    <p class="chance">Prize drawing for up to {usd(comp.raffleMax as number)}. It isn’t guaranteed{comp.raffleOnly ? ', and there is no other pay' : ''}.</p>
+  )}
 
   <p class="verdict" data-verdict hidden></p>
 
-  {
-    (study.tags.length > 0 || shownFlags.length > 0 || showParseNote) && (
-      <details class="parse-note">
-        <summary>Eligibility &amp; details</summary>
-        {(study.tags.length > 0 || shownFlags.length > 0) && (
-          <ul class="chips">
-            {study.tags.map((t) => (
-              <li class="chip">{TAG_LABEL[t] ?? t}</li>
-            ))}
-            {shownFlags.map((f) => (
-              <li class:list={['chip', REQUIREMENT_RE.test(f) && 'chip-req']}>{f}</li>
-            ))}
-            {extraFlags > 0 && <li class="chip">+{extraFlags} more criteria</li>}
-          </ul>
-        )}
-        {comp.notes.length > 0 && (
-          <ul>
-            {comp.notes.map((n) => (
-              <li>{n}</li>
-            ))}
-          </ul>
-        )}
-        {rawComp !== '' && (
-          <p><strong>Compensation:</strong> {rawComp}</p>
-        )}
-        {rawDur !== '' && (
-          <p><strong>Duration:</strong> {rawDur}</p>
-        )}
-      </details>
-    )
-  }
-
-  {
-    actions && (
-      <div class="study-state-actions" aria-label="Personal study actions">
-        <button class="btn" type="button" data-study-action="save" aria-pressed="false" aria-label={`Save ${title}`}>
-          Save
-        </button>
-        <button class="btn" type="button" data-study-action="dismiss" aria-pressed="false" aria-label={`Dismiss ${title}`}>
-          Dismiss
-        </button>
-        <button class="btn btn-quiet" type="button" data-preview aria-label={`Preview ${title}`}>
-          Preview
-        </button>
-      </div>
-    )
-  }
-
-  <p class="card-foot">
-    <span>{recordLabel}</span>
-    <span class="go">
-      {officialSources.map((source, index) => (
-        <>
-          {index > 0 && <> · </>}
-          <a href={source.url} rel="noopener external">
-            {studySourceLabel(source.source)} &nearr;
-          </a>
-        </>
-      ))}
-    </span>
-  </p>
+  <div class="actions">
+    <a class="action action-primary" href={detailHref} aria-label={`Details for ${title}`}>Details</a>
+    {officialSources.slice(0, 1).map((source) => (
+      <a class="action" href={source.url} rel="noopener external" aria-label={`Official page for ${title}`}>Official page</a>
+    ))}
+    {actions && (
+      <>
+        <button class="action" type="button" data-study-action="save" aria-pressed="false" aria-label={`Save ${title}`}>Save</button>
+        <button class="text-button" type="button" data-study-action="dismiss" aria-pressed="false" aria-label={`Hide ${title}`}>Hide</button>
+      </>
+    )}
+  </div>
 </li>
