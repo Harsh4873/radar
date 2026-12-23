@@ -2,66 +2,101 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "campus",
-    "scanned": 2099,
-    "candidates": 209,
+    "scanned": 2218,
+    "candidates": 196,
     "recommended": [
       "campus-f2c7822e9ec0",
       "campus-a34b46b3fb0e",
       "campus-b50678a35e1f",
-      "campus-c147e3835146",
-      "campus-ac117d6985f5",
+      "campus-b54b3a46ffd6",
+      "campus-eb7f612e9b04",
       "campus-96e06342aa3f"
     ],
     "headlines": [
       "company recruiting · workshop / training · in the next 3 weeks",
       "research opportunity · workshop / training · online",
       "graduate opportunities · today",
-      "biotech · in the next 3 weeks",
       "today · workshop / training",
+      "student organization events · this week",
       "12th Man Rewards eligible home game · other Aggie sports"
     ],
     "changes": [
       {
-        "itemId": "campus-eb2cce8bf568",
-        "kind": "location",
-        "field": "Location",
-        "before": "Zachry Engineering Education Complex",
-        "after": "National Center for Therapeutics Manufacturing (NCTM)"
-      },
-      {
-        "itemId": "campus-eb2cce8bf568",
+        "itemId": "campus-d937822e9064",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-02-10T15:00:00.000Z",
-        "after": "2027-02-05T15:00:00.000Z"
+        "before": "2027-01-11T14:30:00.000Z",
+        "after": "2027-01-12T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-d937802e9064",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-01-11T15:00:00.000Z",
+        "after": "2027-01-12T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-8f6b338788ac",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-22T06:00:00.000Z",
+        "after": "2026-12-23T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-94f87511890f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-22T06:00:00.000Z",
+        "after": "2026-12-23T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-2e495a5014dd",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-22T06:00:00.000Z",
+        "after": "2026-12-29T06:00:00.000Z"
       },
       {
         "itemId": "campus-fe5d112fa891",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-21T06:00:00.000Z",
-        "after": "2026-12-22T06:00:00.000Z"
+        "before": "2026-12-22T06:00:00.000Z",
+        "after": "2026-12-29T06:00:00.000Z"
       },
       {
-        "itemId": "campus-5eac8945d2a0",
+        "itemId": "campus-31630e92fd9b",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-03-15T05:00:00.000Z",
-        "after": "2027-03-16T05:00:00.000Z"
+        "before": "2026-12-22T06:00:00.000Z",
+        "after": "2026-12-29T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-3846a475c20b",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-22T06:00:00.000Z",
+        "after": "2026-12-29T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-6cb6cc5d5bb9",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-22T06:00:00.000Z",
+        "after": "2026-12-29T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-9fc2878791a6",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-22T06:00:00.000Z",
+        "after": "2026-12-29T06:00:00.000Z"
       },
       {
         "itemId": "campus-d7d5ec47135e",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-11T06:00:00.000Z",
-        "after": "2027-01-10T22:00:00.000Z"
-      },
-      {
-        "itemId": "campus-197a8a2fb83e",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-21T06:00:00.000Z",
-        "after": "2026-12-22T06:00:00.000Z"
+        "before": "2027-01-10T22:00:00.000Z",
+        "after": "2027-01-12T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -69,26 +104,26 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "research",
-    "scanned": 1058,
-    "candidates": 131,
+    "scanned": 1054,
+    "candidates": 124,
     "recommended": [
       "research-bfb571e19188",
       "research-93542a255742",
       "research-9964d3e42eee",
-      "research-26965926e058",
       "research-852a672b8d49",
-      "research-3d822067263f"
+      "research-3d822067263f",
+      "research-1e0eae473399"
     ],
     "headlines": [
       "positive selection · codon-model analysis · PAML / codeml",
       "positive selection · codon-model analysis · comparative genomics",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "comparative genomics · HyPhy / selection tests · phylogenetics",
-      "M. tuberculosis · antimicrobial resistance · recent"
+      "M. tuberculosis · antimicrobial resistance · recent",
+      "positive selection · comparative genomics · recent"
     ],
     "changes": [],
-    "estimatedMinutes": 99
+    "estimatedMinutes": 100
   },
   {
     "weekOf": "2026-12-14",
