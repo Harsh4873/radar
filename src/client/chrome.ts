@@ -17,6 +17,7 @@ function readTheme(): Theme {
 
 function applyTheme(theme: Theme): void {
   document.documentElement.setAttribute('data-theme', theme);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#211f1e' : '#ffffff');
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
     const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
     button.setAttribute('aria-label', label);

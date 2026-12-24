@@ -75,7 +75,7 @@ svg { display: block; flex: none; }
 .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
 .dock-shell { display: flex; align-items: center; gap: 1.5rem; max-width: 72rem; margin-inline: auto; padding: 0.6rem 1.25rem; }
 .brand-mark-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text); font-weight: 700; font-size: 1.15rem; text-decoration: none; }
-.brand-glyph { color: var(--accent); }
+.brand-glyph { display: block; width: 30px; height: 30px; }
 .primary-nav { display: flex; gap: 0.25rem; }
 .nav-pill, .icon-pill {
   display: inline-flex;

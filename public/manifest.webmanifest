@@ -1,0 +1,31 @@
+{
+  "name": "Radar",
+  "short_name": "Radar",
+  "description": "What’s on at Texas A&M and in Bryan this week, and research studies that pay.",
+  "id": "/radar/",
+  "start_url": "/radar/",
+  "scope": "/radar/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/radar/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/radar/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/radar/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

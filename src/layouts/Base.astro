@@ -40,18 +40,31 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href={url(base, 'favicon.svg')} type="image/svg+xml" />
+    <meta name="apple-mobile-web-app-title" content="Radar" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" href={url(base, 'favicon.png')} type="image/png" />
+    <link rel="apple-touch-icon" sizes="180x180" href={`${url(base, 'apple-touch-icon.png')}?v=2`} />
+    <link rel="manifest" href={url(base, 'manifest.webmanifest')} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(url(base, 'social-card.png'), Astro.site ?? 'https://harsh.bet').href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Radar app icon" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>{title}</title>
     <script is:inline>
       try {
         var t = localStorage.getItem('radar:theme:v1');
         document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#211f1e';
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'light');
       }
@@ -63,9 +76,7 @@ const nav = [
     <header class="site-header">
       <div class="dock-shell">
         <a class="brand-mark-link" href={url(base, '')} aria-label="Radar home">
-          <span class="brand-glyph" aria-hidden="true">
-            <Icon name="radar" size={18} />
-          </span>
+          <img class="brand-glyph" src={url(base, 'favicon.png')} alt="" width="30" height="30" />
           <span class="brand-wordmark">Radar</span>
         </a>
 
