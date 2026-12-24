@@ -2,8 +2,8 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "campus",
-    "scanned": 2201,
-    "candidates": 220,
+    "scanned": 2240,
+    "candidates": 211,
     "recommended": [
       "campus-a34b41b3fb0e",
       "campus-d9377d2e9064",
@@ -22,60 +22,74 @@
     ],
     "changes": [
       {
-        "itemId": "campus-d937822e9064",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-12T06:00:00.000Z",
-        "after": "2027-01-13T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-d937802e9064",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-12T06:00:00.000Z",
-        "after": "2027-01-13T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-e265be2e95bd",
-        "kind": "title",
-        "field": "Title",
-        "before": "MS Analytics Day",
-        "after": "14th Annual MS Analytics Day"
-      },
-      {
-        "itemId": "campus-e265be2e95bd",
-        "kind": "location",
-        "field": "Location",
-        "before": "Memorial Student Center",
-        "after": "842 West Sam Houston Pkwy N, Houston, TX 77024"
-      },
-      {
         "itemId": "campus-5eac8945d2a0",
         "kind": "location",
         "field": "Location",
-        "before": "Texas A&M-Fort Worth Law & Education Building (LEB)",
-        "after": "Texas A&M - Fort Worth Law & Education Building"
+        "before": "Texas A&M - Fort Worth Law & Education Building",
+        "after": "Texas A&M-Fort Worth Law & Education Building (LEB)"
       },
       {
-        "itemId": "campus-5eac8945d2a0",
+        "itemId": "campus-8f6b338788ac",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-03-16T05:00:00.000Z",
-        "after": "2027-03-15T05:00:00.000Z"
+        "before": "2026-12-23T06:00:00.000Z",
+        "after": "2026-12-24T06:00:00.000Z"
       },
       {
-        "itemId": "campus-d7d5ec47135e",
+        "itemId": "campus-94f87511890f",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-12T06:00:00.000Z",
+        "before": "2026-12-23T06:00:00.000Z",
+        "after": "2026-12-24T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-960ab0c2b0a0",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-23T06:00:00.000Z",
+        "after": "2026-12-30T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-bd09fbda6f47",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-23T06:00:00.000Z",
+        "after": "2026-12-30T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-98beb16fa53b",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-23T06:00:00.000Z",
+        "after": "2026-12-30T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-a24dc691d954",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-23T06:00:00.000Z",
+        "after": "2026-12-30T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-aa76a9fcbd5d",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-23T06:00:00.000Z",
+        "after": "2026-12-30T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-eaeb83c1e4bc",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-23T06:00:00.000Z",
+        "after": "2026-12-30T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-f793183e07cf",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-23T06:00:00.000Z",
         "after": "2027-01-13T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-fe5d112fa891",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-29T06:00:00.000Z",
-        "after": "2027-01-06T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -83,34 +97,26 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "research",
-    "scanned": 1033,
-    "candidates": 114,
+    "scanned": 264,
+    "candidates": 74,
     "recommended": [
       "research-bfb571e19188",
       "research-93542a255742",
       "research-9964d3e42eee",
+      "research-f076d89ec63d",
       "research-852a672b8d49",
-      "research-3d822067263f",
-      "research-1e0eae473399"
+      "research-3d822067263f"
     ],
     "headlines": [
       "positive selection · codon-model analysis · PAML / codeml",
       "positive selection · codon-model analysis · comparative genomics",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
+      "positive selection · PAML / codeml · phylogenetics",
       "comparative genomics · HyPhy / selection tests · phylogenetics",
-      "M. tuberculosis · antimicrobial resistance · computational biology",
-      "positive selection · comparative genomics · recent"
+      "M. tuberculosis · antimicrobial resistance · computational biology"
     ],
-    "changes": [
-      {
-        "itemId": "research-dd0ec287da57",
-        "kind": "title",
-        "field": "Title",
-        "before": "Emergence of locally transmitting and drug-resistant clones shapes global expansion of Mycobacterium tuberculosis Lineage 3.",
-        "after": "Emergence of locally transmitting and drug-resistant clones shapes global expansion of Mycobacterium tuberculosis Lineage 3"
-      }
-    ],
-    "estimatedMinutes": 100
+    "changes": [],
+    "estimatedMinutes": 96
   },
   {
     "weekOf": "2026-12-14",
