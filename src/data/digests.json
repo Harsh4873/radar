@@ -2,94 +2,73 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "campus",
-    "scanned": 2240,
-    "candidates": 211,
+    "scanned": 2650,
+    "candidates": 233,
     "recommended": [
-      "campus-a34b41b3fb0e",
+      "campus-6ac0bd83204a",
+      "campus-16b99a8c0e24",
       "campus-d9377d2e9064",
       "campus-f2c7822e9ec0",
       "campus-16b9958c0e24",
-      "campus-b50675a35e1f",
-      "campus-32db07ab2e9c"
+      "campus-b55fb646ffe7"
     ],
     "headlines": [
+      "computer science · data science · workshop / training",
       "research opportunity · workshop / training · later this term",
       "data science · workshop / training · later this term",
       "company recruiting · workshop / training · in the next 3 weeks",
       "research opportunity · workshop / training · online",
-      "graduate opportunities · today",
-      "research opportunity · workshop / training"
+      "company recruiting · workshop / training · in the next 3 weeks"
     ],
     "changes": [
       {
-        "itemId": "campus-5eac8945d2a0",
-        "kind": "location",
-        "field": "Location",
-        "before": "Texas A&M - Fort Worth Law & Education Building",
-        "after": "Texas A&M-Fort Worth Law & Education Building (LEB)"
-      },
-      {
-        "itemId": "campus-8f6b338788ac",
+        "itemId": "campus-d937822e9064",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-23T06:00:00.000Z",
-        "after": "2026-12-24T06:00:00.000Z"
+        "before": "2027-01-13T06:00:00.000Z",
+        "after": "2027-01-11T14:30:00.000Z"
       },
       {
-        "itemId": "campus-94f87511890f",
+        "itemId": "campus-d937802e9064",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-23T06:00:00.000Z",
-        "after": "2026-12-24T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-960ab0c2b0a0",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-23T06:00:00.000Z",
-        "after": "2026-12-30T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-bd09fbda6f47",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-23T06:00:00.000Z",
-        "after": "2026-12-30T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-98beb16fa53b",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-23T06:00:00.000Z",
-        "after": "2026-12-30T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-a24dc691d954",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-23T06:00:00.000Z",
-        "after": "2026-12-30T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-aa76a9fcbd5d",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-23T06:00:00.000Z",
-        "after": "2026-12-30T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-eaeb83c1e4bc",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-23T06:00:00.000Z",
-        "after": "2026-12-30T06:00:00.000Z"
+        "before": "2027-01-13T06:00:00.000Z",
+        "after": "2027-01-11T15:00:00.000Z"
       },
       {
         "itemId": "campus-f793183e07cf",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-23T06:00:00.000Z",
-        "after": "2027-01-13T06:00:00.000Z"
+        "before": "2027-01-13T06:00:00.000Z",
+        "after": "2026-12-24T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-d7d5ec47135e",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-01-13T06:00:00.000Z",
+        "after": "2027-01-10T22:00:00.000Z"
+      },
+      {
+        "itemId": "campus-7ab0e1799ff8",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-01-13T14:00:00.000Z",
+        "after": "2027-01-14T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-b30c526a59b2",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-01-13T14:00:00.000Z",
+        "after": "2027-01-14T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-6b811693ce4c",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-02-17T14:00:00.000Z",
+        "after": "2027-02-18T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -97,26 +76,34 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "research",
-    "scanned": 264,
-    "candidates": 74,
+    "scanned": 1064,
+    "candidates": 128,
     "recommended": [
       "research-bfb571e19188",
+      "research-ec7158c7cdba",
       "research-93542a255742",
+      "research-4ae291ab90a3",
       "research-9964d3e42eee",
-      "research-f076d89ec63d",
-      "research-852a672b8d49",
-      "research-3d822067263f"
+      "research-26965926e058"
     ],
     "headlines": [
       "positive selection · codon-model analysis · PAML / codeml",
+      "positive selection · codon-model analysis · PAML / codeml",
       "positive selection · codon-model analysis · comparative genomics",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "positive selection · PAML / codeml · phylogenetics",
-      "comparative genomics · HyPhy / selection tests · phylogenetics",
-      "M. tuberculosis · antimicrobial resistance · computational biology"
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle"
     ],
-    "changes": [],
-    "estimatedMinutes": 96
+    "changes": [
+      {
+        "itemId": "research-85abeeac68d6",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v1",
+        "after": "v2"
+      }
+    ],
+    "estimatedMinutes": 107
   },
   {
     "weekOf": "2026-12-14",
