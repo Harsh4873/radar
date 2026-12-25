@@ -3,7 +3,7 @@
     "weekOf": "2026-12-21",
     "vertical": "campus",
     "scanned": 2650,
-    "candidates": 233,
+    "candidates": 223,
     "recommended": [
       "campus-6ac0bd83204a",
       "campus-16b99a8c0e24",
@@ -22,53 +22,18 @@
     ],
     "changes": [
       {
-        "itemId": "campus-d937822e9064",
+        "itemId": "campus-8f6b338788ac",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-13T06:00:00.000Z",
-        "after": "2027-01-11T14:30:00.000Z"
+        "before": "2026-12-24T06:00:00.000Z",
+        "after": "2026-12-25T06:00:00.000Z"
       },
       {
-        "itemId": "campus-d937802e9064",
+        "itemId": "campus-94f87511890f",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-13T06:00:00.000Z",
-        "after": "2027-01-11T15:00:00.000Z"
-      },
-      {
-        "itemId": "campus-f793183e07cf",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-13T06:00:00.000Z",
-        "after": "2026-12-24T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-d7d5ec47135e",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-13T06:00:00.000Z",
-        "after": "2027-01-10T22:00:00.000Z"
-      },
-      {
-        "itemId": "campus-7ab0e1799ff8",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-13T14:00:00.000Z",
-        "after": "2027-01-14T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-b30c526a59b2",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-13T14:00:00.000Z",
-        "after": "2027-01-14T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-6b811693ce4c",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-02-17T14:00:00.000Z",
-        "after": "2027-02-18T06:00:00.000Z"
+        "before": "2026-12-24T06:00:00.000Z",
+        "after": "2026-12-25T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -76,8 +41,8 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "research",
-    "scanned": 1064,
-    "candidates": 128,
+    "scanned": 1042,
+    "candidates": 121,
     "recommended": [
       "research-bfb571e19188",
       "research-ec7158c7cdba",
@@ -96,7 +61,7 @@
     ],
     "changes": [
       {
-        "itemId": "research-85abeeac68d6",
+        "itemId": "research-4cc8c2306028",
         "kind": "preprint-revised",
         "field": "Preprint version",
         "before": "v1",
