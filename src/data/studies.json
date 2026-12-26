@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-26T03:07:10.053Z",
+  "fetchedAt": "2026-12-26T16:53:50.909Z",
   "totalFromHeader": 95,
   "studies": [
     {
@@ -10652,13 +10652,13 @@
       "id": "aggie-research-volunteers",
       "label": "Aggie Research Volunteers",
       "vertical": "studies",
-      "status": "ok",
+      "status": "degraded",
       "itemCount": 86,
-      "fetchSource": "network",
-      "durationMs": 1619,
-      "failedRequests": 0,
-      "complete": true,
-      "note": null,
+      "fetchSource": "cache",
+      "durationMs": 2348,
+      "failedRequests": 1,
+      "complete": false,
+      "note": "source=fixture",
       "docsUrl": "https://research.tamu.edu/resources/aggie-research-volunteers/"
     },
     {
@@ -10668,7 +10668,7 @@
       "status": "ok",
       "itemCount": 22,
       "fetchSource": "network",
-      "durationMs": 823,
+      "durationMs": 888,
       "failedRequests": 0,
       "complete": true,
       "note": null,
