@@ -2,8 +2,8 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "campus",
-    "scanned": 2706,
-    "candidates": 238,
+    "scanned": 2707,
+    "candidates": 231,
     "recommended": [
       "campus-6ac0bd83204a",
       "campus-eb2cce8bf568",
@@ -22,39 +22,32 @@
     ],
     "changes": [
       {
-        "itemId": "campus-ee7fea3e028d",
+        "itemId": "campus-94f87511890f",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-31T06:00:00.000Z",
+        "before": "2026-12-25T06:00:00.000Z",
+        "after": "2026-12-26T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-8f6b338788ac",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-25T06:00:00.000Z",
+        "after": "2026-12-28T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ab871cdd5f65",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-25T06:00:00.000Z",
         "after": "2027-01-01T06:00:00.000Z"
       },
       {
-        "itemId": "campus-34fa3e3e2ace",
+        "itemId": "campus-ad61d2f47c1a",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-03-04T06:00:00.000Z",
-        "after": "2027-03-03T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-7ab0e1799ff8",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-14T06:00:00.000Z",
-        "after": "2027-01-13T14:00:00.000Z"
-      },
-      {
-        "itemId": "campus-b30c526a59b2",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-14T06:00:00.000Z",
-        "after": "2027-01-13T14:00:00.000Z"
-      },
-      {
-        "itemId": "campus-6b811693ce4c",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-02-18T06:00:00.000Z",
-        "after": "2027-02-17T14:00:00.000Z"
+        "before": "2026-12-25T06:00:00.000Z",
+        "after": "2027-01-01T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -62,8 +55,8 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "research",
-    "scanned": 1054,
-    "candidates": 124,
+    "scanned": 1018,
+    "candidates": 110,
     "recommended": [
       "research-bfb571e19188",
       "research-ec7158c7cdba",
@@ -80,7 +73,22 @@
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "positive selection · codon-model analysis · very recent"
     ],
-    "changes": [],
+    "changes": [
+      {
+        "itemId": "research-a4c95e7da58c",
+        "kind": "title",
+        "field": "Title",
+        "before": "Allostatic load and mortality in diabetes: mediation through iron redistribution and a ferroptosis-susceptibility state in the diabetic kidney",
+        "after": "Allostatic load, longitudinal kidney decline and ferroptosis susceptibility in diabetes: two-cohort evidence integrated with kidney multi-omics"
+      },
+      {
+        "itemId": "research-a4c95e7da58c",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v1",
+        "after": "v2"
+      }
+    ],
     "estimatedMinutes": 105
   },
   {
