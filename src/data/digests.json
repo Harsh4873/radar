@@ -2,12 +2,12 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "campus",
-    "scanned": 2773,
-    "candidates": 237,
+    "scanned": 2868,
+    "candidates": 261,
     "recommended": [
       "campus-6ac0bd83204a",
       "campus-eb2cce8bf568",
-      "campus-32db15ab2e9d",
+      "campus-16b9978c0e24",
       "campus-16b99a8c0e24",
       "campus-d9377d2e9064",
       "campus-16b9988c0e24"
@@ -22,18 +22,11 @@
     ],
     "changes": [
       {
-        "itemId": "campus-94f87511890f",
+        "itemId": "campus-eb18c88bf557",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-26T06:00:00.000Z",
-        "after": "2026-12-27T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-3eb472a10b4c",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-26T06:00:00.000Z",
-        "after": "2027-01-02T06:00:00.000Z"
+        "before": "2027-03-06T06:00:00.000Z",
+        "after": "2027-03-05T23:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -41,15 +34,15 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "research",
-    "scanned": 1038,
-    "candidates": 114,
+    "scanned": 1042,
+    "candidates": 115,
     "recommended": [
       "research-bfb571e19188",
       "research-ec7158c7cdba",
       "research-93542a255742",
       "research-4ae291ab90a3",
       "research-9964d3e42eee",
-      "research-b0ea7eb5c639"
+      "research-e87bd97f5efe"
     ],
     "headlines": [
       "positive selection · codon-model analysis · PAML / codeml",
@@ -57,10 +50,10 @@
       "positive selection · codon-model analysis · comparative genomics",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "positive selection · codon-model analysis · very recent"
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle"
     ],
     "changes": [],
-    "estimatedMinutes": 105
+    "estimatedMinutes": 107
   },
   {
     "weekOf": "2026-12-14",
