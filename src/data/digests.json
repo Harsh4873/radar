@@ -2,8 +2,8 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "campus",
-    "scanned": 2774,
-    "candidates": 245,
+    "scanned": 2773,
+    "candidates": 237,
     "recommended": [
       "campus-6ac0bd83204a",
       "campus-eb2cce8bf568",
@@ -22,18 +22,18 @@
     ],
     "changes": [
       {
-        "itemId": "campus-eb18c88bf557",
+        "itemId": "campus-94f87511890f",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-03-05T23:00:00.000Z",
-        "after": "2027-03-06T06:00:00.000Z"
+        "before": "2026-12-26T06:00:00.000Z",
+        "after": "2026-12-27T06:00:00.000Z"
       },
       {
-        "itemId": "campus-ee7fea3e028d",
+        "itemId": "campus-3eb472a10b4c",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-01T06:00:00.000Z",
-        "after": "2026-12-31T06:00:00.000Z"
+        "before": "2026-12-26T06:00:00.000Z",
+        "after": "2027-01-02T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -41,8 +41,8 @@
   {
     "weekOf": "2026-12-21",
     "vertical": "research",
-    "scanned": 1043,
-    "candidates": 108,
+    "scanned": 1038,
+    "candidates": 114,
     "recommended": [
       "research-bfb571e19188",
       "research-ec7158c7cdba",
