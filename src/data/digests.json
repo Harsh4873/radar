@@ -2,17 +2,38 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "campus",
-    "scanned": 2867,
-    "candidates": 249,
-    "recommended": [],
-    "headlines": [],
+    "scanned": 2903,
+    "candidates": 267,
+    "recommended": [
+      "campus-c147e3835146",
+      "campus-f793183e07cf",
+      "campus-ac117d6985f5",
+      "campus-3c4fdc3e2e96",
+      "campus-1d54588310c5",
+      "campus-1d545d8310c5"
+    ],
+    "headlines": [
+      "biotech · in the next 3 weeks",
+      "today · local Bryan / College Station event · social",
+      "today · workshop / training",
+      "intramural league or tournament · other Aggie sports · local Bryan / College Station event",
+      "this week · local Bryan / College Station event",
+      "this week · local Bryan / College Station event"
+    ],
     "changes": [
       {
-        "itemId": "campus-94f87511890f",
+        "itemId": "campus-d7d5ec47135e",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-27T06:00:00.000Z",
-        "after": "2026-12-28T06:00:00.000Z"
+        "before": "2027-01-10T22:00:00.000Z",
+        "after": "2027-01-11T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-6acb46832053",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-01-17T14:00:00.000Z",
+        "after": "2027-01-18T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -20,34 +41,26 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "research",
-    "scanned": 1005,
-    "candidates": 103,
+    "scanned": 1036,
+    "candidates": 107,
     "recommended": [
       "research-115b037cb0ae",
       "research-26965926e058",
       "research-0d946c95713d",
+      "research-592d3a3893d2",
       "research-317fdc67891a",
-      "research-0942c505b958",
-      "research-8c9d7f99c343"
+      "research-0942c505b958"
     ],
     "headlines": [
       "positive selection · codon-model analysis · comparative genomics",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
+      "M. tuberculosis · very recent · pathogen evolution",
       "comparative genomics · phylogenetics · recent",
-      "M. tuberculosis · recent · TB epidemiology",
-      "diabetes / host metabolic · recent · revised preprint (v2)"
+      "M. tuberculosis · recent · TB epidemiology"
     ],
-    "changes": [
-      {
-        "itemId": "research-3e970b0c897a",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
-      }
-    ],
-    "estimatedMinutes": 98
+    "changes": [],
+    "estimatedMinutes": 100
   },
   {
     "weekOf": "2026-12-21",
