@@ -1,5 +1,55 @@
 [
   {
+    "weekOf": "2026-12-28",
+    "vertical": "campus",
+    "scanned": 2867,
+    "candidates": 249,
+    "recommended": [],
+    "headlines": [],
+    "changes": [
+      {
+        "itemId": "campus-94f87511890f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-27T06:00:00.000Z",
+        "after": "2026-12-28T06:00:00.000Z"
+      }
+    ],
+    "estimatedMinutes": 0
+  },
+  {
+    "weekOf": "2026-12-28",
+    "vertical": "research",
+    "scanned": 1005,
+    "candidates": 103,
+    "recommended": [
+      "research-115b037cb0ae",
+      "research-26965926e058",
+      "research-0d946c95713d",
+      "research-317fdc67891a",
+      "research-0942c505b958",
+      "research-8c9d7f99c343"
+    ],
+    "headlines": [
+      "positive selection · codon-model analysis · comparative genomics",
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
+      "comparative genomics · phylogenetics · recent",
+      "M. tuberculosis · recent · TB epidemiology",
+      "diabetes / host metabolic · recent · revised preprint (v2)"
+    ],
+    "changes": [
+      {
+        "itemId": "research-3e970b0c897a",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v1",
+        "after": "v2"
+      }
+    ],
+    "estimatedMinutes": 98
+  },
+  {
     "weekOf": "2026-12-21",
     "vertical": "campus",
     "scanned": 2868,
