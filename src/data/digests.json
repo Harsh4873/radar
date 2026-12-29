@@ -2,38 +2,73 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "campus",
-    "scanned": 2903,
-    "candidates": 267,
+    "scanned": 2749,
+    "candidates": 246,
     "recommended": [
       "campus-c147e3835146",
-      "campus-f793183e07cf",
-      "campus-ac117d6985f5",
       "campus-3c4fdc3e2e96",
       "campus-1d54588310c5",
-      "campus-1d545d8310c5"
+      "campus-1d545d8310c5",
+      "campus-75ffdf3c1066",
+      "campus-ced57f36899e"
     ],
     "headlines": [
       "biotech · in the next 3 weeks",
-      "today · local Bryan / College Station event · social",
-      "today · workshop / training",
       "intramural league or tournament · other Aggie sports · local Bryan / College Station event",
+      "this week · local Bryan / College Station event",
+      "this week · local Bryan / College Station event",
       "this week · local Bryan / College Station event",
       "this week · local Bryan / College Station event"
     ],
     "changes": [
       {
-        "itemId": "campus-d7d5ec47135e",
+        "itemId": "campus-8f6b338788ac",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-10T22:00:00.000Z",
-        "after": "2027-01-11T06:00:00.000Z"
+        "before": "2026-12-28T06:00:00.000Z",
+        "after": "2026-12-29T06:00:00.000Z"
       },
       {
-        "itemId": "campus-6acb46832053",
+        "itemId": "campus-94f87511890f",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-17T14:00:00.000Z",
-        "after": "2027-01-18T06:00:00.000Z"
+        "before": "2026-12-28T06:00:00.000Z",
+        "after": "2026-12-29T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-fe5d112fa891",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-01-07T15:00:00.000Z",
+        "after": "2027-01-04T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-7ab556b9187c",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-28T06:00:00.000Z",
+        "after": "2027-01-04T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ea2323088838",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-28T06:00:00.000Z",
+        "after": "2027-01-04T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-de549a3df9b9",
+        "kind": "title",
+        "field": "Title",
+        "before": "Texas A&M Singing Cadets Choir Concert - Manvel / Pearland",
+        "after": "Texas A&M Singing Cadets Choir Concert - La Grange"
+      },
+      {
+        "itemId": "campus-de549a3df9b9",
+        "kind": "location",
+        "field": "Location",
+        "before": "Redeemer Church",
+        "after": "La Grange Performing Arts Center"
       }
     ],
     "estimatedMinutes": 0
@@ -41,26 +76,48 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "research",
-    "scanned": 1036,
-    "candidates": 107,
+    "scanned": 1022,
+    "candidates": 114,
     "recommended": [
-      "research-115b037cb0ae",
       "research-26965926e058",
-      "research-0d946c95713d",
-      "research-592d3a3893d2",
-      "research-317fdc67891a",
-      "research-0942c505b958"
+      "research-43625b6ca4df",
+      "research-33c784485ad9",
+      "research-cac45cda5eef",
+      "research-1068adf00fd9",
+      "research-56d3f685b41a"
     ],
     "headlines": [
-      "positive selection · codon-model analysis · comparative genomics",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "M. tuberculosis · very recent · pathogen evolution",
-      "comparative genomics · phylogenetics · recent",
-      "M. tuberculosis · recent · TB epidemiology"
+      "codon-model analysis · phylogenetics · MCMC / Bayesian inference",
+      "positive selection · codon-model analysis · recent",
+      "M. tuberculosis · host-pathogen interaction · recent",
+      "comparative genomics · diabetes / host metabolic · recent",
+      "comparative genomics · diabetes / host metabolic · recent"
     ],
-    "changes": [],
-    "estimatedMinutes": 100
+    "changes": [
+      {
+        "itemId": "research-2022287a0c91",
+        "kind": "title",
+        "field": "Title",
+        "before": "Genomic epidemiology of the 2025 Rift Valley fever outbreak in Senegal reveals lineage H diversification and co-detection of a 2022-related genetic group.",
+        "after": "Genomic epidemiology of the 2025 Rift Valley fever outbreak in Senegal reveals lineage H diversification and co-detection of a 2022-related genetic group"
+      },
+      {
+        "itemId": "research-26965926e058",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v2",
+        "after": "v3"
+      },
+      {
+        "itemId": "research-f49fe667104b",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v1",
+        "after": "v2"
+      }
+    ],
+    "estimatedMinutes": 95
   },
   {
     "weekOf": "2026-12-21",
