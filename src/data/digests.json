@@ -2,73 +2,73 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "campus",
-    "scanned": 2749,
-    "candidates": 246,
+    "scanned": 1890,
+    "candidates": 225,
     "recommended": [
-      "campus-c147e3835146",
-      "campus-3c4fdc3e2e96",
-      "campus-1d54588310c5",
-      "campus-1d545d8310c5",
-      "campus-75ffdf3c1066",
-      "campus-ced57f36899e"
+      "campus-6ac0bc83204a",
+      "campus-a34b46b3fb0e",
+      "campus-b50a03a35e23",
+      "campus-f2c7882e9ec0",
+      "campus-ac117d6985f5",
+      "campus-3c4fd83e2e95"
     ],
     "headlines": [
-      "biotech · in the next 3 weeks",
-      "intramural league or tournament · other Aggie sports · local Bryan / College Station event",
-      "this week · local Bryan / College Station event",
-      "this week · local Bryan / College Station event",
-      "this week · local Bryan / College Station event",
-      "this week · local Bryan / College Station event"
+      "computer science · data science · workshop / training",
+      "research opportunity · workshop / training · online",
+      "graduate opportunities · today",
+      "company recruiting · employer: lockheed martin",
+      "today · workshop / training",
+      "intramural league or tournament · other Aggie sports · local Bryan / College Station event"
     ],
     "changes": [
       {
-        "itemId": "campus-8f6b338788ac",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-28T06:00:00.000Z",
-        "after": "2026-12-29T06:00:00.000Z"
+        "itemId": "campus-eb2cce8bf568",
+        "kind": "location",
+        "field": "Location",
+        "before": "Zachry Engineering Education Complex",
+        "after": "National Center for Therapeutics Manufacturing (NCTM)"
       },
       {
-        "itemId": "campus-94f87511890f",
+        "itemId": "campus-eb2cce8bf568",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-28T06:00:00.000Z",
-        "after": "2026-12-29T06:00:00.000Z"
+        "before": "2027-02-10T15:00:00.000Z",
+        "after": "2027-02-05T15:00:00.000Z"
       },
       {
         "itemId": "campus-fe5d112fa891",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-07T15:00:00.000Z",
-        "after": "2027-01-04T06:00:00.000Z"
+        "before": "2027-01-04T06:00:00.000Z",
+        "after": "2026-12-29T06:00:00.000Z"
       },
       {
-        "itemId": "campus-7ab556b9187c",
+        "itemId": "campus-5eac8945d2a0",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-28T06:00:00.000Z",
-        "after": "2027-01-04T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-ea2323088838",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2026-12-28T06:00:00.000Z",
-        "after": "2027-01-04T06:00:00.000Z"
+        "before": "2027-03-15T05:00:00.000Z",
+        "after": "2027-03-16T05:00:00.000Z"
       },
       {
         "itemId": "campus-de549a3df9b9",
         "kind": "title",
         "field": "Title",
-        "before": "Texas A&M Singing Cadets Choir Concert - Manvel / Pearland",
-        "after": "Texas A&M Singing Cadets Choir Concert - La Grange"
+        "before": "Texas A&M Singing Cadets Choir Concert - La Grange",
+        "after": "Texas A&M Singing Cadets Choir Concert - Manvel / Pearland"
       },
       {
         "itemId": "campus-de549a3df9b9",
         "kind": "location",
         "field": "Location",
-        "before": "Redeemer Church",
-        "after": "La Grange Performing Arts Center"
+        "before": "La Grange Performing Arts Center",
+        "after": "Redeemer Church"
+      },
+      {
+        "itemId": "campus-6acb46832053",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-01-18T06:00:00.000Z",
+        "after": "2027-01-17T14:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -76,48 +76,26 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "research",
-    "scanned": 1022,
-    "candidates": 114,
+    "scanned": 1028,
+    "candidates": 116,
     "recommended": [
       "research-26965926e058",
       "research-43625b6ca4df",
+      "research-5d32759eec13",
+      "research-8ac819a34dcf",
       "research-33c784485ad9",
-      "research-cac45cda5eef",
-      "research-1068adf00fd9",
-      "research-56d3f685b41a"
+      "research-cac45cda5eef"
     ],
     "headlines": [
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "codon-model analysis · phylogenetics · MCMC / Bayesian inference",
+      "M. tuberculosis · diabetes / host metabolic · just posted",
+      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "positive selection · codon-model analysis · recent",
-      "M. tuberculosis · host-pathogen interaction · recent",
-      "comparative genomics · diabetes / host metabolic · recent",
-      "comparative genomics · diabetes / host metabolic · recent"
+      "M. tuberculosis · host-pathogen interaction · recent"
     ],
-    "changes": [
-      {
-        "itemId": "research-2022287a0c91",
-        "kind": "title",
-        "field": "Title",
-        "before": "Genomic epidemiology of the 2025 Rift Valley fever outbreak in Senegal reveals lineage H diversification and co-detection of a 2022-related genetic group.",
-        "after": "Genomic epidemiology of the 2025 Rift Valley fever outbreak in Senegal reveals lineage H diversification and co-detection of a 2022-related genetic group"
-      },
-      {
-        "itemId": "research-26965926e058",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v2",
-        "after": "v3"
-      },
-      {
-        "itemId": "research-f49fe667104b",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
-      }
-    ],
-    "estimatedMinutes": 95
+    "changes": [],
+    "estimatedMinutes": 91
   },
   {
     "weekOf": "2026-12-21",
