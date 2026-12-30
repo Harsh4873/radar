@@ -2,73 +2,73 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "campus",
-    "scanned": 1890,
-    "candidates": 225,
+    "scanned": 2437,
+    "candidates": 244,
     "recommended": [
       "campus-6ac0bc83204a",
+      "campus-b55fb646ffe7",
+      "campus-d9377d2e9064",
       "campus-a34b46b3fb0e",
-      "campus-b50a03a35e23",
-      "campus-f2c7882e9ec0",
-      "campus-ac117d6985f5",
-      "campus-3c4fd83e2e95"
+      "campus-de51973df9b6",
+      "campus-b50a03a35e23"
     ],
     "headlines": [
       "computer science · data science · workshop / training",
+      "company recruiting · this week · workshop / training",
+      "data science · workshop / training · later this term",
       "research opportunity · workshop / training · online",
-      "graduate opportunities · today",
-      "company recruiting · employer: lockheed martin",
-      "today · workshop / training",
-      "intramural league or tournament · other Aggie sports · local Bryan / College Station event"
+      "company recruiting · workshop / training · in the next 3 weeks",
+      "graduate opportunities · today"
     ],
     "changes": [
       {
-        "itemId": "campus-eb2cce8bf568",
-        "kind": "location",
-        "field": "Location",
-        "before": "Zachry Engineering Education Complex",
-        "after": "National Center for Therapeutics Manufacturing (NCTM)"
-      },
-      {
-        "itemId": "campus-eb2cce8bf568",
+        "itemId": "campus-8f6b338788ac",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-02-10T15:00:00.000Z",
-        "after": "2027-02-05T15:00:00.000Z"
+        "before": "2026-12-29T06:00:00.000Z",
+        "after": "2026-12-30T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-94f87511890f",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-29T06:00:00.000Z",
+        "after": "2026-12-30T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-2e495a5014dd",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-29T06:00:00.000Z",
+        "after": "2027-01-05T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-31630e92fd9b",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-29T06:00:00.000Z",
+        "after": "2027-01-05T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-3846a475c20b",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-29T06:00:00.000Z",
+        "after": "2027-01-05T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-6cb6cc5d5bb9",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2026-12-29T06:00:00.000Z",
+        "after": "2027-01-05T06:00:00.000Z"
       },
       {
         "itemId": "campus-fe5d112fa891",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-04T06:00:00.000Z",
-        "after": "2026-12-29T06:00:00.000Z"
-      },
-      {
-        "itemId": "campus-5eac8945d2a0",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-03-15T05:00:00.000Z",
-        "after": "2027-03-16T05:00:00.000Z"
-      },
-      {
-        "itemId": "campus-de549a3df9b9",
-        "kind": "title",
-        "field": "Title",
-        "before": "Texas A&M Singing Cadets Choir Concert - La Grange",
-        "after": "Texas A&M Singing Cadets Choir Concert - Manvel / Pearland"
-      },
-      {
-        "itemId": "campus-de549a3df9b9",
-        "kind": "location",
-        "field": "Location",
-        "before": "La Grange Performing Arts Center",
-        "after": "Redeemer Church"
-      },
-      {
-        "itemId": "campus-6acb46832053",
-        "kind": "time",
-        "field": "Start time",
-        "before": "2027-01-18T06:00:00.000Z",
-        "after": "2027-01-17T14:00:00.000Z"
+        "before": "2026-12-29T06:00:00.000Z",
+        "after": "2027-01-07T15:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -76,26 +76,34 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "research",
-    "scanned": 1028,
-    "candidates": 116,
+    "scanned": 997,
+    "candidates": 103,
     "recommended": [
-      "research-26965926e058",
-      "research-43625b6ca4df",
+      "research-115b037cb0ae",
+      "research-752646e1d554",
       "research-5d32759eec13",
       "research-8ac819a34dcf",
-      "research-33c784485ad9",
-      "research-cac45cda5eef"
+      "research-520b7fa1eb47",
+      "research-33c784485ad9"
     ],
     "headlines": [
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "codon-model analysis · phylogenetics · MCMC / Bayesian inference",
+      "positive selection · codon-model analysis · comparative genomics",
+      "positive selection · comparative genomics · phylogenetics",
       "M. tuberculosis · diabetes / host metabolic · just posted",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
-      "positive selection · codon-model analysis · recent",
-      "M. tuberculosis · host-pathogen interaction · recent"
+      "M. tuberculosis · antimicrobial resistance · host-pathogen interaction",
+      "positive selection · codon-model analysis · recent"
     ],
-    "changes": [],
-    "estimatedMinutes": 91
+    "changes": [
+      {
+        "itemId": "research-8bcfd64ab294",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v1",
+        "after": "v2"
+      }
+    ],
+    "estimatedMinutes": 90
   },
   {
     "weekOf": "2026-12-21",
