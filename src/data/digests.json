@@ -2,45 +2,52 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "campus",
-    "scanned": 2733,
-    "candidates": 253,
+    "scanned": 2783,
+    "candidates": 257,
     "recommended": [
       "campus-6ac0bd83204a",
+      "campus-eb2cce8bf568",
       "campus-16b99a8c0e24",
       "campus-16b9958c0e24",
       "campus-b55fb646ffe7",
-      "campus-de51973df9b6",
-      "campus-d9377d2e9064"
+      "campus-16b9988c0e24"
     ],
     "headlines": [
       "computer science · data science · workshop / training",
+      "biotech · company recruiting · workshop / training",
       "research opportunity · workshop / training · later this term",
       "research opportunity · workshop / training · later this term",
       "company recruiting · this week · workshop / training",
-      "company recruiting · this week · workshop / training",
-      "data science · workshop / training · later this term"
+      "research opportunity · workshop / training · later this term"
     ],
     "changes": [
       {
-        "itemId": "campus-8f6b338788ac",
+        "itemId": "campus-34fa3e3e2ace",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-31T06:00:00.000Z",
-        "after": "2027-01-01T06:00:00.000Z"
+        "before": "2027-03-04T06:00:00.000Z",
+        "after": "2027-03-03T06:00:00.000Z"
       },
       {
-        "itemId": "campus-94f87511890f",
+        "itemId": "campus-7ab0e1799ff8",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-31T06:00:00.000Z",
-        "after": "2027-01-01T06:00:00.000Z"
+        "before": "2027-01-14T06:00:00.000Z",
+        "after": "2027-01-13T14:00:00.000Z"
       },
       {
-        "itemId": "campus-7ab861b9187f",
+        "itemId": "campus-b30c526a59b2",
         "kind": "time",
         "field": "Start time",
-        "before": "2026-12-31T06:00:00.000Z",
-        "after": "2027-01-07T06:00:00.000Z"
+        "before": "2027-01-14T06:00:00.000Z",
+        "after": "2027-01-13T14:00:00.000Z"
+      },
+      {
+        "itemId": "campus-6b811693ce4c",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-02-18T06:00:00.000Z",
+        "after": "2027-02-17T14:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -48,34 +55,26 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "research",
-    "scanned": 982,
+    "scanned": 989,
     "candidates": 128,
     "recommended": [
       "research-c9ccc43cca24",
       "research-26965926e058",
+      "research-f476e03f5759",
       "research-0d86f92cfb8c",
       "research-5d32759eec13",
-      "research-4d92f0d658db",
-      "research-8ac819a34dcf"
+      "research-4d92f0d658db"
     ],
     "headlines": [
       "positive selection · codon-model analysis · HyPhy / selection tests",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
+      "positive selection · codon-model analysis · very recent",
       "positive selection · comparative genomics · phylogenetics",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle"
     ],
-    "changes": [
-      {
-        "itemId": "research-85abeeac68d6",
-        "kind": "preprint-revised",
-        "field": "Preprint version",
-        "before": "v1",
-        "after": "v2"
-      }
-    ],
-    "estimatedMinutes": 98
+    "changes": [],
+    "estimatedMinutes": 99
   },
   {
     "weekOf": "2026-12-21",
