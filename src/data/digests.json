@@ -2,8 +2,8 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "campus",
-    "scanned": 2783,
-    "candidates": 257,
+    "scanned": 2782,
+    "candidates": 248,
     "recommended": [
       "campus-6ac0bd83204a",
       "campus-eb2cce8bf568",
@@ -22,32 +22,39 @@
     ],
     "changes": [
       {
-        "itemId": "campus-34fa3e3e2ace",
+        "itemId": "campus-94f87511890f",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-03-04T06:00:00.000Z",
-        "after": "2027-03-03T06:00:00.000Z"
+        "before": "2027-01-01T06:00:00.000Z",
+        "after": "2027-01-02T06:00:00.000Z"
       },
       {
-        "itemId": "campus-7ab0e1799ff8",
+        "itemId": "campus-8f6b338788ac",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-14T06:00:00.000Z",
-        "after": "2027-01-13T14:00:00.000Z"
+        "before": "2027-01-01T06:00:00.000Z",
+        "after": "2027-01-04T06:00:00.000Z"
       },
       {
-        "itemId": "campus-b30c526a59b2",
+        "itemId": "campus-9ceb02b92bbd",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-01-14T06:00:00.000Z",
-        "after": "2027-01-13T14:00:00.000Z"
+        "before": "2027-01-01T06:00:00.000Z",
+        "after": "2027-01-08T06:00:00.000Z"
       },
       {
-        "itemId": "campus-6b811693ce4c",
+        "itemId": "campus-ab871cdd5f65",
         "kind": "time",
         "field": "Start time",
-        "before": "2027-02-18T06:00:00.000Z",
-        "after": "2027-02-17T14:00:00.000Z"
+        "before": "2027-01-01T06:00:00.000Z",
+        "after": "2027-01-08T06:00:00.000Z"
+      },
+      {
+        "itemId": "campus-ad61d2f47c1a",
+        "kind": "time",
+        "field": "Start time",
+        "before": "2027-01-01T06:00:00.000Z",
+        "after": "2027-01-08T06:00:00.000Z"
       }
     ],
     "estimatedMinutes": 0
@@ -55,25 +62,33 @@
   {
     "weekOf": "2026-12-28",
     "vertical": "research",
-    "scanned": 989,
-    "candidates": 128,
+    "scanned": 950,
+    "candidates": 122,
     "recommended": [
+      "research-680ca8eb5674",
       "research-c9ccc43cca24",
       "research-26965926e058",
       "research-f476e03f5759",
-      "research-0d86f92cfb8c",
-      "research-5d32759eec13",
-      "research-4d92f0d658db"
+      "research-752646e1d554",
+      "research-5d32759eec13"
     ],
     "headlines": [
+      "positive selection · codon-model analysis · phylogenetics",
       "positive selection · codon-model analysis · HyPhy / selection tests",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "positive selection · codon-model analysis · very recent",
       "positive selection · comparative genomics · phylogenetics",
-      "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle",
       "M. tuberculosis · diabetes / host metabolic · TB + host metabolic angle"
     ],
-    "changes": [],
+    "changes": [
+      {
+        "itemId": "research-9d666c2cbc2c",
+        "kind": "preprint-revised",
+        "field": "Preprint version",
+        "before": "v1",
+        "after": "v2"
+      }
+    ],
     "estimatedMinutes": 99
   },
   {
